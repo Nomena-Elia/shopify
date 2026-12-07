@@ -11,8 +11,11 @@ abstract class BaseModel
 {
     protected PDO $db;
 
-    public function __construct(PDO $db)
+    public function __construct(PDO $db = null)
     {
+        if(!$db) {
+            $db = Flight::db();
+        }
         $this->db = $db;
     }
 

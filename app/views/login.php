@@ -15,7 +15,6 @@ $error = $error ?? null;
 </head>
 <body class="shop-login-page">
     <div class="shop-bg" aria-hidden="true"></div>
-
     <main class="shop-modal-wrap">
         <section class="shop-card" aria-label="Connexion">
             <div class="shop-brand-mark" aria-label="SHOP IT">
@@ -40,7 +39,6 @@ $error = $error ?? null;
                         name="email"
                         value="<?= htmlspecialchars((string) $email, ENT_QUOTES, 'UTF-8') ?>"
                         placeholder="Email"
-                        required
                         autocomplete="email"
                     >
                 </div>
@@ -52,12 +50,13 @@ $error = $error ?? null;
                         id="password"
                         name="password"
                         placeholder="Password"
-                        required
                         autocomplete="current-password"
                     >
                 </div>
 
                 <button type="submit" class="btn-continue">Continue</button>
+                <button type="button" class="btn-secondary">Sign up</button>
+                <a href="/forgot">Forgot my password</a>
             </form>
         </section>
     </main>

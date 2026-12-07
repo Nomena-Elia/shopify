@@ -164,6 +164,20 @@ body.shop-login-page {
     transition: background-color 0.15s ease;
 }
 
+.btn-secondary {
+    margin-top: 2px;
+    width: 100%;
+    height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: #bebebe;
+    color: #121111;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
 .btn-continue:hover {
     background: #1f2937;
 }
