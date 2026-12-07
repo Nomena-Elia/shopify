@@ -1,0 +1,16 @@
+<aside class="app-sidebar" aria-label="Navigation principale">
+	<a class="sidebar-brand" href="/home" aria-label="SHOP IT, accueil">
+		<span>SHOP</span><strong>IT</strong>
+	</a>
+	<p class="sidebar-caption">BACKOFFICE</p>
+
+	<nav id="menu" data-user-id="{{ user.id }}" aria-label="Menu principal"></nav>
+
+	<div class="sidebar-account">
+		<span class="sidebar-avatar" aria-hidden="true">{{ user.prenom|slice(0, 1)|upper }}</span>
+		<span class="sidebar-account-copy">
+			<strong>{{ user.prenom }} {{ user.nom }}</strong>
+			<span>{{ user.role_label|default('Employé') }}</span>
+		</span>
+	</div>
+</aside>

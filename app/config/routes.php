@@ -2,6 +2,10 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\ErrorController;
+use app\controllers\HomeController;
+use app\middlewares\AuthMiddleware;
+// use App\Middlewares\AuthMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
@@ -15,10 +19,18 @@ session_start();
 
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function(Router $router) use ($app) {
-
-	$router->get('/', function() use ($app) {
-		$app->render('welcome', [ 'message' => 'You are gonna do great things!' ]);
+	$router->group('/error', function(Router $router) use ($app) {
+		$router->get('/401', [ErrorController::class, 'show401']);
+		$router->get('/403', [ErrorController::class, 'show403']);
+		$router->get('/404', [ErrorController::class, 'show404']);
 	});
+	$router->get('/', function() use ($app) {
+		$app->redirect('/home');
+	});
+	$router->group('/home', function(Router $router) use ($app) {
+		$router->get('/', [HomeController::class, 'home']);
+	}, [AuthMiddleware::handle()]);
+	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);

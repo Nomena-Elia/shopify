@@ -52,6 +52,25 @@ class User extends BaseModel {
         return $this->lastInsertId();
     }
 
+    public function findActiveById(int $id): ?array {
+        if ($id <= 0) {
+            return null;
+        }
+
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.actif, u.validated_at,
+                   ur.label AS role_label
+            FROM user u
+            INNER JOIN user_role ur ON ur.id = u.role_id
+            WHERE u.id = :id
+              AND u.actif = 1
+            LIMIT 1';
+
+        $stmt = $this->query($sql, ['id' => $id]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
     public function updateProfile(array $payload): bool {
         $sql = 'UPDATE user
                 SET nom = :nom, prenom = :prenom, email = :email, role_id = :role_id
@@ -78,22 +97,28 @@ class User extends BaseModel {
 
     public function validateInput(array $payload) {
         $errors = null;
-        if(empty($payload['nom'])) {
+        if (empty($payload['nom'])) {
             $errors['nom'] = 'Nom obligatoire.';
         }
-        if(empty($payload['prenom'])) {
+        if (empty($payload['prenom'])) {
             $errors['prenom'] = 'Prenom obligatoire';
         }
-        if(!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Email invalide';
         }
-        if(empty($payload['password']) || strlen($payload['password']) < 4) {
+        if (empty($payload['password']) || strlen($payload['password']) < 4) {
             $errors['password'] = 'Le mot de passe doit contenir 4 caracteres au moins';
         }
-        if($payload['confirm'] !== $payload['password']) {
+        if ($payload['confirm'] !== $payload['password']) {
             $errors['confirm'] = 'Les mots de passe ne correspondent pas';
             $errors['password'] = 'Les mots de passe ne correspondent pas';
         }
         return $errors;
+    }
+
+    public function getHomePage(int $userId) {
+        $role = new UserRole();
+        $u = $this->find($userId);
+        return $role->find($u['role_id'])['home_page'];
     }
 }
