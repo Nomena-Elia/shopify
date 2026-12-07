@@ -7,13 +7,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Indra-Ramp |
+| ETU 1 (numéro étudiant du membre 1) | ETU004086 |
+| Membre 2 (nom, prénom) | Nomena-Elia |
+| ETU 2 (numéro étudiant du membre 2) | ETU004045 |
+| Contexte choisi (gargote, papeterie, autre) | shop |
+| Nom du projet | shop it |
+| Adresse du dépôt Git | https://github.com/Nomena-Elia/shopify |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -37,9 +37,9 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
 - [ ] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
