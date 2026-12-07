@@ -17,6 +17,10 @@ $router->group('', function(Router $router) use ($app) {
 		$app->render('welcome', [ 'message' => 'You are gonna do great things!' ]);
 	});
 
+	$router->get('/login', function() use ($app) {
+		$app->render('login');
+	});
+
 	$router->get('/hello-world/@name', function($name) {
 		echo '<h1>Hello world! Oh hey '.$name.'!</h1>';
 	});
