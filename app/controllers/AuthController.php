@@ -44,10 +44,18 @@ class AuthController {
         if (!$user || !password_verify($password, (string) $user['password_hash'])) {
             $this->app->render('login.twig', [
                 'input' => $input,
-                'error' => 'Invalid email or password'
+                'error' => 'Email ou mot de passe invalide'
             ]);
             return;
         }
+        if($user['actif'] == 0) {
+            $this->app->render('login.twig', [
+                'input' => $input,
+                'error' => 'Compte inactif'
+            ]);
+            return;
+        }
+        $this->createSession($user['id']);
     }
 
     public function register() {
@@ -71,9 +79,24 @@ class AuthController {
             ]);
             return;
         }
+        unset($input['confirm']);
+        $inserted = $userModel->create($input);
+        // $this->createSession($inserted);
     }
 
     private function createSession(int $userId) {
         $session = new Session();
+        $id = $session->create([
+            'user_id' => $userId,
+            'duration' => $session->duration(),
+            'last_active_at' => date('Y-m-d H:i:s')
+        ]);
+        setcookie('shopify_session_id', (string) $id, [
+            'expires'  => time() + $session->duration(),
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        return $id;
     }
 }

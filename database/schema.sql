@@ -29,7 +29,7 @@ CREATE TABLE session (
     user_id INTEGER,
     duration INTEGER NOT NULL DEFAULT 86400,
     created_at TEXT DEFAULT (datetime('now', 'localtime')),
-    last_active_at TEXT DEFAULT (datetime('now', 'localtime')),
+    last_active_at TEXT,
     FOREIGN KEY (user_id) REFERENCES user(id)
 );
 

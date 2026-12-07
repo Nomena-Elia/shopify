@@ -6,6 +6,8 @@ use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
+session_start();
+
 /** 
  * @var Router $router 
  * @var Engine $app

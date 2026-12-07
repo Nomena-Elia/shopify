@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace app\models;
 
 class Session extends BaseModel {
+
+    private $SESSION_MAX_DURATION = 86400;
+
+    public function duration() {
+        return $this->SESSION_MAX_DURATION;
+    }
+
     public function create(array $payload): int {
         $sql = 'INSERT INTO session (user_id, duration, last_active_at)
                 VALUES (:user_id, :duration, :last_active_at)';

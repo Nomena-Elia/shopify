@@ -24,9 +24,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Organisation du binôme | Termine | 2026-12-07 |
-| 2 | Environnement installé | En cours | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
+| 2 | Environnement installé | Termine | 2026-12-07 |
+| 3 | Premier « Hello » avec Flight | Termine | 2026-12-07 |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
 | 7 | Authentification et rôles | À faire | … |
@@ -53,7 +53,7 @@
 - [x] PHP installé (version : 8.4.27)
 - [x] Composer installé (version : 2.9.5)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** 
 - Activation de l'extension pdo_sqlite et sqlite3
@@ -91,7 +91,13 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en securite? | Il ne faut pas juste stocker le mot de passe en clair. Il y a plusieurs options entre hash, cryptographie, ... | https://jream.com/fr/learn/ingenierie-backend-3/authentication/intro |
+| Session ou jeton: Quelle est la difference? | La session est stockee dans le serveur, alors qu'un JWT est envoye par le client. Avec la session, le client ne connait que SESSIONID, mais les metadonnees sont dans le serveur. Avec le JWT, c'est le client qui encode les informations dans un token puis l'envoie au serveur pour etre verifie. | https://jream.com/fr/learn/ingenierie-backend-3/authentication/intro |
+| Autorisation et authentification | Autorisation verifie l'identite d'un utilisateur (mot de passe, biometrie...). L'authentification verifie ce que cet utilisateur est autorise a faire | https://www.okta.com/fr-fr/identity-101/authentication-vs-authorization/ |
+| Ou verifier les droits | Au niveau des routes (Est-ce que cet utilisateur effectuer cette requete?), et au niveau des donnees (Est-ce que cet utilisateur peut consulter les messages de l'user avec id 42?) | https://webap.fr/droits-utilisateurs-d-une-application-web/ |
+| Que designe une route? Comment traiter une adresse inexistante? | Une route associe une URL et une methode a une action precise (Afficher une page, executer une fonctionnalite). Pour une adresse inexistante, il faut rediriger vers une page d'erreur 404 personnalisee | https://gist.github.com/bizouarn/dd1cd753cf550a028f99531f7a517288, https://developer.mozilla.org/fr/docs/Web/HTTP/Reference/Status/404 |
+| Pagination client ou serveur? | Pagination cote serveur. Avec la pagination cote client, on recoit d'abord toutes les donnees avant de les manipuler pour n'afficher qu'une seule partie. S'il y en a beaucoup, la RAM sature. Avec la pagination cote serveur, on envoie les parametres necessaires au serveur et on ne recoit que les donnees necessaires | https://www.reddit.com/r/reactjs/comments/suw21a/what_is_the_difference_between_client_side/?tl=fr |
+| Comment trier et filter sans tout charger? |  |  |
 
 ---
 
