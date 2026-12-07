@@ -1,39 +1,38 @@
 <?php
 
-    namespace app\controllers;
-    use app\models\User;
+namespace app\controllers;
 
-    use flight\Engine;
+use app\models\User;
 
-    class AuthController {
-        protected Engine $app;
+use flight\Engine;
 
-        public function __construct($app) {
-            $this->app = $app;
-        }
+class AuthController {
+    protected Engine $app;
 
-        public function showLogin() {
-            $this->app->render('login', [
-                'input' => null,
-                'error' => null
-            ]);
-        }
-
-        public function login() {
-            $email = $this->app->request()->data->email;
-            $password = $this->app->request()->data->password;
-            $input['email'] = $email;
-            $input['password'] = $password;
-            $userModel = new User();
-            $user = $userModel->findByEmail($email);
-            if(!$user || !password_verify($password, (string) $user['password_hash'])) {
-                $this->app->render('login', [
-                    'input' => $input,
-                    'error' => 'Invalid email or password'
-                ]);
-                return;
-            }
-        }
+    public function __construct(Engine $app) {
+        $this->app = $app;
     }
 
-?>
+    public function showLogin() {
+        $this->app->render('login.twig', [
+            'input' => null,
+            'error' => null
+        ]);
+    }
+
+    public function login() {
+        $email = $this->app->request()->data->email;
+        $password = $this->app->request()->data->password;
+        $input['email'] = $email;
+        $input['password'] = $password;
+        $userModel = new User();
+        $user = $userModel->findByEmail($email);
+        if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+            $this->app->render('login.twig', [
+                'input' => $input,
+                'error' => 'Invalid email or password'
+            ]);
+            return;
+        }
+    }
+}

@@ -43,6 +43,21 @@ require('services.php');
 // Whip out the ol' router and we'll pass that to the routes file
 $router = $app->router();
 
+require __DIR__. '/../../vendor/autoload.php';
+
+Flight::set('flight.views.path', __DIR__. '/../views');
+
+Flight::map('render', function (string $template, array $data = []): void {
+    $loader = new \Twig\Loader\FilesystemLoader(Flight::get('flight.views.path'));
+    $twig = new \Twig\Environment($loader, [
+        'cache' => __DIR__ . '/cache/twig',
+        'auto_reload' => true,
+    ]);
+
+    echo $twig->render($template, $data);
+});
+
+
 /*
  * Load the routes file. the $router variable above is passed into the routes.php
  * file below so that you can define routes in that file.
