@@ -44,85 +44,77 @@ class __TwigTemplate_b661e064f46e71f4f822ac4f6416a067 extends Template
     {
         $macros = $this->macros;
         // line 1
-        yield "<?php
-
-declare(strict_types=1);
-
-\$email = \$email ?? \x27\x27;
-\$error = \$error ?? null;
-?>
-<!DOCTYPE html>
+        yield "<!DOCTYPE html>
 <html lang=\"fr\">
-
 <head>
     <meta charset=\"UTF-8\">
     <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
-    <title>Sign in — Shop IT</title>
+    <title>Connexion Backoffice — SHOP IT</title>
     <link rel=\"stylesheet\" href=\"/assets/css/style.css\">
 </head>
-
-<body class=\"shop-login-page\">
-    <div class=\"shop-bg\" aria-hidden=\"true\"></div>
-    <main class=\"shop-modal-wrap\">
-        <section class=\"shop-card\" aria-label=\"Connexion\">
-            <div class=\"shop-brand-mark\" aria-label=\"SHOP IT\">
-                <span class=\"shop-brand-text\">SHOP <span class=\"shop-brand-accent\">IT</span></span>
+<body class=\"bo-login-page\">
+    <div class=\"bo-bg\" aria-hidden=\"true\"></div>
+    <main class=\"bo-modal-wrap\">
+        <section class=\"bo-card\" aria-label=\"Connexion Backoffice\">
+            <div class=\"bo-brand-mark\" aria-label=\"SHOP IT Backoffice\">
+                <span class=\"bo-brand-text\">SHOP <span class=\"bo-brand-accent\">IT</span></span>
+                <span class=\"bo-env-pill\">BACKOFFICE</span>
             </div>
 
-            <h1 class=\"shop-title\">Sign in</h1>
-            <p class=\"shop-subtitle\">Enter your email and password to continue</p>
+            <h1 class=\"bo-title\">Connexion Backoffice</h1>
+            <p class=\"bo-subtitle\">Gerez SHOP IT</p>
 
             ";
-        // line 29
-        if ( !(null === ($context["error"] ?? null))) {
-            // line 30
-            yield "                <div class=\"shop-alert\" role=\"alert\">
+        // line 21
+        if ((($tmp = ($context["error"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
+            // line 22
+            yield "                <div class=\"bo-alert\" role=\"alert\">
                     ";
-            // line 31
+            // line 23
             yield (string) $this->escaper->escape(($context["error"] ?? null), "html", null, true);
             yield "
                 </div>
             ";
         }
-        // line 34
+        // line 26
         yield "
-            <form class=\"shop-form\" method=\"POST\" action=\"/login\" novalidate>
-                <div class=\"shop-field\">
-                    <label for=\"email\" class=\"sr-only\">Email</label>
+            <form class=\"bo-form\" method=\"POST\" action=\"/login\" novalidate>
+                <div class=\"bo-field\">
+                    <label for=\"email\">Adresse e-mail</label>
                     <input
                         type=\"email\"
                         id=\"email\"
                         name=\"email\"
                         value=\"";
-        // line 42
-        yield (string) $this->escaper->escape((($_v0 = ($context["input"] ?? null)) && is_array($_v0) || $_v0 instanceof ArrayAccess ? ($_v0["email"] ?? null) : null), "html", null, true);
+        // line 34
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "array", true, true, false, 34)) ? (Twig\Extension\CoreExtension::default((($_v0 = ($context["input"] ?? null)) && is_array($_v0) || $_v0 instanceof ArrayAccess ? ($_v0["email"] ?? null) : null), "")) : ("")), "html", null, true);
         yield "\"
-                        placeholder=\"Email\"
-                        autocomplete=\"email\">
+                        placeholder=\"prenom.nom@shopit.local\"
+                        required
+                        autocomplete=\"email\"
+                    >
                 </div>
 
-                <div class=\"shop-field\">
-                    <label for=\"password\" class=\"sr-only\">Password</label>
+                <div class=\"bo-field\">
+                    <label for=\"password\">Mot de passe</label>
                     <input
                         type=\"password\"
                         id=\"password\"
                         name=\"password\"
-                        placeholder=\"Password\"
+                        placeholder=\"••••••••\"
+                        required
                         autocomplete=\"current-password\"
-                        value=\"";
-        // line 55
-        yield (string) $this->escaper->escape((($_v1 = ($context["input"] ?? null)) && is_array($_v1) || $_v1 instanceof ArrayAccess ? ($_v1["password"] ?? null) : null), "html", null, true);
-        yield "\">
+                    >
                 </div>
 
-                <button type=\"submit\" class=\"btn-continue\">Continue</button>
-                <button type=\"button\" class=\"btn-secondary\">Sign up</button>
-                <a href=\"/forgot\">Forgot my password</a>
+                <button type=\"submit\" class=\"btn-bo-submit\">Se connecter</button>
+                <button type=\"button\" class=\"btn-secondary\">S\x27inscrire</button>
             </form>
+
+            <p class=\"bo-footer-note\">Espace interne uniquement.</p>
         </section>
     </main>
 </body>
-
 </html>";
         return; yield;
     }
@@ -156,7 +148,7 @@ declare(strict_types=1);
      */
     public function getDebugInfo(): array
     {
-        return array (  114 => 55,  98 => 42,  88 => 34,  82 => 31,  79 => 30,  77 => 29,  47 => 1,);
+        return array (  90 => 34,  80 => 26,  74 => 23,  71 => 22,  69 => 21,  47 => 1,);
     }
 
     public function getSourceContext(): Source

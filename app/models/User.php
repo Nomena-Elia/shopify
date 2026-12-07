@@ -6,7 +6,7 @@ namespace app\models;
 
 class User extends BaseModel {
     public function find(int $id): ?array {
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, r.label AS role_label
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.validated_at, u.actif, r.label AS role_label
                 FROM user u
                 LEFT JOIN user_role r ON r.id = u.role_id
                 WHERE u.id = :id';
@@ -16,7 +16,8 @@ class User extends BaseModel {
     }
 
     public function findByEmail(string $email): ?array {
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.password_hash, u.role_id, r.label AS role_label
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.password_hash, u.role_id,
+                   u.validated_at, u.actif, r.label AS role_label
                 FROM user u
                 LEFT JOIN user_role r ON r.id = u.role_id
                 WHERE u.email = :email';
@@ -26,7 +27,8 @@ class User extends BaseModel {
     }
 
     public function all(): array {
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, r.label AS role_label
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id,
+                   u.validated_at, u.actif, r.label AS role_label
                 FROM user u
                 LEFT JOIN user_role r ON r.id = u.role_id
                 ORDER BY u.id DESC';
@@ -35,14 +37,16 @@ class User extends BaseModel {
     }
 
     public function create(array $payload): int {
-        $sql = 'INSERT INTO user (nom, prenom, email, password_hash, role_id)
-                VALUES (:nom, :prenom, :email, :password_hash, :role_id)';
+        $sql = 'INSERT INTO user (nom, prenom, email, password_hash, role_id, validated_at, actif)
+            VALUES (:nom, :prenom, :email, :password_hash, :role_id, :validated_at, :actif)';
         $this->query($sql, [
             'nom'           => $payload['nom'],
             'prenom'        => $payload['prenom'],
             'email'         => $payload['email'],
             'password_hash' => $payload['password_hash'],
-            'role_id'       => $payload['role_id'] ?? null,
+            'role_id'       => $payload['role_id'] ?? 1,
+            'validated_at'  => $payload['validated_at'] ?? null,
+            'actif'         => $payload['actif'] ?? 0,
         ]);
 
         return $this->lastInsertId();
@@ -70,5 +74,26 @@ class User extends BaseModel {
                 'password_hash' => $payload['password_hash'],
             ]
         )->rowCount() > 0;
+    }
+
+    public function validateInput(array $payload) {
+        $errors = null;
+        if(empty($payload['nom'])) {
+            $errors['nom'] = 'Nom obligatoire.';
+        }
+        if(empty($payload['prenom'])) {
+            $errors['prenom'] = 'Prenom obligatoire';
+        }
+        if(!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Email invalide';
+        }
+        if(empty($payload['password']) || strlen($payload['password']) < 4) {
+            $errors['password'] = 'Le mot de passe doit contenir 4 caracteres au moins';
+        }
+        if($payload['confirm'] !== $payload['password']) {
+            $errors['confirm'] = 'Les mots de passe ne correspondent pas';
+            $errors['password'] = 'Les mots de passe ne correspondent pas';
+        }
+        return $errors;
     }
 }

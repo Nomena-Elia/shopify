@@ -23,8 +23,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | À faire | … |
-| 2 | Environnement installé | À faire | … |
+| 1 | Organisation du binôme | Termine | 2026-12-07 |
+| 2 | Environnement installé | En cours | … |
 | 3 | Premier « Hello » avec Flight | À faire | … |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
@@ -40,7 +40,7 @@
 - [x] Contexte et nom du projet choisis
 - [x] Dépôt Git partagé créé, les deux membres y ont accès
 - [x] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -62,14 +62,16 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+- Le navigateur envoie une requete (Saisie d'URL, bouton, formulaire...) qui est associee a une URL et une methode
+- Le framework intercepte la requete, analyse la methode et l'URL, et la passe au controller qui correspond a cette methode et URL
+- Le controller fait le traitement et renvoie la reponse au navigateur
 
 ---
 

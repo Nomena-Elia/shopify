@@ -6,11 +6,11 @@ namespace app\models;
 
 class Session extends BaseModel {
     public function create(array $payload): int {
-        $sql = 'INSERT INTO session (user_id, expired_at, last_active_at)
-                VALUES (:user_id, :expired_at, :last_active_at)';
+        $sql = 'INSERT INTO session (user_id, duration, last_active_at)
+                VALUES (:user_id, :duration, :last_active_at)';
         $this->query($sql, [
             'user_id'        => $payload['user_id'] ?? null,
-            'expired_at'     => $payload['expired_at'] ?? null,
+            'duration'     => $payload['duration'] ?? null,
             'last_active_at' => $payload['last_active_at'] ?? null,
         ]);
 
@@ -19,7 +19,7 @@ class Session extends BaseModel {
 
     public function find(int $id): ?array {
         $row = $this->query(
-            'SELECT id, user_id, expired_at, created_at, last_active_at FROM session WHERE id = :id',
+            'SELECT id, user_id, duration, created_at, last_active_at FROM session WHERE id = :id',
             ['id' => $id]
         )->fetch();
 
@@ -42,7 +42,7 @@ class Session extends BaseModel {
 
     public function deleteExpired(string $nowUtc): int {
         return $this->query(
-            'DELETE FROM session WHERE expired_at IS NOT NULL AND expired_at <= :now',
+            'DELETE FROM session WHERE duration IS NOT NULL AND duration <= :now',
             ['now' => $nowUtc]
         )->rowCount();
     }

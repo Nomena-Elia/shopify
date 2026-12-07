@@ -1,0 +1,110 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE user_role (
+    id INTEGER PRIMARY KEY,
+    label VARCHAR(255) NOT NULL -- Admin / Gestionnaire / Employe
+);
+
+CREATE TABLE user (
+    id INTEGER PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    prenom VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INTEGER DEFAULT 1, -- Employe
+    validated_at TEXT DEFAULT NULL,
+    actif INTEGER DEFAULT 0,
+    FOREIGN KEY (role_id) REFERENCES user_role(id)
+);
+
+CREATE TABLE client (
+    id INTEGER PRIMARY KEY,
+    nom VARCHAR(255) NOT NULL,
+    prenom VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE
+);
+
+CREATE TABLE session (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER,
+    duration INTEGER NOT NULL DEFAULT 86400,
+    created_at TEXT DEFAULT (datetime('now', 'localtime')),
+    last_active_at TEXT DEFAULT (datetime('now', 'localtime')),
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
+
+CREATE TABLE categorie (
+    id INTEGER PRIMARY KEY,
+    label VARCHAR(255)
+);
+
+CREATE TABLE produit (
+    id INTEGER PRIMARY KEY,
+    label VARCHAR(255) NOT NULL,
+    prix REAL NOT NULL
+);
+
+CREATE TABLE categorie_produit (
+    id INTEGER PRIMARY KEY,
+    categorie_id INTEGER NOT NULL,
+    produit_id INTEGER NOT NULL,
+    FOREIGN KEY (categorie_id) REFERENCES categorie(id),
+    FOREIGN KEY (produit_id) REFERENCES produit(id)
+);
+
+CREATE TABLE commande (
+    id INTEGER PRIMARY KEY,
+    client_id INTEGER NOT NULL,
+    date_commande TEXT DEFAULT (date('now')),
+    FOREIGN KEY (client_id) REFERENCES client(id)
+);
+
+CREATE INDEX idx_user_commande ON commande (client_id);
+
+CREATE TABLE commande_details (
+    id INTEGER PRIMARY KEY,
+    commande_id INTEGER NOT NULL,
+    produit_id INTEGER NOT NULL,
+    quantite INTEGER NOT NULL,
+    prix REAL NOT NULL,
+    FOREIGN KEY (commande_id) REFERENCES commande(id),
+    FOREIGN KEY (produit_id) REFERENCES produit(id)
+);
+
+CREATE TABLE historique_prix_produit (
+    id INTEGER PRIMARY KEY,
+    produit_id INTEGER NOT NULL,
+    date_changement TEXT DEFAULT(date('now')),
+    prix_ancien REAL NOT NULL,
+    FOREIGN KEY (produit_id) REFERENCES produit(id)
+);  
+
+CREATE INDEX idx_historique ON historique_prix_produit (produit_id);
+CREATE TABLE menu (
+    id INTEGER PRIMARY KEY,
+    label VARCHAR(255) NOT NULL,
+    href VARCHAR(255),
+    rang INTEGER NOT NULL, 
+    niveau INTEGER NOT NULL,
+    parent_id INTEGER,
+    FOREIGN KEY (parent_id) REFERENCES menu(id)
+);
+
+CREATE TABLE menu_role (
+    id INTEGER PRIMARY KEY,
+    menu_id INTEGER NOT NULL,
+    role_id INTEGER NOT NULL,
+    FOREIGN KEY (menu_id) REFERENCES menu(id),
+    FOREIGN KEY (role_id) REFERENCES user_role(id)
+);
+
+CREATE INDEX idx_menu_role ON menu_role(role_id);
+
+
+CREATE TRIGGER trg_historique_produit 
+AFTER UPDATE OF prix ON produit
+WHEN OLD.prix != NEW.prix
+BEGIN 
+    INSERT INTO historique_prix_produit (produit_id, prix_ancien)
+    VALUES (OLD.id, OLD.prix);
+END;

@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\Session;
 use app\models\User;
 
 use flight\Engine;
@@ -14,9 +15,22 @@ class AuthController {
     }
 
     public function showLogin() {
-        $this->app->render('login.twig', [
+        // echo password_hash("test", PASSWORD_DEFAULT);
+        // return;
+        $this->app->render('auth/login.twig', [
             'input' => null,
             'error' => null
+        ]);
+    }
+
+    public function showRegister() {
+        // echo password_hash("test", PASSWORD_DEFAULT);
+        // return;
+        $this->app->render('auth/signup.twig', [
+            'input' => [],
+            'errors' => [],
+            'error' => null,
+            'success' => null,
         ]);
     }
 
@@ -34,5 +48,32 @@ class AuthController {
             ]);
             return;
         }
+    }
+
+    public function register() {
+        $userModel = new User();
+        $requestData = $this->app->request()->data;
+        $input = [
+            'nom' => trim((string) ($requestData->nom ?? '')),
+            'prenom' => trim((string) ($requestData->prenom ?? '')),
+            'email' => trim((string) ($requestData->email ?? '')),
+            'password' => (string) ($requestData->password ?? ''),
+            'confirm' => (string) ($requestData->confirm ?? ''),
+        ];
+        $errors = $userModel->validateInput($input);
+
+        if ($errors !== null) {
+            $this->app->render('auth/signup.twig', [
+                'input' => $input,
+                'errors' => $errors,
+                'error' => null,
+                'success' => null,
+            ]);
+            return;
+        }
+    }
+
+    private function createSession(int $userId) {
+        $session = new Session();
     }
 }
