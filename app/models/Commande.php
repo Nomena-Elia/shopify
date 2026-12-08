@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace app\models;
 
 class Commande extends BaseModel {
+    protected $allowedSorts = [
+        'id' => 'c.id',
+        'date_commande' => 'c.date_commande',
+        'client' => 'cl.nom',
+        'total' => 'total',
+    ];
+
     public function all(): array {
         $sql = 'SELECT c.id, c.client_id, c.date_commande, cl.nom, cl.prenom, cl.email,
                        COUNT(cd.id) AS nombre_lignes, COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
@@ -15,6 +22,95 @@ class Commande extends BaseModel {
                 ORDER BY c.date_commande DESC, c.id DESC';
 
         return $this->query($sql)->fetchAll();
+    }
+
+    protected function buildCriteria(array $payload): array {
+        $whereParts = [];
+        $params = [];
+        $search = trim((string) ($payload['q'] ?? ''));
+
+        if ($search !== '') {
+            $whereParts[] = '(CAST(c.id AS TEXT) LIKE :q_id OR cl.nom LIKE :q_nom OR cl.prenom LIKE :q_prenom OR cl.email LIKE :q_email)';
+            $like = '%' . $search . '%';
+            $params[':q_id'] = $like;
+            $params[':q_nom'] = $like;
+            $params[':q_prenom'] = $like;
+            $params[':q_email'] = $like;
+        }
+
+        $filters = is_array($payload['filters'] ?? null) ? $payload['filters'] : [];
+        $clientId = filter_var($filters['client_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($clientId !== false && $clientId !== null) {
+            $whereParts[] = 'c.client_id = :client_id';
+            $params[':client_id'] = (int) $clientId;
+        }
+        foreach (['date_min' => '>=', 'date_max' => '<='] as $key => $operator) {
+            $date = (string) ($filters[$key] ?? '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+                $whereParts[] = 'c.date_commande ' . $operator . ' :' . $key;
+                $params[':' . $key] = $date;
+            }
+        }
+
+        return [
+            'where_sql' => $whereParts !== [] ? 'WHERE ' . implode(' AND ', $whereParts) : '',
+            'params' => $params,
+        ];
+    }
+
+    protected function resolveOrderBy(array $payload): string {
+        $sort = (string) ($payload['sort'] ?? 'date_commande');
+        $column = $this->allowedSorts[$sort] ?? 'c.date_commande';
+        $direction = strtolower((string) ($payload['dir'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
+        $tieBreaker = $sort === 'id' ? '' : ', c.id DESC';
+        return $column . ' ' . $direction . $tieBreaker;
+    }
+
+    protected function paginateQuery(array $payload): array {
+        $criteria = $this->buildCriteria($payload);
+        $whereSql = $criteria['where_sql'];
+        $params = $criteria['params'];
+
+        $countStmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM commande c INNER JOIN client cl ON cl.id = c.client_id {$whereSql}"
+        );
+        foreach ($params as $key => $value) {
+            $countStmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+
+        $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $orderBy = $this->resolveOrderBy($payload);
+        $sql = "SELECT c.id, c.client_id, c.date_commande, cl.nom, cl.prenom, cl.email,
+                       COUNT(cd.id) AS nombre_lignes,
+                       COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
+                FROM commande c
+                INNER JOIN client cl ON cl.id = c.client_id
+                LEFT JOIN commande_details cd ON cd.commande_id = c.id
+                {$whereSql}
+                GROUP BY c.id
+                ORDER BY {$orderBy}
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(\PDO::FETCH_ASSOC),
+            'total' => $total,
+        ];
+    }
+
+    public function listPaginated(array $payload): array {
+        return $this->paginateQuery($payload);
     }
 
     public function find(int $id): ?array {

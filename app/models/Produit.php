@@ -178,6 +178,31 @@ class Produit extends BaseModel {
         return $this->query($sql, ['produit_id' => $produitId])->fetchAll();
     }
 
+    public function suggestionsByCategory(int $produitId, int $limit = 4): array {
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path,
+                       GROUP_CONCAT(c.label, ', ') AS categories,
+                       COUNT(DISTINCT cp.categorie_id) AS common_categories
+                FROM produit p
+                INNER JOIN categorie_produit cp ON cp.produit_id = p.id
+                INNER JOIN categorie c ON c.id = cp.categorie_id
+                WHERE p.id <> :exclude_id
+                  AND cp.categorie_id IN (
+                      SELECT source_cp.categorie_id
+                      FROM categorie_produit source_cp
+                      WHERE source_cp.produit_id = :source_id
+                  )
+                GROUP BY p.id
+                ORDER BY common_categories DESC, p.id DESC
+                LIMIT :limit";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':exclude_id', $produitId, \PDO::PARAM_INT);
+        $stmt->bindValue(':source_id', $produitId, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, min(12, $limit)), \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     public function getPriceHistory(int $produitId): array {
         $sql = 'SELECT id, produit_id, date_changement, prix_ancien
                 FROM historique_prix_produit
