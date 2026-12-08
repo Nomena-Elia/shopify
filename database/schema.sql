@@ -45,7 +45,7 @@ CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
-    image_path TEXT NOT NULL DEFAULT 'product-placeholder.svg'
+    image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg'
 );
 
 CREATE TABLE statut (

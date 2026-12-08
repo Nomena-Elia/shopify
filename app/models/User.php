@@ -155,9 +155,9 @@ class User extends BaseModel {
             'prenom'        => $payload['prenom'],
             'email'         => $payload['email'],
             'password_hash' => $payload['password_hash'],
-            // 'role_id'       => $payload['role_id'] ?? 1,
-            // 'validated_at'  => $payload['validated_at'] ?? null,
-            // 'actif'         => $payload['actif'] ?? 0,
+            'role_id'       => $payload['role_id'] ?? 1,
+            'validated_at'  => $payload['validated_at'] ?? null,
+            'actif'         => $payload['actif'] ?? 0,
         ]);
 
         return $this->lastInsertId();

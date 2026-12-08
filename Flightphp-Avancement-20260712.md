@@ -107,7 +107,7 @@
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
+- [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
