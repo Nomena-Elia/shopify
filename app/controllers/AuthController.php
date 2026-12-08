@@ -16,11 +16,13 @@ class AuthController {
     }
 
     public function showLogin() {
-        // echo password_hash("test", PASSWORD_DEFAULT);
-        // return;
+        $message = $_SESSION['auth_message'] ?? null;
+        unset($_SESSION['auth_message']);
+
         $this->app->render('auth/login.twig', [
             'input' => null,
-            'error' => null
+            'error' => null,
+            'message' => $message,
         ]);
     }
 
@@ -117,8 +119,11 @@ class AuthController {
             return;
         }
         unset($input['confirm']);
-        $inserted = $userModel->create($input);
-        // $this->createSession($inserted);
+        $input['password_hash'] = password_hash($input['password'], PASSWORD_DEFAULT);
+        $userModel->create($input);
+
+        $_SESSION['auth_message'] = 'Votre inscription a bien été prise en compte. Attendez l’activation de votre compte par un administrateur avant de vous connecter.';
+        $this->app->redirect('/login');
     }
 
     private function createSession(int $userId) {

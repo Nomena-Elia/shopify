@@ -9,7 +9,9 @@ use app\middlewares\AuthMiddleware;
 use app\models\Client;
 use app\models\Commande;
 use app\models\CommandeDetails;
+use app\models\CommandeStatut;
 use app\models\Produit;
+use app\models\Statut;
 use DateTimeImmutable;
 use flight\Engine;
 use flight\util\Collection;
@@ -234,12 +236,15 @@ class CommandeController {
             'user' => $user,
             'commande' => $commande,
             'lignes' => $lines,
+            'statuts' => (new Statut())->all(),
+            'historique_statuts' => (new CommandeStatut())->byCommande($id),
             'total' => $total,
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
             'can_edit' => $this->canEdit($user, $commande),
             'can_cancel' => ($user['role_label'] ?? '') === 'Gestionnaire' && $commande['statut'] !== 'cancelled',
             'message' => $message,
         ]);
+        unset($_SESSION['commande_message']);
     }
 
     public function createForm(): void {
@@ -263,6 +268,7 @@ class CommandeController {
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
             'statut' => 'draft',
             'lignes' => $data['lignes'] ?? [],
+            'user_id' => (int) $user['id'],
         ];
         $errors = [];
         $this->validateHeader($input, $errors);
@@ -273,6 +279,34 @@ class CommandeController {
             return;
         }
         $id = (new Commande())->createWithDetails($input, $lines);
+        $this->app->redirect('/commandes/' . $id);
+    }
+
+    public function updateStatus(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+
+        $data = $this->requestData();
+        $statusId = filter_var($data['statut_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($statusId === false || $statusId === null) {
+            $_SESSION['commande_message'] = 'Sélectionnez un statut valide.';
+            $this->app->redirect('/commandes/' . $id);
+            return;
+        }
+
+        $result = (new Commande())->changeStatus($id, (int) $statusId, (int) $user['id']);
+        $messages = [
+            'updated' => 'Le statut de la commande a été mis à jour.',
+            'unchanged' => 'La commande possède déjà ce statut.',
+            'not_found' => 'Commande introuvable.',
+            'invalid' => 'Le statut sélectionné est introuvable.',
+        ];
+        if ($result === 'not_found') {
+            $this->app->response()->status(404);
+        }
+        $_SESSION['commande_message'] = $messages[$result];
         $this->app->redirect('/commandes/' . $id);
     }
 

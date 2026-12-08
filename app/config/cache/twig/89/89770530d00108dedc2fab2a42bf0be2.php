@@ -74,32 +74,58 @@ class __TwigTemplate_ce7b18d0ae8ce3616a6d2b684b88fe8b extends Template
         // line 6
         yield "    <div class=\"max-w-2xl mx-auto\">
         <div class=\"flex items-center justify-between mb-6\">
-            <div>
-                <h1 class=\"text-xl font-bold text-slate-900\">Nouveau client</h1>
-                <p class=\"text-sm text-slate-500\">Enregistrer un nouveau client dans le backoffice</p>
+            ";
+        // line 8
+        if ((($context["edit"] ?? null) == true)) {
+            // line 9
+            yield "                <div>
+                <h1 class=\"text-xl font-bold text-slate-900\">Modifiez le client</h1>
             </div>
-            <a href=\"/clients\" class=\"px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50\">
+            ";
+        } else {
+            // line 13
+            yield "                <div>
+                    <h1 class=\"text-xl font-bold text-slate-900\">Nouveau client</h1>
+                    <p class=\"text-sm text-slate-500\">Enregistrer un nouveau client dans le backoffice</p>
+                </div>
+            ";
+        }
+        // line 18
+        yield "            <a href=\"/clients\" class=\"px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50\">
                 ← Retour à la liste
             </a>
         </div>
 
         ";
-        // line 17
-        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "global", [], "any", true, true, false, 17)) {
-            // line 18
+        // line 23
+        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "global", [], "any", true, true, false, 23)) {
+            // line 24
             yield "            <div class=\"mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700\">
                 ";
-            // line 19
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "global", [], "any", false, false, false, 19), "html", null, true);
+            // line 25
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "global", [], "any", false, false, false, 25), "html", null, true);
             yield "
             </div>
         ";
         }
-        // line 22
+        // line 28
         yield "
-        <form action=\"/clients\" method=\"POST\" class=\"bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5\">
+        <form action=\"";
+        // line 29
+        yield (string) (((($context["edit"] ?? null) == false)) ? ("/clients") : ("/clients/update"));
+        yield "\" method=\"POST\" class=\"bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5\">
             <div>
-                <label for=\"nom\" class=\"block text-sm font-medium text-slate-700 mb-1\">
+                ";
+        // line 31
+        if ((($context["edit"] ?? null) == true)) {
+            // line 32
+            yield "                    <input type=\"hidden\" name=\"id\" value=\"";
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "id", [], "any", false, false, false, 32), "html", null, true);
+            yield "\">
+                ";
+        }
+        // line 34
+        yield "                <label for=\"nom\" class=\"block text-sm font-medium text-slate-700 mb-1\">
                     Nom <span class=\"text-red-500\">*</span>
                 </label>
                 <input
@@ -107,26 +133,26 @@ class __TwigTemplate_ce7b18d0ae8ce3616a6d2b684b88fe8b extends Template
                     id=\"nom\"
                     name=\"nom\"
                     value=\"";
-        // line 32
-        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "nom", [], "any", true, true, false, 32)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "nom", [], "any", false, false, false, 32), "")) : ("")), "html", null, true);
+        // line 41
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "nom", [], "any", true, true, false, 41)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "nom", [], "any", false, false, false, 41), "")) : ("")), "html", null, true);
         yield "\"
                     maxlength=\"100\"
                     placeholder=\"Ex. Rakoto\"
                     class=\"w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 ";
-        // line 35
-        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", true, true, false, 35)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
+        // line 44
+        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", true, true, false, 44)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
         yield "\"
                 >
                 ";
-        // line 37
-        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", true, true, false, 37)) {
-            // line 38
+        // line 46
+        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", true, true, false, 46)) {
+            // line 47
             yield "                    <p class=\"mt-1 text-xs text-red-600\">";
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", false, false, false, 38), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "nom", [], "any", false, false, false, 47), "html", null, true);
             yield "</p>
                 ";
         }
-        // line 40
+        // line 49
         yield "            </div>
 
             <div>
@@ -138,26 +164,26 @@ class __TwigTemplate_ce7b18d0ae8ce3616a6d2b684b88fe8b extends Template
                     id=\"prenom\"
                     name=\"prenom\"
                     value=\"";
-        // line 50
-        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "prenom", [], "any", true, true, false, 50)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "prenom", [], "any", false, false, false, 50), "")) : ("")), "html", null, true);
+        // line 59
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "prenom", [], "any", true, true, false, 59)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "prenom", [], "any", false, false, false, 59), "")) : ("")), "html", null, true);
         yield "\"
                     maxlength=\"100\"
                     placeholder=\"Ex. Jean\"
                     class=\"w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 ";
-        // line 53
-        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", true, true, false, 53)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
+        // line 62
+        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", true, true, false, 62)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
         yield "\"
                 >
                 ";
-        // line 55
-        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", true, true, false, 55)) {
-            // line 56
+        // line 64
+        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", true, true, false, 64)) {
+            // line 65
             yield "                    <p class=\"mt-1 text-xs text-red-600\">";
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", false, false, false, 56), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "prenom", [], "any", false, false, false, 65), "html", null, true);
             yield "</p>
                 ";
         }
-        // line 58
+        // line 67
         yield "            </div>
 
             <div>
@@ -169,26 +195,26 @@ class __TwigTemplate_ce7b18d0ae8ce3616a6d2b684b88fe8b extends Template
                     id=\"email\"
                     name=\"email\"
                     value=\"";
-        // line 68
-        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "any", true, true, false, 68)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "any", false, false, false, 68), "")) : ("")), "html", null, true);
+        // line 77
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "any", true, true, false, 77)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "any", false, false, false, 77), "")) : ("")), "html", null, true);
         yield "\"
                     maxlength=\"150\"
                     placeholder=\"Ex. jean.rakoto@exemple.mg\"
                     class=\"w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 ";
-        // line 71
-        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", true, true, false, 71)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
+        // line 80
+        yield (string) ((CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", true, true, false, 80)) ? ("border-red-400 bg-red-50/40") : ("border-slate-300"));
         yield "\"
                 >
                 ";
-        // line 73
-        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", true, true, false, 73)) {
-            // line 74
+        // line 82
+        if (CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", true, true, false, 82)) {
+            // line 83
             yield "                    <p class=\"mt-1 text-xs text-red-600\">";
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", false, false, false, 74), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["errors"] ?? null), "email", [], "any", false, false, false, 83), "html", null, true);
             yield "</p>
                 ";
         }
-        // line 76
+        // line 85
         yield "            </div>
 
             <div class=\"pt-3 border-t border-slate-100 flex items-center justify-end gap-3\">
@@ -234,7 +260,7 @@ class __TwigTemplate_ce7b18d0ae8ce3616a6d2b684b88fe8b extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  192 => 76,  186 => 74,  184 => 73,  179 => 71,  173 => 68,  161 => 58,  155 => 56,  153 => 55,  148 => 53,  142 => 50,  130 => 40,  124 => 38,  122 => 37,  117 => 35,  111 => 32,  99 => 22,  93 => 19,  90 => 18,  88 => 17,  75 => 6,  68 => 5,  57 => 3,  46 => 1,);
+        return array (  218 => 85,  212 => 83,  210 => 82,  205 => 80,  199 => 77,  187 => 67,  181 => 65,  179 => 64,  174 => 62,  168 => 59,  156 => 49,  150 => 47,  148 => 46,  143 => 44,  137 => 41,  128 => 34,  122 => 32,  120 => 31,  115 => 29,  112 => 28,  106 => 25,  103 => 24,  101 => 23,  94 => 18,  87 => 13,  81 => 9,  79 => 8,  75 => 6,  68 => 5,  57 => 3,  46 => 1,);
     }
 
     public function getSourceContext(): Source

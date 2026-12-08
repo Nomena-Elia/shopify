@@ -73,6 +73,23 @@ class ClientController {
         $this->app->render('client/create.twig', $payload);
     }
 
+    public function showEdit(int $id): void {
+        $currentUser = AuthMiddleware::currentUser();
+
+        $client = new Client();
+        $data = $client->find($id);
+
+        $payload = [
+            'user'   => $currentUser,
+            // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
+            'input'  => $data,
+            'errors' => [],
+            'edit' => true
+        ];
+
+        $this->app->render('client/create.twig', $payload);
+    }
+
     public function store(): void {
         $clientModel = new Client();
         $currentUser = AuthMiddleware::currentUser();
@@ -99,6 +116,49 @@ class ClientController {
         }
 
         $clientModel->create($input);
+        $this->app->redirect('/clients');
+    }
+
+    public function update(): void {
+        $clientModel = new Client();
+        $currentUser = AuthMiddleware::currentUser();
+        $data = $this->app->request()->data;
+
+        $input = [
+            'id' => $data->id,
+            'nom'    => trim((string) ($data->nom ?? '')),
+            'prenom' => trim((string) ($data->prenom ?? '')),
+            'email'  => mb_strtolower(trim((string) ($data->email ?? ''))),
+        ];
+
+        $store = [
+            'id' => $data->id,
+            'nom'    => trim((string) ($data->nom ?? '')),
+            'prenom' => trim((string) ($data->prenom ?? '')),
+            'email'  => mb_strtolower(trim((string) ($data->email ?? ''))),
+        ];
+
+        $errors = $clientModel->validateInput($input);
+
+        $client = $clientModel->find((int) $data->id);
+        
+        if($client['email'] === $store['email']) {
+            unset($store['email']);
+        }
+
+        if ($errors !== null) {
+            $payload = [
+                'user'   => $currentUser,
+                // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
+                'input'  => $input,
+                'errors' => $errors,
+            ];
+
+            $this->app->render('client/create.twig', $payload);
+            return;
+        }
+
+        $clientModel->update($input);
         $this->app->redirect('/clients');
     }
 

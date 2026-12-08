@@ -4,12 +4,18 @@ INSERT INTO user_role (id, label) VALUES
     (2, 'Gestionnaire'),
     (3, 'Admin');
 
--- 2. 3 comptes utilisateurs actifs (mot de passe de test : "Admin123!", "Gestion123!", "Employe123!")
--- Hash générés avec password_hash(..., PASSWORD_DEFAULT)
+-- 2. Comptes de démonstration actifs (mots de passe réservés au développement local)
 INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, actif) VALUES
-    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$CuNtg9NqYSq3y9eyBXAMb.a0KjVm9gLGbXxM.c9T9agAzh6aBZkqm', 1, '2026-12-01 08:00:00', 1),
-    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$CuNtg9NqYSq3y9eyBXAMb.a0KjVm9gLGbXxM.c9T9agAzh6aBZkqm', 2, '2026-12-01 08:15:00', 1),
-    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$CuNtg9NqYSq3y9eyBXAMb.a0KjVm9gLGbXxM.c9T9agAzh6aBZkqm', 3, '2026-12-01 08:30:00', 1);
+    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$pWB1iWUwH3hOMrAbYB7PeujQR3Kc0vo2Q3M9j/hnES2YDyotvC42y', 1, '2026-12-01 08:00:00', 1),
+    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$O35zWUArUUj2Cy4eRrwx5uT98Jb0GLUTjF9zT1YxWn4iuDauXPFBy', 2, '2026-12-01 08:15:00', 1),
+    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$EyAO4uBQVMkG1mjo6XuJbOVrYBLuK1dVGEmhukAZ69dQsdmyOCWVi', 3, '2026-12-01 08:30:00', 1);
+
+-- 2.1 Statuts de commande
+INSERT OR IGNORE INTO statut (id, code, label) VALUES
+    (1, 'draft', 'En attente'),
+    (2, 'validated', 'Validée'),
+    (3, 'delivered', 'Livrée'),
+    (4, 'cancelled', 'Annulée');
 
 -- 3. Clients
 INSERT INTO client (id, nom, prenom, email) VALUES
@@ -53,6 +59,9 @@ INSERT INTO commande (id, client_id, user_id, date_commande, statut) VALUES
     (3, 1, 3, '2026-12-06', 'delivered'),
     (4, 3, 1, '2026-12-07', 'cancelled');
 
+INSERT INTO commande_statut (commande_id, statut_id)
+SELECT id, statut_id FROM commande;
+
 -- 8. Détails des commandes
 INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUES
     (1, 1, 1, 1, 89.90),
@@ -67,7 +76,7 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (1, 'Commandes', NULL, 1, 1, NULL),
     (2, 'Clients', NULL, 2, 1, NULL),
     (3, 'Produits', NULL, 3, 1, NULL),
-    (4, 'Tableau de bord', NULL, 4, 1, NULL);
+    (4, 'Tableau de bord', '/admin/dashboard', 4, 1, NULL);
 
 -- 2. Sous-menus (niveau = 2, parent_id = id du parent)
 INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
@@ -76,9 +85,7 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (7, 'Liste', '/clients', 1, 2, 2),
     (8, 'Nouveau Client', '/clients/nouveau', 2, 2, 2),
     (9, 'Liste', '/produits', 1, 2, 3),
-    (10, 'Nouveau Produit', '/produits/nouveau', 2, 2, 3),
-    (11, 'Produits', '/dashboard/produits', 1, 2, 4),
-    (12, 'Commandes', '/dashboard/commandes', 2, 2, 4);
+    (10, 'Nouveau Produit', '/produits/nouveau', 2, 2, 3);
 
 UPDATE menu SET href = '/clients' WHERE id = 7;
 UPDATE menu SET href = '/clients/nouveau' WHERE id = 8;
@@ -100,8 +107,8 @@ INSERT INTO menu_role (menu_id, role_id) VALUES
     (3, 2), (9, 2), (10, 2),
     (3, 3), (9, 3),
 
-    -- Tableau de bord (parent 4 + enfants 11, 12) -> Admin (3) uniquement
-    (4, 3), (11, 3), (12, 3);
+    -- Tableau de bord -> Admin (3) uniquement
+    (4, 3);
 
 INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (13, 'Compte', '/admin/comptes', 5, 1, null);

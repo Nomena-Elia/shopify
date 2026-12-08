@@ -1,0 +1,113 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Tableau de bord | SHOP IT{% endblock %}
+
+{% block content %}
+    <section class="app-content" aria-labelledby="page-title">
+        <p class="app-eyebrow">SHOP IT / ADMINISTRATION</p>
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 id="page-title">Tableau de bord</h1>
+                <p class="app-welcome">Suivez l’activité journalière et l’évolution des commandes.</p>
+            </div>
+            <form method="get" action="/admin/dashboard/" class="flex flex-wrap items-end gap-3">
+                <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                    Jour des indicateurs
+                    <input type="date" name="date" value="{{ date }}" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                </label>
+                <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                    Du
+                    <input type="date" name="date1" value="{{ date1 }}" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                </label>
+                <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                    Au
+                    <input type="date" name="date2" value="{{ date2 }}" required class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                </label>
+                <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" type="submit">
+                    Afficher
+                </button>
+            </form>
+        </div>
+
+        {% if date_error %}
+            <p class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">{{ date_error }}</p>
+        {% endif %}
+        {% if summary %}
+            <p class="mb-4 text-sm text-slate-500">Statistiques du {{ date|date('d/m/Y') }}</p>
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+                <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p class="text-sm font-medium text-slate-500">Commandes du jour</p>
+                    <p class="mt-3 text-3xl font-semibold text-slate-900">{{ summary.order_count }}</p>
+                </article>
+                <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p class="text-sm font-medium text-slate-500">Chiffre d'affaires du jour</p>
+                    <p class="mt-3 text-3xl font-semibold text-slate-900">{{ summary.revenue|number_format(2, ',', ' ') }} MGA</p>
+                </article>
+                <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <p class="text-sm font-medium text-slate-500">Commandes en attente</p>
+                    <p class="mt-3 text-3xl font-semibold text-amber-700">{{ summary.pending_count }}</p>
+                </article>
+            </div>
+        {% endif %}
+
+        <section class="mt-8 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="orders-chart-title">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 id="orders-chart-title" class="text-lg font-semibold text-slate-900">Évolution des commandes</h2>
+                    <p class="mt-1 text-sm text-slate-500">
+                        {% if period_error %}
+                            Période sélectionnée
+                        {% else %}
+                            Du {{ date1|date('d/m/Y') }} au {{ date2|date('d/m/Y') }}
+                        {% endif %}
+                        {% if chart %} · {{ chart.order_count }} commande{{ chart.order_count == 1 ? '' : 's' }}{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if period_error %}
+                <p class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">{{ period_error }}</p>
+            {% elseif chart %}
+                {% if chart.has_orders %}
+                    <div class="overflow-x-auto">
+                        <svg viewBox="0 0 900 280" class="min-w-[640px] w-full" role="img" aria-labelledby="orders-chart-title orders-chart-description">
+                            <desc id="orders-chart-description">
+                                Nombre de commandes par jour. {{ chart.order_count }} commande{{ chart.order_count == 1 ? '' : 's' }} au total sur {{ chart.range_days }} jour{{ chart.range_days == 1 ? '' : 's' }}.
+                            </desc>
+                            {% for step in 0..2 %}
+                                {% set y = chart.top + (chart.height * step / 2) %}
+                                {% set value = chart.max_orders - (chart.max_orders * step / 2) %}
+                                <line x1="{{ chart.left }}" y1="{{ y }}" x2="{{ chart.left + chart.width }}" y2="{{ y }}" stroke="#e2e8f0" stroke-width="1" />
+                                <text x="{{ chart.left - 10 }}" y="{{ y + 4 }}" text-anchor="end" fill="#64748b" font-size="12">{{ value|round(0, 'floor') }}</text>
+                            {% endfor %}
+                            <line x1="{{ chart.left }}" y1="{{ chart.bottom }}" x2="{{ chart.left + chart.width }}" y2="{{ chart.bottom }}" stroke="#94a3b8" stroke-width="1" />
+                            {% for bar in chart.bars %}
+                                <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" rx="2" fill="#28746a">
+                                    <title>{{ bar.date }} : {{ bar.count }} commande{{ bar.count == 1 ? '' : 's' }}</title>
+                                </rect>
+                            {% endfor %}
+                            {% for tick in chart.ticks %}
+                                <line x1="{{ tick.x }}" y1="{{ chart.bottom }}" x2="{{ tick.x }}" y2="{{ chart.bottom + 5 }}" stroke="#64748b" stroke-width="1" />
+                                <text x="{{ tick.x }}" y="{{ chart.bottom + 23 }}" text-anchor="middle" fill="#64748b" font-size="11">{{ tick.label }}</text>
+                            {% endfor %}
+                        </svg>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">Les jours sans commande restent à zéro.</p>
+                    <table class="sr-only">
+                        <caption>Nombre de commandes par jour sur la période sélectionnée</caption>
+                        <thead><tr><th>Date</th><th>Commandes</th></tr></thead>
+                        <tbody>
+                            {% for day in evolution %}
+                                <tr><td>{{ day.date|date('d/m/Y') }}</td><td>{{ day.order_count }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
+                        Aucune commande sur cette période.
+                    </p>
+                {% endif %}
+            {% endif %}
+        </section>
+    </section>
+{% endblock %}

@@ -151,12 +151,31 @@ Un utilisateur tente de modifier la commande d’un autre : l’acces est refuse
 | Graphique d'évolution adapté à la donnée | [ ] | … | … |
 | Totaux identiques à ceux des listes | [x] | 2026-12-08 | ETU004045 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Histogramme journalier, avec les jours positionnés selon l'écart réel entre les dates; les jours sans commande restent à zéro.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) AS order_count,
+       COALESCE(SUM(
+           (SELECT COALESCE(SUM(cd.quantite * cd.prix), 0)
+            FROM commande_details cd
+            WHERE cd.commande_id = c.id)
+       ), 0) AS revenue,
+       COALESCE(SUM(CASE WHEN s.code = 'draft' THEN 1 ELSE 0 END), 0) AS pending_count
+FROM commande c
+LEFT JOIN statut s ON s.id = c.statut_id
+WHERE c.date_commande = :date;
+```
+
+**Requête SQL du graphique d'évolution :**
+
+```sql
+SELECT date_commande AS date, COUNT(*) AS order_count
+FROM commande
+WHERE date_commande BETWEEN :date1 AND :date2
+GROUP BY date_commande
+ORDER BY date_commande ASC;
 ```
 
 ---

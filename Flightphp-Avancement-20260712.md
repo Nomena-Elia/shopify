@@ -26,9 +26,9 @@
 | 1 | Organisation du binôme | Termine | 2026-12-07 |
 | 2 | Environnement installé | Termine | 2026-12-07 |
 | 3 | Premier « Hello » avec Flight | Termine | 2026-12-07 |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
+| 4 | Cahier des charges lu et note de recherche commencée | En cours | Bloque |
 | 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Termine | 2026-12-08 |
 | 7 | Authentification et rôles | Termine | 2026-12-08 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
@@ -107,7 +107,7 @@
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
+- [x] Base SQLite créée à partir des scripts
 - [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
@@ -127,7 +127,7 @@
 | Détail | [x] | 2026-12-08 | ETU004045 |
 | Page 404 pour un identifiant inexistant | [x] | 2026-12-08 | ETU004045 |
 | Formulaire de création avec validation côté serveur | [x] | 2026-12-08 | ETU004045 |
-| Modification | [ ] | … | … |
+| Modification | [x] | 2026-12-08 | ETU004045 |
 | Suppression avec confirmation | [x] | 2026-12-08 | ETU004045 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
