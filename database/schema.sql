@@ -45,7 +45,7 @@ CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
-    image_path TEXT NOT NULL DEFAULT 'product-placeholder.svg'
+    image_path TEXT NOT NULL DEFAULT '/assets/img/product-placeholder.svg'
 );
 
 CREATE TABLE categorie_produit (
@@ -59,11 +59,15 @@ CREATE TABLE categorie_produit (
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     date_commande TEXT DEFAULT (date('now')),
-    FOREIGN KEY (client_id) REFERENCES client(id)
+    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    FOREIGN KEY (client_id) REFERENCES client(id),
+    FOREIGN KEY (user_id) REFERENCES user(id)
 );
 
 CREATE INDEX idx_user_commande ON commande (client_id);
+CREATE INDEX idx_commande_user ON commande (user_id);
 
 CREATE TABLE commande_details (
     id INTEGER PRIMARY KEY,

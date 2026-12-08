@@ -63,7 +63,8 @@
                                     <tr>
                                         <td class="py-2.5 pr-4 font-medium text-slate-900">#{{ commande.id }}</td>
                                         <td class="py-2.5 pr-4 text-slate-600">{{ commande.date_commande }}</td>
-                                        <td class="py-2.5 pr-4 text-slate-700">{{ commande.statut|default('En cours') }}</td>
+                                        {% set statut_labels = {'draft': 'Brouillon', 'validated': 'Validée', 'delivered': 'Livrée', 'cancelled': 'Annulée'} %}
+                                        <td class="py-2.5 pr-4 text-slate-700">{{ statut_labels[commande.statut]|default(commande.statut|default('Brouillon')) }}</td>
                                         <td class="py-2.5 text-right">
                                             <a href="/commandes/{{ commande.id }}" class="text-slate-900 font-medium hover:underline">
                                                 Voir
