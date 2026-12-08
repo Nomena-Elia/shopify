@@ -47,7 +47,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'update']);
 		$router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'delete']);
 		$router->get('/@id:[0-9]+', [ProduitController::class, 'show']);
-	}, [AuthMiddleware::handle()]);
+	}, [AuthMiddleware::handle(['Gestionnaire'])]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);

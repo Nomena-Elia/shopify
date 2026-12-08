@@ -44,7 +44,8 @@ CREATE TABLE categorie (
 CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
-    prix REAL NOT NULL
+    prix REAL NOT NULL,
+    image_path TEXT NOT NULL DEFAULT 'product-placeholder.svg'
 );
 
 CREATE TABLE categorie_produit (
