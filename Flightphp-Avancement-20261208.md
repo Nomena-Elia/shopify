@@ -106,9 +106,13 @@ Un utilisateur tente de modifier la commande d’un autre : l’acces est refuse
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+Le formulaire envoie les critères dans l’URL avec la méthode GET.  
+Le contrôleur les valide et les transmet au modèle.  
+`buildCriteria()` prépare les conditions et paramètres SQL, puis `paginateQuery()` applique le tri et la pagination.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 
+
+
 
 ---
 
