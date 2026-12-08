@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Client;
+use app\models\Commande;
 use flight\Engine;
 
 class ClientController {
@@ -79,29 +80,9 @@ class ClientController {
             'email'  => mb_strtolower(trim((string) ($data->email ?? ''))),
         ];
 
-        $errors = [];
+        $errors = $clientModel->validateInput($input);
 
-        if ($input['nom'] === '') {
-            $errors['nom'] = 'Le nom est obligatoire.';
-        } elseif (mb_strlen($input['nom']) > 100) {
-            $errors['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
-        }
-
-        if ($input['prenom'] === '') {
-            $errors['prenom'] = 'Le prénom est obligatoire.';
-        } elseif (mb_strlen($input['prenom']) > 100) {
-            $errors['prenom'] = 'Le prénom ne doit pas dépasser 100 caractères.';
-        }
-
-        if ($input['email'] === '') {
-            $errors['email'] = 'L\'adresse e-mail est obligatoire.';
-        } elseif (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Le format de l\'adresse e-mail est invalide.';
-        } elseif ($clientModel->findByEmail($input['email']) !== null) {
-            $errors['email'] = 'Un client avec cette adresse e-mail existe déjà.';
-        }
-
-        if ($errors !== []) {
+        if ($errors !== null) {
             $payload = [
                 'user'   => $currentUser,
                 // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
@@ -115,5 +96,31 @@ class ClientController {
 
         $clientModel->create($input);
         $this->app->redirect('/client');
+    }
+
+    public function show(int $id): void {
+        $clientModel = new Client();
+        $currentUser = AuthMiddleware::currentUser();
+        $client = $clientModel->find($id);
+        $commande = new Commande();
+
+        if ($client === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', [
+                'user'    => $currentUser,
+                // 'menus'   => $menuModel->menuTreeByRole((int) $currentUser['role_id']),
+                'message' => 'Client introuvable.',
+            ]);
+            return;
+        }
+
+        $payload = [
+            'user'      => $currentUser,
+            // 'menus'     => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
+            'client'    => $client,
+            'commandes' => $commande->byClient($id),
+        ];
+
+        $this->app->render('client/show.twig', $payload);
     }
 }

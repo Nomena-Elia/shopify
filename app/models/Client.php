@@ -138,4 +138,29 @@ class Client extends BaseModel {
     public function listPaginated(array $payload): array {
         return $this->paginateQuery($payload);
     }
+
+    public function validateInput(array $payload) {
+        $errors = null;
+
+        if ($payload['nom'] === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($payload['nom']) > 100) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($payload['prenom'] === '') {
+            $errors['prenom'] = 'Le prénom est obligatoire.';
+        } elseif (mb_strlen($payload['prenom']) > 100) {
+            $errors['prenom'] = 'Le prénom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($payload['email'] === '') {
+            $errors['email'] = 'L\'adresse e-mail est obligatoire.';
+        } elseif (!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Le format de l\'adresse e-mail est invalide.';
+        } elseif ($this->findByEmail($payload['email']) !== null) {
+            $errors['email'] = 'Un client avec cette adresse e-mail existe déjà.';
+        }
+        return $errors;
+    }
 }
