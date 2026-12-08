@@ -46,6 +46,8 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/', [ClientController::class, 'store']);
 		$router->get('/nouveau', [ClientController::class, 'createForm']);
 		$router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
+		$router->get('/@id:[0-9]+/edit', [ClientController::class, 'showEdit']);
+		$router->post('/update', [ClientController::class, 'update']);
 		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
 	$router->group('/produits', function(Router $router) {

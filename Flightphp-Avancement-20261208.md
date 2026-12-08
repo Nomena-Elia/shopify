@@ -152,10 +152,10 @@
 | Chiffre d'affaires | [x] | 2026-12-08 | … |
 | Commandes en attente | [x] | 2026-12-08 | … |
 | Choix de la période | [x] | 2026-12-08 | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
+| Graphique d'évolution des commandes par jour avec date de début et de fin paramétrables | [x] | 2026-12-08 | … |
 | Totaux identiques à ceux des listes | [x] | 2026-12-08 | … |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Histogramme journalier, avec les jours positionnés selon l'écart réel entre les dates; les jours sans commande restent à zéro.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
@@ -170,6 +170,16 @@ SELECT COUNT(*) AS order_count,
 FROM commande c
 LEFT JOIN statut s ON s.id = c.statut_id
 WHERE c.date_commande = :date;
+```
+
+**Requête SQL du graphique d'évolution :**
+
+```sql
+SELECT date_commande AS date, COUNT(*) AS order_count
+FROM commande
+WHERE date_commande BETWEEN :date1 AND :date2
+GROUP BY date_commande
+ORDER BY date_commande ASC;
 ```
 
 ---

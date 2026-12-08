@@ -85,14 +85,10 @@ class AdminController {
             return;
         }
 
+        $today = new \DateTimeImmutable('today');
         $dateInput = $_GET['date'] ?? date('Y-m-d');
         $date = is_string($dateInput) ? trim($dateInput) : '';
-        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
-        $dateErrors = \DateTimeImmutable::getLastErrors();
-        $dateIsValid = $parsedDate !== false
-            && $parsedDate->format('Y-m-d') === $date
-            && ($dateErrors === false
-                || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0));
+        $dateIsValid = $this->isValidDate($date);
 
         $summary = null;
         $dateError = null;
@@ -103,13 +99,130 @@ class AdminController {
             $dateError = 'Sélectionnez une date valide.';
         }
 
+        $date1Input = $_GET['date1'] ?? $today->modify('-6 days')->format('Y-m-d');
+        $date2Input = $_GET['date2'] ?? $today->format('Y-m-d');
+        $date1 = is_string($date1Input) ? trim($date1Input) : '';
+        $date2 = is_string($date2Input) ? trim($date2Input) : '';
+        $parsedDate1 = $this->parseDate($date1);
+        $parsedDate2 = $this->parseDate($date2);
+        $evolution = null;
+        $periodError = null;
+        $chart = null;
+
+        if ($parsedDate1 === null || $parsedDate2 === null) {
+            $periodError = 'Sélectionnez deux dates valides pour la période.';
+        } elseif ($parsedDate1 > $parsedDate2) {
+            $periodError = 'La date de début doit être antérieure ou égale à la date de fin.';
+        } else {
+            $evolution = (new Commande())->dashboardOrderEvolution($date1, $date2);
+            $chart = $this->buildOrderChart($parsedDate1, $parsedDate2, $evolution);
+        }
+
+        if ($dateError !== null || $periodError !== null) {
+            $this->app->response()->status(400);
+        }
+
         $this->app->render('admin/dashboard.twig', [
             'user' => $user,
             'title' => 'Tableau de bord | SHOP IT',
             'date' => $date,
             'summary' => $summary,
             'date_error' => $dateError,
+            'date1' => $date1,
+            'date2' => $date2,
+            'evolution' => $evolution,
+            'chart' => $chart,
+            'period_error' => $periodError,
         ]);
+    }
+
+    private function parseDate(string $date): ?\DateTimeImmutable {
+        $parsed = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $errors = \DateTimeImmutable::getLastErrors();
+        if (
+            $parsed === false
+            || $parsed->format('Y-m-d') !== $date
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+        ) {
+            return null;
+        }
+
+        return $parsed;
+    }
+
+    private function isValidDate(string $date): bool {
+        return $this->parseDate($date) !== null;
+    }
+
+    private function buildOrderChart(
+        \DateTimeImmutable $date1,
+        \DateTimeImmutable $date2,
+        array $evolution
+    ): array {
+        $plotLeft = 56;
+        $plotTop = 20;
+        $plotWidth = 810;
+        $plotHeight = 200;
+        $plotBottom = $plotTop + $plotHeight;
+        $rangeDays = (int) $date1->diff($date2)->days + 1;
+        $maxOrders = 0;
+        foreach ($evolution as $day) {
+            $maxOrders = max($maxOrders, (int) $day['order_count']);
+        }
+
+        $barWidth = min(16, max(1, ($plotWidth / $rangeDays) * 0.7));
+        $bars = [];
+        foreach ($evolution as $day) {
+            $dayDate = $this->parseDate((string) $day['date']);
+            if ($dayDate === null) {
+                continue;
+            }
+            $dayOffset = (int) $date1->diff($dayDate)->days;
+            $x = $rangeDays === 1
+                ? $plotLeft + ($plotWidth / 2)
+                : $plotLeft + ($dayOffset / ($rangeDays - 1)) * $plotWidth;
+            $count = (int) $day['order_count'];
+            $height = $maxOrders > 0 ? ($count / $maxOrders) * $plotHeight : 0;
+            $bars[] = [
+                'x' => round($x - ($barWidth / 2), 2),
+                'y' => round($plotBottom - $height, 2),
+                'width' => round($barWidth, 2),
+                'height' => round($height, 2),
+                'count' => $count,
+                'date' => $dayDate->format('d/m/Y'),
+            ];
+        }
+
+        $ticks = [];
+        $tickCount = min(5, $rangeDays);
+        for ($index = 0; $index < $tickCount; $index++) {
+            $dayOffset = $tickCount === 1
+                ? 0
+                : (int) round(($rangeDays - 1) * $index / ($tickCount - 1));
+            $tickDate = $date1->modify('+' . $dayOffset . ' days');
+            $ticks[] = [
+                'x' => round($rangeDays === 1
+                    ? $plotLeft + ($plotWidth / 2)
+                    : $plotLeft + ($dayOffset / ($rangeDays - 1)) * $plotWidth, 2),
+                'label' => $tickDate->format('d/m/Y'),
+            ];
+        }
+
+        return [
+            'bars' => $bars,
+            'ticks' => $ticks,
+            'max_orders' => max(1, $maxOrders),
+            'order_count' => array_sum(array_map(static function (array $day): int {
+                return (int) $day['order_count'];
+            }, $evolution)),
+            'has_orders' => $evolution !== [],
+            'left' => $plotLeft,
+            'top' => $plotTop,
+            'width' => $plotWidth,
+            'height' => $plotHeight,
+            'bottom' => $plotBottom,
+            'range_days' => $rangeDays,
+        ];
     }
 
     public function updateAccountState(int $id): void {

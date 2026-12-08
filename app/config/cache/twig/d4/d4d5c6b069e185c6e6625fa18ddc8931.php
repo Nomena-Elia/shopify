@@ -177,7 +177,7 @@ class __TwigTemplate_25168af5d5681152489fde24ef95ae51 extends Template
                     yield "</td>
                                         <td class=\"py-2.5 pr-4 text-slate-600\">";
                     // line 65
-                    yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["commande"], "created_at", [], "any", false, false, false, 65), "html", null, true);
+                    yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["commande"], "date_commande", [], "any", false, false, false, 65), "html", null, true);
                     yield "</td>
                                         <td class=\"py-2.5 pr-4 text-slate-700\">";
                     // line 66

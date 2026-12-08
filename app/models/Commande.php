@@ -234,6 +234,17 @@ class Commande extends BaseModel {
         ];
     }
 
+    public function dashboardOrderEvolution(string $date1, string $date2): array {
+        return $this->query(
+            'SELECT date_commande AS date, COUNT(*) AS order_count
+             FROM commande
+             WHERE date_commande BETWEEN :date1 AND :date2
+             GROUP BY date_commande
+             ORDER BY date_commande ASC',
+            ['date1' => $date1, 'date2' => $date2]
+        )->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     public function updateWithDetails(array $payload, array $lines): bool {
         $this->db->beginTransaction();
         try {
