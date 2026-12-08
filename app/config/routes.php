@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\ClientController;
 use app\controllers\ErrorController;
 use app\controllers\HomeController;
 use app\middlewares\AuthMiddleware;
@@ -30,6 +31,9 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('/home', function(Router $router) use ($app) {
 		$router->get('/', [HomeController::class, 'home']);
 	}, [AuthMiddleware::handle()]);
+	$router->group('/clients', function(Router $router) {
+		$router->get('/', [ClientController::class, 'list']);
+	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
