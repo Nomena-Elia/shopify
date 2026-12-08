@@ -25,6 +25,8 @@ CREATE TABLE client (
     email VARCHAR(255) NOT NULL UNIQUE
 );
 
+ALTER TABLE client ADD deleted_at;
+
 CREATE TABLE session (
     id INTEGER PRIMARY KEY,
     user_id INTEGER,
@@ -109,3 +111,7 @@ BEGIN
     INSERT INTO historique_prix_produit (produit_id, prix_ancien)
     VALUES (OLD.id, OLD.prix);
 END;
+
+CREATE VIEW v_client_actif AS 
+SELECT * FROM client
+WHERE deleted_at IS NULL;
