@@ -13,12 +13,12 @@ class Client extends BaseModel {
     ];
 
     public function all(): array {
-        return $this->query('SELECT id, nom, prenom, email FROM client ORDER BY id DESC')->fetchAll();
+        return $this->query('SELECT id, nom, prenom, email FROM v_client_actif ORDER BY id DESC')->fetchAll();
     }
 
     public function find(int $id): ?array {
         $row = $this->query(
-            'SELECT id, nom, prenom, email FROM client WHERE id = :id',
+            'SELECT id, nom, prenom, email FROM v_client_actif WHERE id = :id',
             ['id' => $id]
         )->fetch();
 
@@ -101,7 +101,7 @@ class Client extends BaseModel {
         $whereSql = $criteria['where_sql'];
         $params = $criteria['params'];
 
-        $countSql = "SELECT COUNT(*) AS total FROM client {$whereSql}";
+        $countSql = "SELECT COUNT(*) AS total FROM v_client_actif {$whereSql}";
         /** @var \PDOStatement $countStmt */
         $countStmt = $this->db->prepare($countSql);
         foreach ($params as $key => $value) {
@@ -115,7 +115,7 @@ class Client extends BaseModel {
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
         $dataSql = "SELECT id, nom, prenom, email
-                    FROM client
+                    FROM v_client_actif
                     {$whereSql}
                     ORDER BY {$orderBy}
                     LIMIT :limit OFFSET :offset";
@@ -162,5 +162,23 @@ class Client extends BaseModel {
             $errors['email'] = 'Un client avec cette adresse e-mail existe déjà.';
         }
         return $errors;
+    }
+
+    public function softDelete(int $id): bool {
+        if ($id <= 0) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare(
+            'UPDATE client
+         SET deleted_at = :deleted_at
+         WHERE id = :id
+           AND deleted_at IS NULL'
+        );
+        $stmt->bindValue(':deleted_at', date('Y-m-d H:i:s'), \PDO::PARAM_STR);
+        $stmt->bindValue(':id', $id, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->rowCount() > 0;
     }
 }

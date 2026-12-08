@@ -35,12 +35,14 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/', [ClientController::class, 'list']);
 		$router->post('/', [ClientController::class, 'store']);
 		$router->get('/nouveau', [ClientController::class, 'createForm']);
+		$router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
 		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);
+	$router->post('/logout', [AuthController::class, 'logout']);
 	$router->get('/register', [AuthController::class, 'showRegister']);
 	$router->post('/register', [AuthController::class, 'register']);
 

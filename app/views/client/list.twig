@@ -11,6 +11,10 @@
                     <span class="client-total">{{ total }} client{{ total == 1 ? '' : 's' }}</span>
                 </div>
 
+                {% if message %}
+                    <p class="client-notice" role="status">{{ message }}</p>
+                {% endif %}
+
                 <form class="client-toolbar" method="get" action="/clients/" role="search">
                     <label class="client-search">
                         <span>Rechercher un client</span>
@@ -46,7 +50,7 @@
                                 <th scope="col" aria-sort="{{ sort == 'email' ? (dir == 'asc' ? 'ascending' : 'descending') : 'none' }}">
                                     <a href="/clients/?sort=email&dir={{ sort == 'email' and dir == 'asc' ? 'desc' : 'asc' }}&q={{ q|url_encode }}&per_page={{ per_page }}">Adresse e-mail <span aria-hidden="true">{{ sort == 'email' ? (dir == 'asc' ? '↑' : '↓') : '↕' }}</span></a>
                                 </th>
-                                <th scope="col">Action</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -56,7 +60,17 @@
                                     <td>{{ client.nom }}</td>
                                     <td>{{ client.prenom }}</td>
                                     <td><a class="client-email" href="mailto:{{ client.email }}">{{ client.email }}</a></td>
-                                    <td><a class="client-view-button" href="/clients/{{ client.id }}">Voir</a></td>
+                                    <td class="client-actions">
+                                        <a class="client-view-button" href="/clients/{{ client.id }}">Voir</a>
+                                        <form action="/clients/{{ client.id }}/supprimer" method="post" onsubmit="return confirm('Supprimer ce client ?');">
+                                            <input type="hidden" name="page" value="{{ page }}">
+                                            <input type="hidden" name="per_page" value="{{ per_page }}">
+                                            <input type="hidden" name="sort" value="{{ sort }}">
+                                            <input type="hidden" name="dir" value="{{ dir }}">
+                                            <input type="hidden" name="q" value="{{ q }}">
+                                            <button class="client-delete-button" type="submit">Supprimer</button>
+                                        </form>
+                                    </td>
                                 </tr>
                             {% else %}
                                 <tr>

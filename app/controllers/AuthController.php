@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\Session;
 use app\models\User;
 use app\models\UserRole;
+use app\middlewares\AuthMiddleware;
 use flight\Engine;
 
 class AuthController {
@@ -32,6 +33,38 @@ class AuthController {
             'error' => null,
             'success' => null,
         ]);
+    }
+
+    public function logout(): void {
+        $sessionId = (int) ($_COOKIE[AuthMiddleware::COOKIE_NAME] ?? 0);
+        if ($sessionId > 0) {
+            (new Session())->delete($sessionId);
+        }
+
+        setcookie(AuthMiddleware::COOKIE_NAME, '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+            $sessionCookie = session_get_cookie_params();
+            if (ini_get('session.use_cookies')) {
+                setcookie(session_name(), '', [
+                    'expires'  => time() - 3600,
+                    'path'     => $sessionCookie['path'],
+                    'domain'   => $sessionCookie['domain'],
+                    'secure'   => $sessionCookie['secure'],
+                    'httponly' => $sessionCookie['httponly'],
+                    'samesite' => $sessionCookie['samesite'] ?? 'Lax',
+                ]);
+            }
+            session_destroy();
+        }
+
+        $this->app->redirect('/login');
     }
 
     public function login() {
