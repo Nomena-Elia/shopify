@@ -90,7 +90,7 @@ Ainsi, une modification ultérieure du prix du produit ne change pas le total de
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-
+Un utilisateur tente de modifier la commande d’un autre : l’acces est refuse avec une erreur 403. Le gestionnaire peut modifier les commandes de tous les utilisateurs.
 
 ---
 
