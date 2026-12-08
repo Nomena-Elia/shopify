@@ -35,6 +35,19 @@
                 </div>
             </div>
 
+            {% if editing and user.role_label == 'Gestionnaire' %}
+                <div>
+                    <label for="statut" class="mb-1 block text-sm font-medium text-slate-700">Statut de la commande</label>
+                    <select id="statut" name="statut" class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm">
+                        <option value="draft" {{ input.statut == 'draft' ? 'selected' : '' }}>Brouillon</option>
+                        <option value="validated" {{ input.statut == 'validated' ? 'selected' : '' }}>Validée</option>
+                        <option value="delivered" {{ input.statut == 'delivered' ? 'selected' : '' }}>Livrée</option>
+                        <option value="cancelled" {{ input.statut == 'cancelled' ? 'selected' : '' }}>Annulée</option>
+                    </select>
+                    {% if errors.statut is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.statut }}</p>{% endif %}
+                </div>
+            {% endif %}
+
             <section aria-labelledby="lines-title">
                 <div class="mb-3 flex items-center justify-between">
                     <h2 id="lines-title" class="font-semibold text-slate-900">Produits commandés</h2>
@@ -43,13 +56,14 @@
                 {% if errors.lignes is defined %}<p class="mb-3 text-sm text-red-600">{{ errors.lignes }}</p>{% endif %}
                 <div id="order-lines" class="space-y-3">
                     {% for ligne in input.lignes %}
-                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label>
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                                 <select name="lignes[{{ loop.index0 }}][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                                     <option value="">Choisir un produit</option>
                                     {% for produit in produits %}
-                                        <option value="{{ produit.id }}" data-price="{{ produit.prix }}" {{ ligne.produit_id|default('') == produit.id ? 'selected' : '' }}>{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>
+                                        {% set selected_line_price = ligne.produit_id|default('') == produit.id and ligne.prix is defined ? ligne.prix : produit.prix %}
+                                        <option value="{{ produit.id }}" data-price="{{ selected_line_price }}" {{ ligne.produit_id|default('') == produit.id ? 'selected' : '' }}>{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>
                                     {% endfor %}
                                 </select>
                             </label>
@@ -57,10 +71,15 @@
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span>
                                 <input type="number" name="lignes[{{ loop.index0 }}][quantite]" min="1" max="999" value="{{ ligne.quantite|default(1) }}" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                             </label>
+                            <label>
+                                <span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span>
+                                <input type="text" readonly tabindex="-1" value="{{ ligne.prix is defined ? ligne.prix|number_format(2, ',', ' ') ~ ' MGA' : '' }}" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                            </label>
+                            <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
                             <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
                         </div>
                     {% else %}
-                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                                 <select name="lignes[0][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                                     <option value="">Choisir un produit</option>
@@ -68,20 +87,25 @@
                                 </select>
                             </label>
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[0][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+                            <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>
+                            <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
                             <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
                         </div>
                     {% endfor %}
                 </div>
             </section>
 
-            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+            <div class="flex justify-end border-t border-slate-100 pt-4 text-right">
+                <div><span class="block text-sm text-slate-500">Total de la commande</span><strong id="order-total" class="text-xl font-bold text-slate-900">0,00 MGA</strong></div>
+            </div>
+            <div class="flex items-center justify-end gap-3">
                 <a href="/commandes" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Annuler</a>
                 <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">{{ editing ? 'Enregistrer les modifications' : 'Créer la commande' }}</button>
             </div>
         </form>
 
         <template id="order-line-template">
-            <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+            <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                     <select name="lignes[__INDEX__][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Choisir un produit</option>
@@ -89,6 +113,8 @@
                     </select>
                 </label>
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[__INDEX__][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+                <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>
+                <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
                 <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
             </div>
         </template>

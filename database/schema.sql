@@ -45,6 +45,9 @@ CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
+<<<<<<< HEAD
+    image_path TEXT NOT NULL DEFAULT '/assets/img/product-placeholder.svg'
+=======
     image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg'
 );
 
@@ -52,6 +55,7 @@ CREATE TABLE statut (
     id INTEGER PRIMARY KEY,
     code VARCHAR(50) NOT NULL UNIQUE,
     label VARCHAR(100) NOT NULL
+>>>>>>> bf447800076f345bc28f825a83b5dfa953a73a49
 );
 
 CREATE TABLE categorie_produit (
@@ -65,10 +69,17 @@ CREATE TABLE categorie_produit (
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
     date_commande TEXT DEFAULT (date('now')),
+<<<<<<< HEAD
+    statut TEXT NOT NULL DEFAULT 'draft' CHECK (statut IN ('draft', 'validated', 'delivered', 'cancelled')),
+    FOREIGN KEY (client_id) REFERENCES client(id),
+    FOREIGN KEY (user_id) REFERENCES user(id)
+=======
     statut_id INTEGER NOT NULL DEFAULT 1,
     FOREIGN KEY (client_id) REFERENCES client(id),
     FOREIGN KEY (statut_id) REFERENCES statut(id)
+>>>>>>> bf447800076f345bc28f825a83b5dfa953a73a49
 );
 
 CREATE TABLE commande_statut (
@@ -86,6 +97,7 @@ CREATE INDEX idx_commande_date_statut ON commande(date_commande, statut_id);
 CREATE INDEX idx_commande_statut_history ON commande_statut(commande_id, date_changement);
 
 CREATE INDEX idx_user_commande ON commande (client_id);
+CREATE INDEX idx_commande_user ON commande (user_id);
 
 CREATE TABLE commande_details (
     id INTEGER PRIMARY KEY,

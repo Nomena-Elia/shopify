@@ -12,6 +12,7 @@
             </div>
             <div class="flex items-center gap-3">
                 <span class="client-total">{{ total }} commande{{ total == 1 ? '' : 's' }}</span>
+                <span class="client-total">Total des commandes filtrées : {{ sum_total|number_format(2, ',', ' ') }} MGA</span>
                 <a href="/commandes/nouvelle" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Nouvelle commande</a>
             </div>
         </div>
@@ -30,6 +31,16 @@
                     {% for client in clients %}
                         <option value="{{ client.id }}" {{ filters.client_id|default('') == client.id ? 'selected' : '' }}>{{ client.prenom }} {{ client.nom }}</option>
                     {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Statut</span>
+                <select name="statut" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Tous les statuts</option>
+                    <option value="draft" {{ filters.statut|default('') == 'draft' ? 'selected' : '' }}>Brouillon</option>
+                    <option value="validated" {{ filters.statut|default('') == 'validated' ? 'selected' : '' }}>Validée</option>
+                    <option value="delivered" {{ filters.statut|default('') == 'delivered' ? 'selected' : '' }}>Livrée</option>
+                    <option value="cancelled" {{ filters.statut|default('') == 'cancelled' ? 'selected' : '' }}>Annulée</option>
                 </select>
             </label>
             <label>
@@ -79,7 +90,10 @@
                             <td class="client-id">#{{ commande.id }}</td>
                             <td>{{ commande.prenom }} {{ commande.nom }}</td>
                             <td>{{ commande.date_commande }}</td>
-                            <td>{{ commande.statut_label|default('En attente') }}</td>
+                            <td>
+                                {% set statut_labels = {'draft': 'Brouillon', 'validated': 'Validée', 'delivered': 'Livrée', 'cancelled': 'Annulée'} %}
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ commande.statut == 'delivered' ? 'bg-green-100 text-green-800' : (commande.statut == 'cancelled' ? 'bg-red-100 text-red-800' : (commande.statut == 'validated' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800')) }}">{{ statut_labels[commande.statut]|default(commande.statut) }}</span>
+                            </td>
                             <td>{{ commande.nombre_lignes }}</td>
                             <td>{{ commande.total|number_format(2, ',', ' ') }} MGA</td>
                             <td><a class="client-view-button" href="/commandes/{{ commande.id }}">Voir</a></td>
@@ -95,9 +109,9 @@
             <p class="text-sm text-slate-500">{% if total %}Commandes {{ first_item }} à {{ last_item }} sur {{ total }}{% else %}Aucun résultat{% endif %}</p>
             {% if page_count > 1 %}
                 <nav class="flex items-center gap-3 text-sm" aria-label="Pagination des commandes">
-                    {% if page > 1 %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}">Précédent</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>{% endif %}
+                    {% if page > 1 %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}">Précédent</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>{% endif %}
                     <span class="font-medium text-slate-700">Page {{ page }} sur {{ page_count }}</span>
-                    {% if page < page_count %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}">Suivant</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>{% endif %}
+                    {% if page < page_count %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}">Suivant</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>{% endif %}
                 </nav>
             {% endif %}
         </div>

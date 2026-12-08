@@ -13,8 +13,7 @@ class Commande extends BaseModel {
     ];
 
     public function all(): array {
-        $sql = 'SELECT c.id, c.client_id, c.date_commande, c.statut_id, s.label AS statut_label,
-                       cl.nom, cl.prenom, cl.email,
+        $sql = 'SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom, cl.email,
                        COUNT(cd.id) AS nombre_lignes, COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
                 INNER JOIN client cl ON cl.id = c.client_id
@@ -55,6 +54,11 @@ class Commande extends BaseModel {
                 $params[':' . $key] = $date;
             }
         }
+        $status = (string) ($filters['statut'] ?? '');
+        if (in_array($status, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
+            $whereParts[] = 'c.statut = :statut';
+            $params[':statut'] = $status;
+        }
 
         return [
             'where_sql' => $whereParts !== [] ? 'WHERE ' . implode(' AND ', $whereParts) : '',
@@ -84,11 +88,23 @@ class Commande extends BaseModel {
         $countStmt->execute();
         $total = (int) $countStmt->fetchColumn();
 
+        $sumStmt = $this->db->prepare(
+            "SELECT COALESCE(SUM(cd.quantite * cd.prix), 0)
+             FROM commande c
+             INNER JOIN client cl ON cl.id = c.client_id
+             LEFT JOIN commande_details cd ON cd.commande_id = c.id
+             {$whereSql}"
+        );
+        foreach ($params as $key => $value) {
+            $sumStmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $sumStmt->execute();
+        $sumTotal = (float) $sumStmt->fetchColumn();
+
         $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
-        $sql = "SELECT c.id, c.client_id, c.date_commande, c.statut_id, s.label AS statut_label,
-                       cl.nom, cl.prenom, cl.email,
+        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom, cl.email,
                        COUNT(cd.id) AS nombre_lignes,
                        COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
@@ -110,6 +126,7 @@ class Commande extends BaseModel {
         return [
             'items' => $stmt->fetchAll(\PDO::FETCH_ASSOC),
             'total' => $total,
+            'sum_total' => $sumTotal,
         ];
     }
 
@@ -119,13 +136,8 @@ class Commande extends BaseModel {
 
     public function find(int $id): ?array {
         $row = $this->query(
-            'SELECT c.id, c.client_id, c.date_commande, c.statut_id,
-                    s.code AS statut_code, s.label AS statut_label,
-                    cl.nom, cl.prenom
-             FROM commande c
-             INNER JOIN client cl ON cl.id = c.client_id
-             LEFT JOIN statut s ON s.id = c.statut_id
-             WHERE c.id = :id',
+            'SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom
+             FROM commande c INNER JOIN client cl ON cl.id = c.client_id WHERE c.id = :id',
             ['id' => $id]
         )->fetch();
 
@@ -134,14 +146,24 @@ class Commande extends BaseModel {
 
     public function byClient(int $clientId): array {
         return $this->query(
-            'SELECT id, client_id, date_commande FROM commande WHERE client_id = :client_id ORDER BY date_commande DESC, id DESC',
+            'SELECT id, client_id, user_id, date_commande, statut FROM commande WHERE client_id = :client_id ORDER BY date_commande DESC, id DESC',
             ['client_id' => $clientId]
         )->fetchAll();
     }
 
     public function create(array $payload): int {
-        $payload['date_commande'] = $payload['date_commande'] ?? date('Y-m-d');
-        return $this->createWithDetails($payload, []);
+        $this->query(
+            'INSERT INTO commande (client_id, user_id, date_commande, statut)
+             VALUES (:client_id, :user_id, :date_commande, :statut)',
+            [
+                'client_id' => (int) $payload['client_id'],
+                'user_id' => (int) $payload['user_id'],
+                'date_commande' => $payload['date_commande'] ?? date('Y-m-d'),
+                'statut' => 'draft',
+            ]
+        );
+
+        return $this->lastInsertId();
     }
 
     public function createWithDetails(array $payload, array $lines): int {
@@ -153,12 +175,12 @@ class Commande extends BaseModel {
         $this->db->beginTransaction();
         try {
             $this->query(
-                'INSERT INTO commande (client_id, date_commande, statut_id)
-                 VALUES (:client_id, :date_commande, :statut_id)',
+                'INSERT INTO commande (client_id, user_id, date_commande, statut) VALUES (:client_id, :user_id, :date_commande, :statut)',
                 [
                     'client_id' => (int) $payload['client_id'],
+                    'user_id' => (int) $payload['user_id'],
                     'date_commande' => $payload['date_commande'],
-                    'statut_id' => (int) $draftStatus['id'],
+                    'statut' => 'draft',
                 ]
             );
             $commandeId = $this->lastInsertId();
@@ -249,11 +271,12 @@ class Commande extends BaseModel {
         $this->db->beginTransaction();
         try {
             $updated = $this->query(
-                'UPDATE commande SET client_id = :client_id, date_commande = :date_commande WHERE id = :id',
+                'UPDATE commande SET client_id = :client_id, date_commande = :date_commande, statut = :statut WHERE id = :id',
                 [
                     'id' => (int) $payload['id'],
                     'client_id' => (int) $payload['client_id'],
                     'date_commande' => $payload['date_commande'],
+                    'statut' => $payload['statut'],
                 ]
             )->rowCount() > 0;
             if (!$updated && $this->find((int) $payload['id']) === null) {
@@ -296,5 +319,12 @@ class Commande extends BaseModel {
             $this->db->rollBack();
             throw $exception;
         }
+    }
+
+    public function cancel(int $id): bool {
+        return $this->query(
+            "UPDATE commande SET statut = 'cancelled' WHERE id = :id AND statut <> 'cancelled'",
+            ['id' => $id]
+        )->rowCount() > 0;
     }
 }

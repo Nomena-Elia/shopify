@@ -39,6 +39,18 @@ class CommandeController {
         return false;
     }
 
+    private function canEdit(?array $user, array $commande): bool {
+        if ($user === null) return false;
+        if (($user['role_label'] ?? '') === 'Gestionnaire') return true;
+        return $commande['statut'] !== 'cancelled'
+            && (int) ($commande['user_id'] ?? 0) === (int) $user['id'];
+    }
+
+    private function forbidEdit(array $user): void {
+        $this->app->response()->status(403);
+        $this->app->render('errors/403.twig', ['user' => $user]);
+    }
+
     private function requestData(): array {
         $data = $this->app->request()->data;
         if ($data instanceof Collection) {
@@ -47,14 +59,28 @@ class CommandeController {
         return is_object($data) ? get_object_vars($data) : (array) $data;
     }
 
-    private function renderForm(array $user, array $input, array $errors = [], bool $editing = false): void {
+    private function renderForm(array $user, array $input, array $errors = [], bool $editing = false, array $existingLines = []): void {
+        $products = (new Produit())->all();
+        if ($editing) {
+            $existingPrices = [];
+            foreach ($existingLines as $line) {
+                $existingPrices[(int) $line['produit_id']] = (float) $line['prix'];
+            }
+            foreach ($products as &$product) {
+                $productId = (int) $product['id'];
+                if (isset($existingPrices[$productId])) {
+                    $product['prix'] = $existingPrices[$productId];
+                }
+            }
+            unset($product);
+        }
         $this->app->render('commande/form.twig', [
             'user' => $user,
             'input' => $input,
             'errors' => $errors,
             'editing' => $editing,
             'clients' => (new Client())->all(),
-            'produits' => (new Produit())->all(),
+            'produits' => $products,
         ]);
     }
 
@@ -127,7 +153,7 @@ class CommandeController {
         if ($user === null) return;
 
         $clients = (new Client())->all();
-        $params = ListHelper::parse($_GET, ['client_id', 'date_min', 'date_max'], 'date_commande', 'desc', 15, 100);
+        $params = ListHelper::parse($_GET, ['client_id', 'date_min', 'date_max', 'statut'], 'date_commande', 'desc', 15, 100);
         $filters = $params['filters'];
         $clientIds = array_map(static function (array $client): int {
             return (int) $client['id'];
@@ -146,6 +172,9 @@ class CommandeController {
             if ($date !== '' && ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date)) {
                 unset($filters[$dateFilter]);
             }
+        }
+        if (isset($filters['statut']) && !in_array($filters['statut'], ['draft', 'validated', 'delivered', 'cancelled'], true)) {
+            unset($filters['statut']);
         }
         if (isset($filters['date_min'], $filters['date_max']) && $filters['date_min'] > $filters['date_max']) {
             [$filters['date_min'], $filters['date_max']] = [$filters['date_max'], $filters['date_min']];
@@ -179,6 +208,7 @@ class CommandeController {
             'page' => $params['page'],
             'page_count' => $pageCount,
             'total' => $total,
+            'sum_total' => $result['sum_total'],
             'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
@@ -199,6 +229,8 @@ class CommandeController {
         $lines = (new CommandeDetails())->byCommande($id);
         $total = 0.0;
         foreach ($lines as $line) $total += (float) $line['prix'] * (int) $line['quantite'];
+        $message = $_SESSION['commande_message'] ?? null;
+        unset($_SESSION['commande_message']);
 
         $this->app->render('commande/show.twig', [
             'user' => $user,
@@ -208,7 +240,9 @@ class CommandeController {
             'historique_statuts' => (new CommandeStatut())->byCommande($id),
             'total' => $total,
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
-            'message' => $_SESSION['commande_message'] ?? null,
+            'can_edit' => $this->canEdit($user, $commande),
+            'can_cancel' => ($user['role_label'] ?? '') === 'Gestionnaire' && $commande['statut'] !== 'cancelled',
+            'message' => $message,
         ]);
         unset($_SESSION['commande_message']);
     }
@@ -219,6 +253,7 @@ class CommandeController {
         $this->renderForm($user, [
             'client_id' => '',
             'date_commande' => date('Y-m-d'),
+            'statut' => 'draft',
             'lignes' => [['produit_id' => '', 'quantite' => 1]],
         ]);
     }
@@ -229,7 +264,9 @@ class CommandeController {
         $data = $this->requestData();
         $input = [
             'client_id' => trim((string) ($data['client_id'] ?? '')),
+            'user_id' => (int) $user['id'],
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
+            'statut' => 'draft',
             'lignes' => $data['lignes'] ?? [],
             'user_id' => (int) $user['id'],
         ];
@@ -275,24 +312,29 @@ class CommandeController {
 
     public function editForm(int $id): void {
         $user = $this->currentUser();
-        if (!$this->requireManager($user)) return;
+        if ($user === null) return;
         $commande = (new Commande())->find($id);
         if ($commande === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
             return;
         }
+        if (!$this->canEdit($user, $commande)) {
+            $this->forbidEdit($user);
+            return;
+        }
         $this->renderForm($user, [
             'id' => $id,
             'client_id' => $commande['client_id'],
             'date_commande' => $commande['date_commande'],
-            'lignes' => (new CommandeDetails())->byCommande($id),
-        ], [], true);
+            'statut' => $commande['statut'],
+            'lignes' => $existingLines,
+        ], [], true, $existingLines);
     }
 
     public function update(int $id): void {
         $user = $this->currentUser();
-        if (!$this->requireManager($user)) return;
+        if ($user === null) return;
         $commandeModel = new Commande();
         $commande = $commandeModel->find($id);
         if ($commande === null) {
@@ -300,20 +342,30 @@ class CommandeController {
             $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
             return;
         }
+        if (!$this->canEdit($user, $commande)) {
+            $this->forbidEdit($user);
+            return;
+        }
         $data = $this->requestData();
         $input = [
             'id' => $id,
             'client_id' => trim((string) ($data['client_id'] ?? '')),
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
+            'statut' => ($user['role_label'] ?? '') === 'Gestionnaire'
+                ? trim((string) ($data['statut'] ?? $commande['statut']))
+                : $commande['statut'],
             'lignes' => $data['lignes'] ?? [],
         ];
         $errors = [];
         $this->validateHeader($input, $errors);
+        if (($user['role_label'] ?? '') === 'Gestionnaire' && !in_array($input['statut'], ['draft', 'validated', 'delivered', 'cancelled'], true)) {
+            $errors['statut'] = 'Sélectionnez un statut valide.';
+        }
         $products = (new Produit())->all();
         $existingLines = (new CommandeDetails())->byCommande($id);
         $lines = $this->normalizeLines($input['lignes'], $products, $existingLines, $errors);
         if ($errors !== []) {
-            $this->renderForm($user, $input, $errors, true);
+            $this->renderForm($user, $input, $errors, true, $existingLines);
             return;
         }
         $commandeModel->updateWithDetails($input, $lines);
@@ -330,5 +382,19 @@ class CommandeController {
         }
         $_SESSION['commande_message'] = 'La commande a été supprimée.';
         $this->app->redirect('/commandes');
+    }
+
+    public function cancel(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        $commandeModel = new Commande();
+        if ($commandeModel->find($id) === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
+            return;
+        }
+        $commandeModel->cancel($id);
+        $_SESSION['commande_message'] = 'La commande a été annulée.';
+        $this->app->redirect('/commandes/' . $id);
     }
 }

@@ -53,11 +53,11 @@ INSERT INTO categorie_produit (id, categorie_id, produit_id) VALUES
     (9, 3, 6);
 
 -- 7. Commandes
-INSERT INTO commande (id, client_id, date_commande) VALUES
-    (1, 1, '2026-12-03'),
-    (2, 2, '2026-12-05'),
-    (3, 1, '2026-12-06'),
-    (4, 3, '2026-12-07');
+INSERT INTO commande (id, client_id, user_id, date_commande, statut) VALUES
+    (1, 1, 1, '2026-12-03', 'validated'),
+    (2, 2, 2, '2026-12-05', 'draft'),
+    (3, 1, 3, '2026-12-06', 'delivered'),
+    (4, 3, 1, '2026-12-07', 'cancelled');
 
 INSERT INTO commande_statut (commande_id, statut_id)
 SELECT id, statut_id FROM commande;
@@ -102,9 +102,10 @@ INSERT INTO menu_role (menu_id, role_id) VALUES
     (2, 2), (7, 2), (8, 2),
     (2, 3), (7, 3), (8, 3),
 
-    -- Produits (parent 3 + enfants 9, 10) -> Gestionnaire (2), Admin (3)
+    -- Produits : lecture pour tous les rôles, écriture réservée au Gestionnaire
+    (3, 1), (9, 1),
     (3, 2), (9, 2), (10, 2),
-    (3, 3), (9, 3), (10, 3),
+    (3, 3), (9, 3),
 
     -- Tableau de bord -> Admin (3) uniquement
     (4, 3);
