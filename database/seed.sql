@@ -77,7 +77,7 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (1, 'Commandes', NULL, 1, 1, NULL),
     (2, 'Clients', NULL, 2, 1, NULL),
     (3, 'Produits', NULL, 3, 1, NULL),
-    (4, 'Tableau de bord', NULL, 4, 1, NULL);
+    (4, 'Tableau de bord', '/admin/dashboard', 4, 1, NULL);
 
 -- 2. Sous-menus (niveau = 2, parent_id = id du parent)
 INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
@@ -86,9 +86,7 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (7, 'Liste', '/clients', 1, 2, 2),
     (8, 'Nouveau Client', '/clients/nouveau', 2, 2, 2),
     (9, 'Liste', '/produits', 1, 2, 3),
-    (10, 'Nouveau Produit', '/produits/nouveau', 2, 2, 3),
-    (11, 'Produits', '/dashboard/produits', 1, 2, 4),
-    (12, 'Commandes', '/dashboard/commandes', 2, 2, 4);
+    (10, 'Nouveau Produit', '/produits/nouveau', 2, 2, 3);
 
 UPDATE menu SET href = '/clients' WHERE id = 7;
 UPDATE menu SET href = '/clients/nouveau' WHERE id = 8;

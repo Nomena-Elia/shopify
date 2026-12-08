@@ -28,7 +28,7 @@
 | 3 | Premier « Hello » avec Flight | Termine | 2026-12-07 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | Bloque |
 | 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
+| 6 | Première entité de bout en bout (clients) | Termine | 2026-12-08 |
 | 7 | Authentification et rôles | Termine | 2026-12-08 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
