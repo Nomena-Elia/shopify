@@ -1,0 +1,40 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Produits — SHOP IT{% endblock %}
+
+{% block content %}
+    <section class="app-content client-content" aria-labelledby="page-title">
+        <p class="app-eyebrow">SHOP IT / GESTION</p>
+        <div class="client-heading">
+            <div>
+                <h1 id="page-title">Produits</h1>
+                <p class="app-welcome">Consultez les produits du catalogue.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="client-total">{{ produits|length }} produit{{ produits|length == 1 ? '' : 's' }}</span>
+                {% if can_manage %}<a href="/produits/nouveau" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Nouveau produit</a>{% endif %}
+            </div>
+        </div>
+
+        {% if message %}<div class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">{{ message }}</div>{% endif %}
+        {% if error %}<div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{{ error }}</div>{% endif %}
+
+        <div class="client-table-wrap">
+            <table class="client-table">
+                <thead><tr><th scope="col">N°</th><th scope="col">Produit</th><th scope="col">Prix</th><th scope="col">Action</th></tr></thead>
+                <tbody>
+                    {% for produit in produits %}
+                        <tr>
+                            <td class="client-id">{{ produit.id }}</td>
+                            <td>{{ produit.label }}</td>
+                            <td>{{ produit.prix|number_format(2, ',', ' ') }} MGA</td>
+                            <td><a class="client-view-button" href="/produits/{{ produit.id }}">Voir</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="client-empty" colspan="4">Aucun produit à afficher.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

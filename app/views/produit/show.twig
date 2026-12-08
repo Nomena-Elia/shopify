@@ -1,0 +1,37 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}{{ produit.label }} — SHOP IT{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div><p class="app-eyebrow">SHOP IT / PRODUITS</p><h1 class="text-xl font-bold text-slate-900">{{ produit.label }}</h1></div>
+            <a href="/produits" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour à la liste</a>
+        </div>
+
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div><dt class="text-sm text-slate-500">Référence</dt><dd class="mt-1 font-medium text-slate-900">#{{ produit.id }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Prix</dt><dd class="mt-1 font-medium text-slate-900">{{ produit.prix|number_format(2, ',', ' ') }} MGA</dd></div>
+                <div class="sm:col-span-2"><dt class="text-sm text-slate-500">Catégories</dt><dd class="mt-1 text-slate-900">{% for categorie in categories %}{{ not loop.first ? ', ' : '' }}{{ categorie.label }}{% else %}Aucune catégorie{% endfor %}</dd></div>
+            </dl>
+            {% if can_manage %}
+                <div class="pt-5 mt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <a href="/produits/{{ produit.id }}/modifier" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Modifier</a>
+                    <form action="/produits/{{ produit.id }}/supprimer" method="POST" onsubmit="return confirm('Supprimer ce produit ?');">
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">Supprimer</button>
+                    </form>
+                </div>
+            {% endif %}
+        </section>
+
+        {% if can_manage and historique %}
+            <section class="mt-6 bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+                <h2 class="font-semibold text-slate-900 mb-3">Historique des prix</h2>
+                <ul class="space-y-2 text-sm text-slate-700">
+                    {% for changement in historique %}<li>{{ changement.date_changement }} — {{ changement.prix_ancien|number_format(2, ',', ' ') }} MGA</li>{% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}
