@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\helpers\ListHelper;
+use app\middlewares\AuthMiddleware;
+use app\models\User;
+use app\models\UserRole;
+use flight\Engine;
+
+class AdminController {
+    protected Engine $app;
+
+    public function __construct(Engine $app) {
+        $this->app = $app;
+    }
+
+    public function comptes(): void {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $params = ListHelper::parse($_GET, ['status', 'role_id'], 'id', 'desc');
+        $sortableColumns = ['id', 'nom', 'prenom', 'email', 'role', 'actif'];
+        if (!in_array($params['sort'], $sortableColumns, true)) {
+            $params['sort'] = 'id';
+        }
+        if (!in_array($params['filters']['status'] ?? null, ['active', 'inactive'], true)) {
+            unset($params['filters']['status']);
+        }
+
+        $roles = (new UserRole())->all();
+        $roleIds = array_map(static function (array $role): int {
+            return (int) $role['id'];
+        }, $roles);
+        $roleId = (int) ($params['filters']['role_id'] ?? 0);
+        if (!in_array($roleId, $roleIds, true)) {
+            unset($params['filters']['role_id']);
+            $roleId = 0;
+        }
+
+        $userModel = new User();
+        $result = $userModel->listPaginated($params);
+        $total = (int) $result['total'];
+        $pageCount = max(1, (int) ceil($total / $params['per_page']));
+        if ($params['page'] > $pageCount) {
+            $params['page'] = $pageCount;
+            $params['offset'] = ($pageCount - 1) * $params['per_page'];
+            $result = $userModel->listPaginated($params);
+        }
+
+        $flash = $_SESSION['admin_account_flash'] ?? null;
+        unset($_SESSION['admin_account_flash']);
+
+        $this->app->render('admin/compte.twig', [
+            'user' => $user,
+            'title' => 'Comptes | SHOP IT',
+            'accounts' => $result['items'],
+            'roles' => $roles,
+            'q' => $params['q'],
+            'page' => $params['page'],
+            'per_page' => $params['per_page'],
+            'sort' => $params['sort'],
+            'dir' => $params['dir'],
+            'status' => $params['filters']['status'] ?? '',
+            'role_id' => $roleId,
+            'total' => $total,
+            'page_count' => $pageCount,
+            'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
+            'last_item' => min($params['offset'] + $params['per_page'], $total),
+            'message' => $flash['message'] ?? null,
+            'message_type' => $flash['type'] ?? 'success',
+        ]);
+    }
+
+    public function updateAccountState(int $id): void {
+        $currentUser = AuthMiddleware::currentUser();
+        if ($currentUser === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $activeValue = (string) ($data->active ?? '');
+        if (!in_array($activeValue, ['0', '1'], true)) {
+            $_SESSION['admin_account_flash'] = [
+                'message' => 'La demande de changement de statut est invalide.',
+                'type' => 'error',
+            ];
+        } elseif ($id === (int) $currentUser['id'] && $activeValue === '0') {
+            $_SESSION['admin_account_flash'] = [
+                'message' => 'Vous ne pouvez pas désactiver votre propre compte.',
+                'type' => 'error',
+            ];
+        } else {
+            $result = (new User())->setActiveState($id, $activeValue === '1');
+            $messages = [
+                'updated' => [
+                    'message' => $activeValue === '1'
+                        ? 'Le compte a été activé.'
+                        : 'Le compte a été désactivé.',
+                    'type' => 'success',
+                ],
+                'unchanged' => [
+                    'message' => 'Le compte avait déjà ce statut.',
+                    'type' => 'success',
+                ],
+                'not_found' => [
+                    'message' => 'Compte introuvable.',
+                    'type' => 'error',
+                ],
+                'last_admin' => [
+                    'message' => 'Impossible de désactiver le dernier compte administrateur actif.',
+                    'type' => 'error',
+                ],
+            ];
+            $_SESSION['admin_account_flash'] = $messages[$result];
+        }
+
+        $query = $this->listQuery($data);
+        $this->app->redirect('/admin/comptes/?' . http_build_query($query));
+    }
+
+    private function listQuery(object $data): array {
+        $sort = (string) ($data->sort ?? 'id');
+        if (!in_array($sort, ['id', 'nom', 'prenom', 'email', 'role', 'actif'], true)) {
+            $sort = 'id';
+        }
+
+        $dir = strtolower((string) ($data->dir ?? 'desc'));
+        if (!in_array($dir, ['asc', 'desc'], true)) {
+            $dir = 'desc';
+        }
+
+        $status = (string) ($data->status ?? '');
+        if (!in_array($status, ['active', 'inactive'], true)) {
+            $status = '';
+        }
+
+        return [
+            'page' => max(1, (int) ($data->page ?? 1)),
+            'per_page' => min(100, max(1, (int) ($data->per_page ?? 15))),
+            'sort' => $sort,
+            'dir' => $dir,
+            'q' => trim((string) ($data->q ?? '')),
+            'status' => $status,
+            'role_id' => max(0, (int) ($data->role_id ?? 0)),
+        ];
+    }
+}

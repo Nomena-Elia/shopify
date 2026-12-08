@@ -1,6 +1,7 @@
 <?php
 
 use app\controllers\ApiExampleController;
+use app\controllers\AdminController;
 use app\controllers\AuthController;
 use app\controllers\ClientController;
 use app\controllers\ErrorController;
@@ -32,6 +33,10 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('/home', function(Router $router) use ($app) {
 		$router->get('/', [HomeController::class, 'home']);
 	}, [AuthMiddleware::handle()]);
+	$router->group('/admin/comptes', function(Router $router) {
+		$router->get('/', [AdminController::class, 'comptes']);
+		$router->post('/@id:[0-9]+/statut', [AdminController::class, 'updateAccountState']);
+	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/clients', function(Router $router) {
 		$router->get('/', [ClientController::class, 'list']);
 		$router->post('/', [ClientController::class, 'store']);
