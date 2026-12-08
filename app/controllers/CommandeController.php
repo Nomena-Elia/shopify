@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Client;
 use app\models\Commande;
@@ -122,12 +123,62 @@ class CommandeController {
     public function list(): void {
         $user = $this->currentUser();
         if ($user === null) return;
+
+        $clients = (new Client())->all();
+        $params = ListHelper::parse($_GET, ['client_id', 'date_min', 'date_max'], 'date_commande', 'desc', 15, 100);
+        $filters = $params['filters'];
+        $clientIds = array_map(static function (array $client): int {
+            return (int) $client['id'];
+        }, $clients);
+        if (isset($filters['client_id'])) {
+            $selectedClient = filter_var($filters['client_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($selectedClient === false || !in_array($selectedClient, $clientIds, true)) {
+                unset($filters['client_id']);
+            } else {
+                $filters['client_id'] = $selectedClient;
+            }
+        }
+        foreach (['date_min', 'date_max'] as $dateFilter) {
+            $date = (string) ($filters[$dateFilter] ?? '');
+            $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+            if ($date !== '' && ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date)) {
+                unset($filters[$dateFilter]);
+            }
+        }
+        if (isset($filters['date_min'], $filters['date_max']) && $filters['date_min'] > $filters['date_max']) {
+            [$filters['date_min'], $filters['date_max']] = [$filters['date_max'], $filters['date_min']];
+        }
+        $params['filters'] = $filters;
+        if (!in_array($params['sort'], ['id', 'date_commande', 'client', 'total'], true)) {
+            $params['sort'] = 'date_commande';
+        }
+
+        $commandeModel = new Commande();
+        $result = $commandeModel->listPaginated($params);
+        $total = (int) $result['total'];
+        $pageCount = max(1, (int) ceil($total / $params['per_page']));
+        if ($params['page'] > $pageCount) {
+            $params['page'] = $pageCount;
+            $params['offset'] = ($pageCount - 1) * $params['per_page'];
+            $result = $commandeModel->listPaginated($params);
+        }
         $message = $_SESSION['commande_message'] ?? null;
         unset($_SESSION['commande_message']);
 
         $this->app->render('commande/list.twig', [
             'user' => $user,
-            'commandes' => (new Commande())->all(),
+            'commandes' => $result['items'],
+            'clients' => $clients,
+            'filters' => $filters,
+            'q' => $params['q'],
+            'sort' => $params['sort'],
+            'dir' => $params['dir'],
+            'per_page' => $params['per_page'],
+            'page' => $params['page'],
+            'page_count' => $pageCount,
+            'total' => $total,
+            'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
+            'last_item' => min($params['offset'] + $params['per_page'], $total),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
             'message' => $message,
         ]);

@@ -181,6 +181,7 @@ class ProduitController {
             'user' => $user,
             'produit' => $produit,
             'categories' => $produitModel->getCategories($id),
+            'suggestions' => $produitModel->suggestionsByCategory($id),
             'historique' => $produitModel->getPriceHistory($id),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
         ]);
