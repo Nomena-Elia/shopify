@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Nomena-Elia |
+| ETU 1 (numéro étudiant du membre 1) | ETU004045 |
+| Membre 2 (user git) | Indra-Ramp |
+| ETU 2 (numéro étudiant du membre 2) | ETU004086 |
+| Contexte choisi (gargote, papeterie, autre) | shop|
+| Nom du projet | shop it |
+| Adresse du dépôt Git | https://github.com/Nomena-Elia/shopify |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
 - [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 

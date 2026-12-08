@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
+use app\controllers\CommandeController;
 use app\controllers\ClientController;
 use app\controllers\ErrorController;
 use app\controllers\HomeController;
@@ -48,6 +49,15 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'delete']);
 		$router->get('/@id:[0-9]+', [ProduitController::class, 'show']);
 	}, [AuthMiddleware::handle(['Gestionnaire'])]);
+	$router->group('/commandes', function(Router $router) {
+		$router->get('/', [CommandeController::class, 'list']);
+		$router->get('/nouvelle', [CommandeController::class, 'createForm']);
+		$router->post('/', [CommandeController::class, 'store']);
+		$router->get('/@id:[0-9]+/modifier', [CommandeController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/modifier', [CommandeController::class, 'update']);
+		$router->post('/@id:[0-9]+/supprimer', [CommandeController::class, 'delete']);
+		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
+	}, [AuthMiddleware::handle()]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);

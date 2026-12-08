@@ -1,0 +1,43 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Commandes — SHOP IT{% endblock %}
+
+{% block content %}
+    <section class="app-content client-content" aria-labelledby="page-title">
+        <p class="app-eyebrow">SHOP IT / GESTION</p>
+        <div class="client-heading">
+            <div>
+                <h1 id="page-title">Commandes</h1>
+                <p class="app-welcome">Consultez les commandes et leur contenu.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="client-total">{{ commandes|length }} commande{{ commandes|length == 1 ? '' : 's' }}</span>
+                <a href="/commandes/nouvelle" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Nouvelle commande</a>
+            </div>
+        </div>
+
+        {% if message %}<div class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">{{ message }}</div>{% endif %}
+
+        <div class="client-table-wrap">
+            <table class="client-table">
+                <thead>
+                    <tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Total</th><th scope="col">Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                        <tr>
+                            <td class="client-id">#{{ commande.id }}</td>
+                            <td>{{ commande.prenom }} {{ commande.nom }}</td>
+                            <td>{{ commande.date_commande }}</td>
+                            <td>{{ commande.nombre_lignes }}</td>
+                            <td>{{ commande.total|number_format(2, ',', ' ') }} MGA</td>
+                            <td><a class="client-view-button" href="/commandes/{{ commande.id }}">Voir</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="client-empty" colspan="6">Aucune commande enregistrée.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

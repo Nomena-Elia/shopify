@@ -1,0 +1,248 @@
+<?php
+
+declare(strict_types=1);
+
+namespace app\controllers;
+
+use app\middlewares\AuthMiddleware;
+use app\models\Client;
+use app\models\Commande;
+use app\models\CommandeDetails;
+use app\models\Produit;
+use DateTimeImmutable;
+use flight\Engine;
+use flight\util\Collection;
+
+class CommandeController {
+    protected Engine $app;
+
+    public function __construct(Engine $app) {
+        $this->app = $app;
+    }
+
+    private function currentUser(): ?array {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->redirect('/login');
+        }
+        return $user;
+    }
+
+    private function requireManager(?array $user): bool {
+        if ($user === null) return false;
+        if (($user['role_label'] ?? '') === 'Gestionnaire') return true;
+        $this->app->response()->status(403);
+        $this->app->render('errors/403.twig', ['user' => $user]);
+        return false;
+    }
+
+    private function requestData(): array {
+        $data = $this->app->request()->data;
+        if ($data instanceof Collection) {
+            return $data->getData();
+        }
+        return is_object($data) ? get_object_vars($data) : (array) $data;
+    }
+
+    private function renderForm(array $user, array $input, array $errors = [], bool $editing = false): void {
+        $this->app->render('commande/form.twig', [
+            'user' => $user,
+            'input' => $input,
+            'errors' => $errors,
+            'editing' => $editing,
+            'clients' => (new Client())->all(),
+            'produits' => (new Produit())->all(),
+        ]);
+    }
+
+    private function normalizeLines($rawLines, array $products, array $existingLines, array &$errors): array {
+        if (is_object($rawLines)) $rawLines = get_object_vars($rawLines);
+        if (!is_array($rawLines)) $rawLines = [];
+
+        $productsById = [];
+        foreach ($products as $product) $productsById[(int) $product['id']] = $product;
+        $existingPrices = [];
+        foreach ($existingLines as $line) $existingPrices[(int) $line['produit_id']] = (float) $line['prix'];
+
+        $linesByProduct = [];
+        foreach ($rawLines as $index => $row) {
+            if (is_object($row)) $row = get_object_vars($row);
+            if (!is_array($row)) continue;
+            $productValue = trim((string) ($row['produit_id'] ?? ''));
+            $quantityValue = trim((string) ($row['quantite'] ?? ''));
+            if ($productValue === '' && $quantityValue === '') continue;
+
+            $productId = filter_var($productValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $quantity = filter_var($quantityValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
+            if ($productId === false || !isset($productsById[$productId])) {
+                $errors['lignes'] = 'Choisissez un produit valide pour chaque ligne.';
+                continue;
+            }
+            if ($quantity === false) {
+                $errors['lignes'] = 'Chaque quantité doit être comprise entre 1 et 999.';
+                continue;
+            }
+
+            $price = $existingPrices[$productId] ?? (float) $productsById[$productId]['prix'];
+            if (isset($linesByProduct[$productId])) {
+                $linesByProduct[$productId]['quantite'] += $quantity;
+            } else {
+                $linesByProduct[$productId] = [
+                    'produit_id' => (int) $productId,
+                    'quantite' => (int) $quantity,
+                    'prix' => $price,
+                ];
+            }
+        }
+
+        if ($linesByProduct === [] && !isset($errors['lignes'])) {
+            $errors['lignes'] = 'Ajoutez au moins un produit à la commande.';
+        }
+        foreach ($linesByProduct as $line) {
+            if ($line['quantite'] > 999) {
+                $errors['lignes'] = 'La quantité totale d’un produit ne peut pas dépasser 999.';
+            }
+        }
+        return array_values($linesByProduct);
+    }
+
+    private function validateHeader(array $input, array &$errors): void {
+        $clientId = filter_var($input['client_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($clientId === false || (new Client())->find((int) $clientId) === null) {
+            $errors['client_id'] = 'Sélectionnez un client valide.';
+        }
+
+        $date = (string) ($input['date_commande'] ?? '');
+        $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
+            $errors['date_commande'] = 'Saisissez une date valide.';
+        }
+    }
+
+    public function list(): void {
+        $user = $this->currentUser();
+        if ($user === null) return;
+        $message = $_SESSION['commande_message'] ?? null;
+        unset($_SESSION['commande_message']);
+
+        $this->app->render('commande/list.twig', [
+            'user' => $user,
+            'commandes' => (new Commande())->all(),
+            'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
+            'message' => $message,
+        ]);
+    }
+
+    public function show(int $id): void {
+        $user = $this->currentUser();
+        if ($user === null) return;
+        $commandeModel = new Commande();
+        $commande = $commandeModel->find($id);
+        if ($commande === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
+            return;
+        }
+        $lines = (new CommandeDetails())->byCommande($id);
+        $total = 0.0;
+        foreach ($lines as $line) $total += (float) $line['prix'] * (int) $line['quantite'];
+
+        $this->app->render('commande/show.twig', [
+            'user' => $user,
+            'commande' => $commande,
+            'lignes' => $lines,
+            'total' => $total,
+            'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
+        ]);
+    }
+
+    public function createForm(): void {
+        $user = $this->currentUser();
+        if ($user === null) return;
+        $this->renderForm($user, [
+            'client_id' => '',
+            'date_commande' => date('Y-m-d'),
+            'lignes' => [['produit_id' => '', 'quantite' => 1]],
+        ]);
+    }
+
+    public function store(): void {
+        $user = $this->currentUser();
+        if ($user === null) return;
+        $data = $this->requestData();
+        $input = [
+            'client_id' => trim((string) ($data['client_id'] ?? '')),
+            'date_commande' => trim((string) ($data['date_commande'] ?? '')),
+            'lignes' => $data['lignes'] ?? [],
+        ];
+        $errors = [];
+        $this->validateHeader($input, $errors);
+        $products = (new Produit())->all();
+        $lines = $this->normalizeLines($input['lignes'], $products, [], $errors);
+        if ($errors !== []) {
+            $this->renderForm($user, $input, $errors);
+            return;
+        }
+        $id = (new Commande())->createWithDetails($input, $lines);
+        $this->app->redirect('/commandes/' . $id);
+    }
+
+    public function editForm(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        $commande = (new Commande())->find($id);
+        if ($commande === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
+            return;
+        }
+        $this->renderForm($user, [
+            'id' => $id,
+            'client_id' => $commande['client_id'],
+            'date_commande' => $commande['date_commande'],
+            'lignes' => (new CommandeDetails())->byCommande($id),
+        ], [], true);
+    }
+
+    public function update(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        $commandeModel = new Commande();
+        $commande = $commandeModel->find($id);
+        if ($commande === null) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
+            return;
+        }
+        $data = $this->requestData();
+        $input = [
+            'id' => $id,
+            'client_id' => trim((string) ($data['client_id'] ?? '')),
+            'date_commande' => trim((string) ($data['date_commande'] ?? '')),
+            'lignes' => $data['lignes'] ?? [],
+        ];
+        $errors = [];
+        $this->validateHeader($input, $errors);
+        $products = (new Produit())->all();
+        $existingLines = (new CommandeDetails())->byCommande($id);
+        $lines = $this->normalizeLines($input['lignes'], $products, $existingLines, $errors);
+        if ($errors !== []) {
+            $this->renderForm($user, $input, $errors, true);
+            return;
+        }
+        $commandeModel->updateWithDetails($input, $lines);
+        $this->app->redirect('/commandes/' . $id);
+    }
+
+    public function delete(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        if (!(new Commande())->delete($id)) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
+            return;
+        }
+        $_SESSION['commande_message'] = 'La commande a été supprimée.';
+        $this->app->redirect('/commandes');
+    }
+}
