@@ -9,24 +9,25 @@
             <a href="/produits" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour à la liste</a>
         </div>
 
-        <section class="grid grid-cols-1 gap-8 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:grid-cols-2 lg:p-8">
-            <div class="flex min-h-72 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
-                <img src="{{ produit.image_path|default('/assets/img/product-placeholder.svg') }}" alt="{{ produit.label }}" class="max-h-[34rem] w-full object-contain">
-            </div>
-            <div class="flex flex-col justify-center py-2">
-                <p class="text-sm font-medium uppercase tracking-wide text-slate-500">Produit #{{ produit.id }}</p>
-                <h1 class="mt-2 text-3xl font-bold text-slate-900">{{ produit.label }}</h1>
-                <p class="mt-5 text-2xl font-semibold text-slate-900">{{ produit.prix|number_format(2, ',', ' ') }} MGA</p>
-
-                <div class="mt-7 border-t border-slate-100 pt-5">
-                    <h2 class="text-sm font-semibold text-slate-700">Catégories</h2>
-                    <div class="mt-2 flex flex-wrap gap-2">
-                        {% for categorie in categories %}
-                            <span class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">{{ categorie.label }}</span>
-                        {% else %}
-                            <span class="text-sm text-slate-500">Aucune catégorie associée.</span>
-                        {% endfor %}
-                    </div>
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            {% set imagePath = produit.image_path|default('') %}
+            {% if imagePath is empty or imagePath == 'product-placeholder.svg' %}
+                {% set imagePath = '/assets/img/product-placeholder.svg' %}
+            {% elseif imagePath starts with '/' == false %}
+                {% set imagePath = '/assets/img/products/' ~ imagePath %}
+            {% endif %}
+            <img src="{{ imagePath }}" alt="{{ produit.label }}" class="mb-6 max-h-[28rem] w-full rounded-lg bg-slate-100 object-contain">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div><dt class="text-sm text-slate-500">Référence</dt><dd class="mt-1 font-medium text-slate-900">#{{ produit.id }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Prix</dt><dd class="mt-1 font-medium text-slate-900">{{ produit.prix|number_format(2, ',', ' ') }} MGA</dd></div>
+                <div class="sm:col-span-2"><dt class="text-sm text-slate-500">Catégories</dt><dd class="mt-1 text-slate-900">{% for categorie in categories %}{{ not loop.first ? ', ' : '' }}{{ categorie.label }}{% else %}Aucune catégorie{% endfor %}</dd></div>
+            </dl>
+            {% if can_manage %}
+                <div class="pt-5 mt-5 border-t border-slate-100 flex flex-wrap items-center gap-3">
+                    <a href="/produits/{{ produit.id }}/modifier" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Modifier</a>
+                    <form action="/produits/{{ produit.id }}/supprimer" method="POST" onsubmit="return confirm('Supprimer ce produit ?');">
+                        <button type="submit" class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100">Supprimer</button>
+                    </form>
                 </div>
 
                 {% if can_manage %}
