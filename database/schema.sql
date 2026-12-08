@@ -2,7 +2,8 @@ PRAGMA foreign_keys = ON;
 
 CREATE TABLE user_role (
     id INTEGER PRIMARY KEY,
-    label VARCHAR(255) NOT NULL -- Admin / Gestionnaire / Employe
+    label VARCHAR(255) NOT NULL, -- Admin / Gestionnaire / Employe
+    home_page VARCHAR(255)
 );
 
 CREATE TABLE user (

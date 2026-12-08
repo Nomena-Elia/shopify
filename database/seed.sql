@@ -62,3 +62,42 @@ INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUE
     (5, 3, 5, 1, 59.00),
     (6, 4, 6, 2, 42.00),
     (7, 4, 2, 1, 49.50);
+
+INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
+    (1, 'Commandes', NULL, 1, 1, NULL),
+    (2, 'Clients', NULL, 2, 1, NULL),
+    (3, 'Produits', NULL, 3, 1, NULL),
+    (4, 'Tableau de bord', NULL, 4, 1, NULL);
+
+-- 2. Sous-menus (niveau = 2, parent_id = id du parent)
+INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
+    (5, 'Liste', '/commandes', 1, 2, 1),
+    (6, 'Nouvelle', '/commandes/nouvelle', 2, 2, 1),
+    (7, 'Liste', '/clients', 1, 2, 2),
+    (8, 'Nouveau Client', '/clients/nouveau', 2, 2, 2),
+    (9, 'Liste', '/produits', 1, 2, 3),
+    (10, 'Nouveau Produit', '/produits/nouveau', 2, 2, 3),
+    (11, 'Produits', '/dashboard/produits', 1, 2, 4),
+    (12, 'Commandes', '/dashboard/commandes', 2, 2, 4);
+
+UPDATE menu SET href = '/clients' WHERE id = 7;
+UPDATE menu SET href = '/clients/nouveau' WHERE id = 8;
+
+-- 3. Associations menu_role incluant explicitement les parents (niveau = 1)
+-- Rôles : 1 = Employe | 2 = Gestionnaire | 3 = Admin
+INSERT INTO menu_role (menu_id, role_id) VALUES
+    -- Commandes (parent 1 + enfants 5, 6) -> Employe (1), Gestionnaire (2), Admin (3)
+    (1, 1), (5, 1), (6, 1),
+    (1, 2), (5, 2), (6, 2),
+    (1, 3), (5, 3), (6, 3),
+
+    -- Clients (parent 2 + enfants 7, 8) -> Gestionnaire (2), Admin (3)
+    (2, 2), (7, 2), (8, 2),
+    (2, 3), (7, 3), (8, 3),
+
+    -- Produits (parent 3 + enfants 9, 10) -> Gestionnaire (2), Admin (3)
+    (3, 2), (9, 2), (10, 2),
+    (3, 3), (9, 3), (10, 3),
+
+    -- Tableau de bord (parent 4 + enfants 11, 12) -> Admin (3) uniquement
+    (4, 3), (11, 3), (12, 3);

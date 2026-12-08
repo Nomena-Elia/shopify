@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace app\models;
 
 class Client extends BaseModel {
+    protected $allowedSorts = [
+        'id'     => 'id',
+        'nom'    => 'nom',
+        'prenom' => 'prenom',
+        'email'  => 'email',
+    ];
+
     public function all(): array {
         return $this->query('SELECT id, nom, prenom, email FROM client ORDER BY id DESC')->fetchAll();
     }
@@ -54,5 +61,106 @@ class Client extends BaseModel {
 
     public function delete(int $id): bool {
         return $this->query('DELETE FROM client WHERE id = :id', ['id' => $id])->rowCount() > 0;
+    }
+
+    protected function buildCriteria(array $payload): array {
+        $whereParts = [];
+        $params = [];
+        $index = 0;
+
+        $search = trim((string) ($payload['q'] ?? ''));
+        if ($search !== '') {
+            $pNom = ':q_nom_' . (++$index);
+            $pPrenom = ':q_prenom_' . (++$index);
+            $pEmail = ':q_email_' . (++$index);
+
+            $whereParts[] = "(nom LIKE {$pNom} OR prenom LIKE {$pPrenom} OR email LIKE {$pEmail})";
+            $likeValue = '%' . $search . '%';
+            $params[$pNom] = $likeValue;
+            $params[$pPrenom] = $likeValue;
+            $params[$pEmail] = $likeValue;
+        }
+
+        $filters = is_array($payload['filters'] ?? null) ? $payload['filters'] : [];
+        if (!empty($filters['email'])) {
+            $pEmailExact = ':email_exact_' . (++$index);
+            $whereParts[] = "email = {$pEmailExact}";
+            $params[$pEmailExact] = trim((string) $filters['email']);
+        }
+
+        $whereSql = $whereParts !== [] ? 'WHERE ' . implode(' AND ', $whereParts) : '';
+
+        return [
+            'where_sql' => $whereSql,
+            'params'    => $params,
+        ];
+    }
+
+    protected function paginateQuery(array $payload): array {
+        $criteria = $this->buildCriteria($payload);
+        $whereSql = $criteria['where_sql'];
+        $params = $criteria['params'];
+
+        $countSql = "SELECT COUNT(*) AS total FROM client {$whereSql}";
+        /** @var \PDOStatement $countStmt */
+        $countStmt = $this->db->prepare($countSql);
+        foreach ($params as $key => $value) {
+            $countStmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $countStmt->execute();
+        $countRow = $countStmt->fetch(\PDO::FETCH_ASSOC);
+        $total = (int) ($countRow['total'] ?? 0);
+
+        $limit = max(1, (int) ($payload['per_page'] ?? 15));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $orderBy = $this->resolveOrderBy($payload);
+        $dataSql = "SELECT id, nom, prenom, email
+                    FROM client
+                    {$whereSql}
+                    ORDER BY {$orderBy}
+                    LIMIT :limit OFFSET :offset";
+
+        /** @var \PDOStatement $stmt */
+        $stmt = $this->db->prepare($dataSql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(\PDO::FETCH_ASSOC),
+            'total' => $total,
+        ];
+    }
+
+    public function listPaginated(array $payload): array {
+        return $this->paginateQuery($payload);
+    }
+
+    public function validateInput(array $payload) {
+        $errors = null;
+
+        if ($payload['nom'] === '') {
+            $errors['nom'] = 'Le nom est obligatoire.';
+        } elseif (mb_strlen($payload['nom']) > 100) {
+            $errors['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($payload['prenom'] === '') {
+            $errors['prenom'] = 'Le prénom est obligatoire.';
+        } elseif (mb_strlen($payload['prenom']) > 100) {
+            $errors['prenom'] = 'Le prénom ne doit pas dépasser 100 caractères.';
+        }
+
+        if ($payload['email'] === '') {
+            $errors['email'] = 'L\'adresse e-mail est obligatoire.';
+        } elseif (!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Le format de l\'adresse e-mail est invalide.';
+        } elseif ($this->findByEmail($payload['email']) !== null) {
+            $errors['email'] = 'Un client avec cette adresse e-mail existe déjà.';
+        }
+        return $errors;
     }
 }

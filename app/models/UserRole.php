@@ -10,7 +10,7 @@ class UserRole extends BaseModel {
     }
 
     public function find(int $id): ?array {
-        $row = $this->query('SELECT id, label FROM user_role WHERE id = :id', ['id' => $id])->fetch();
+        $row = $this->query('SELECT id, label, home_page FROM user_role WHERE id = :id', ['id' => $id])->fetch();
 
         return $row ?: null;
     }

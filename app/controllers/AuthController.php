@@ -4,7 +4,7 @@ namespace app\controllers;
 
 use app\models\Session;
 use app\models\User;
-
+use app\models\UserRole;
 use flight\Engine;
 
 class AuthController {
@@ -42,20 +42,24 @@ class AuthController {
         $userModel = new User();
         $user = $userModel->findByEmail($email);
         if (!$user || !password_verify($password, (string) $user['password_hash'])) {
-            $this->app->render('login.twig', [
+            $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Email ou mot de passe invalide'
             ]);
             return;
         }
         if($user['actif'] == 0) {
-            $this->app->render('login.twig', [
+            $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Compte inactif'
             ]);
             return;
         }
-        $this->createSession($user['id']);
+
+        session_regenerate_id(true);
+        $this->createSession((int) $user['id']);
+        $_SESSION['user_id'] = (int) $user['id'];
+        $this->app->redirect('/home');
     }
 
     public function register() {
@@ -86,13 +90,14 @@ class AuthController {
 
     private function createSession(int $userId) {
         $session = new Session();
+        $duration = 3600;
         $id = $session->create([
             'user_id' => $userId,
-            'duration' => $session->duration(),
+            'expired_at' => date('Y-m-d H:i:s', time() + $duration),
             'last_active_at' => date('Y-m-d H:i:s')
         ]);
         setcookie('shopify_session_id', (string) $id, [
-            'expires'  => time() + $session->duration(),
+            'expires'  => time() + $duration,
             'path'     => '/',
             'httponly' => true,
             'samesite' => 'Lax',
