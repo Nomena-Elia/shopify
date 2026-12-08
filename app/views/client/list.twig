@@ -46,6 +46,7 @@
                                 <th scope="col" aria-sort="{{ sort == 'email' ? (dir == 'asc' ? 'ascending' : 'descending') : 'none' }}">
                                     <a href="/clients/?sort=email&dir={{ sort == 'email' and dir == 'asc' ? 'desc' : 'asc' }}&q={{ q|url_encode }}&per_page={{ per_page }}">Adresse e-mail <span aria-hidden="true">{{ sort == 'email' ? (dir == 'asc' ? '↑' : '↓') : '↕' }}</span></a>
                                 </th>
+                                <th scope="col">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -55,10 +56,11 @@
                                     <td>{{ client.nom }}</td>
                                     <td>{{ client.prenom }}</td>
                                     <td><a class="client-email" href="mailto:{{ client.email }}">{{ client.email }}</a></td>
+                                    <td><a class="client-view-button" href="/clients/{{ client.id }}">Voir</a></td>
                                 </tr>
                             {% else %}
                                 <tr>
-                                    <td class="client-empty" colspan="4">
+                                    <td class="client-empty" colspan="5">
                                         {{ q ? 'Aucun client ne correspond à cette recherche.' : 'Aucun client à afficher.' }}
                                     </td>
                                 </tr>

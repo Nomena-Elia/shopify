@@ -1,0 +1,81 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Client #{{ client.id }} — {{ client.prenom }} {{ client.nom }}{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">{{ client.prenom }} {{ client.nom }}</h1>
+                <p class="text-sm text-slate-500">Fiche client #{{ client.id }}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="/clients" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
+                    ← Retour à la liste
+                </a>
+                <a href="/clients/{{ client.id }}/edit" class="px-3 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">
+                    Modifier
+                </a>
+            </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-4">Informations générales</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div class="p-3 rounded-lg bg-slate-50">
+                    <dt class="text-slate-500">Nom</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ client.nom }}</dd>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50">
+                    <dt class="text-slate-500">Prénom</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ client.prenom }}</dd>
+                </div>
+                <div class="p-3 rounded-lg bg-slate-50 sm:col-span-2">
+                    <dt class="text-slate-500">Adresse e-mail</dt>
+                    <dd class="mt-1 font-medium text-slate-900">{{ client.email }}</dd>
+                </div>
+            </dl>
+        </div>
+
+        {% if commandes is defined %}
+            <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">
+                        Commandes du client ({{ commandes|length }})
+                    </h2>
+                </div>
+
+                {% if commandes is empty %}
+                    <p class="text-sm text-slate-500">Aucune commande enregistrée pour ce client.</p>
+                {% else %}
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500">
+                                    <th class="py-2 pr-4 font-medium">#</th>
+                                    <th class="py-2 pr-4 font-medium">Date</th>
+                                    <th class="py-2 pr-4 font-medium">Statut</th>
+                                    <th class="py-2 text-right font-medium">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                {% for commande in commandes %}
+                                    <tr>
+                                        <td class="py-2.5 pr-4 font-medium text-slate-900">#{{ commande.id }}</td>
+                                        <td class="py-2.5 pr-4 text-slate-600">{{ commande.created_at }}</td>
+                                        <td class="py-2.5 pr-4 text-slate-700">{{ commande.statut|default('En cours') }}</td>
+                                        <td class="py-2.5 text-right">
+                                            <a href="/commandes/{{ commande.id }}" class="text-slate-900 font-medium hover:underline">
+                                                Voir
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

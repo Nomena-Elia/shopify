@@ -714,6 +714,27 @@ body.app-page {
     text-underline-offset: 3px;
 }
 
+.client-view-button {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 11px;
+    border: 1px solid #cbd9d6;
+    border-radius: 6px;
+    color: #315e58;
+    font-size: 12px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.client-view-button:hover {
+    border-color: #244c48;
+    background: #f2f7f5;
+    color: #183b37;
+}
+
 .client-table .client-empty {
     padding: 34px 18px;
     color: #687a7d;

@@ -30,7 +30,6 @@
                     id="nom"
                     name="nom"
                     value="{{ input.nom|default('') }}"
-                    required
                     maxlength="100"
                     placeholder="Ex. Rakoto"
                     class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.nom is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"
@@ -49,7 +48,6 @@
                     id="prenom"
                     name="prenom"
                     value="{{ input.prenom|default('') }}"
-                    required
                     maxlength="100"
                     placeholder="Ex. Jean"
                     class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.prenom is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"
@@ -68,7 +66,6 @@
                     id="email"
                     name="email"
                     value="{{ input.email|default('') }}"
-                    required
                     maxlength="150"
                     placeholder="Ex. jean.rakoto@exemple.mg"
                     class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.email is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"

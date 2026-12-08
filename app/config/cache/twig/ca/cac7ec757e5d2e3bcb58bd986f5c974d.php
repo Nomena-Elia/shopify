@@ -183,46 +183,51 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
         yield (string) (((($context["sort"] ?? null) == "email")) ? ((((($context["dir"] ?? null) == "asc")) ? ("↑") : ("↓"))) : ("↕"));
         yield "</span></a>
                                 </th>
+                                <th scope=\"col\">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             ";
-        // line 52
+        // line 53
         $context['_parent'] = $context;
         $context['_seq'] = CoreExtension::ensureTraversable(($context["clients"] ?? null));
         $context['_iterated'] = false;
         foreach ($context['_seq'] as $context["_key"] => $context["client"]) {
-            // line 53
+            // line 54
             yield "                                <tr>
                                     <td class=\"client-id\">";
-            // line 54
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "id", [], "any", false, false, false, 54), "html", null, true);
-            yield "</td>
-                                    <td>";
             // line 55
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "nom", [], "any", false, false, false, 55), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "id", [], "any", false, false, false, 55), "html", null, true);
             yield "</td>
                                     <td>";
             // line 56
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "prenom", [], "any", false, false, false, 56), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "nom", [], "any", false, false, false, 56), "html", null, true);
+            yield "</td>
+                                    <td>";
+            // line 57
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "prenom", [], "any", false, false, false, 57), "html", null, true);
             yield "</td>
                                     <td><a class=\"client-email\" href=\"mailto:";
-            // line 57
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "email", [], "any", false, false, false, 57), "html", null, true);
+            // line 58
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "email", [], "any", false, false, false, 58), "html", null, true);
             yield "\">";
-            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "email", [], "any", false, false, false, 57), "html", null, true);
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "email", [], "any", false, false, false, 58), "html", null, true);
             yield "</a></td>
+                                    <td><a class=\"client-view-button\" href=\"/clients/";
+            // line 59
+            yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, $context["client"], "id", [], "any", false, false, false, 59), "html", null, true);
+            yield "\">Voir</a></td>
                                 </tr>
                             ";
             $context['_iterated'] = true;
         }
-        // line 59
+        // line 61
         if (!$context['_iterated']) {
-            // line 60
-            yield "                                <tr>
-                                    <td class=\"client-empty\" colspan=\"4\">
-                                        ";
             // line 62
+            yield "                                <tr>
+                                    <td class=\"client-empty\" colspan=\"5\">
+                                        ";
+            // line 64
             yield (string) (((($tmp = ($context["q"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) ? ("Aucun client ne correspond à cette recherche.") : ("Aucun client à afficher."));
             yield "
                                     </td>
@@ -233,7 +238,7 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
         unset($context['_seq'], $context['_key'], $context['client'], $context['_parent'], $context['_iterated']);
         $context = array_intersect_key($context, $_parent);
         $context += $_parent;
-        // line 66
+        // line 68
         yield "                        </tbody>
                     </table>
                 </div>
@@ -241,9 +246,9 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
                 <div class=\"client-pagination\">
                     <p class=\"client-range\">
                         ";
-        // line 72
+        // line 74
         if ((($tmp = ($context["total"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
-            // line 73
+            // line 75
             yield "                            Clients ";
             yield (string) $this->escaper->escape(($context["first_item"] ?? null), "html", null, true);
             yield " à ";
@@ -253,21 +258,21 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
             yield "
                         ";
         } else {
-            // line 75
+            // line 77
             yield "                            Aucun résultat
                         ";
         }
-        // line 77
+        // line 79
         yield "                    </p>
                     ";
-        // line 78
+        // line 80
         if ((($context["page_count"] ?? null) > 1)) {
-            // line 79
+            // line 81
             yield "                        <nav class=\"client-page-nav\" aria-label=\"Pagination des clients\">
                             ";
-            // line 80
+            // line 82
             if ((($context["page"] ?? null) > 1)) {
-                // line 81
+                // line 83
                 yield "                                <a href=\"/clients/?page=";
                 yield (string) $this->escaper->escape((($context["page"] ?? null) - 1), "html", null, true);
                 yield "&sort=";
@@ -281,20 +286,20 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
                 yield "\">Précédent</a>
                             ";
             } else {
-                // line 83
+                // line 85
                 yield "                                <span class=\"is-disabled\" aria-disabled=\"true\">Précédent</span>
                             ";
             }
-            // line 85
+            // line 87
             yield "                            <span class=\"client-page-current\">Page ";
             yield (string) $this->escaper->escape(($context["page"] ?? null), "html", null, true);
             yield " sur ";
             yield (string) $this->escaper->escape(($context["page_count"] ?? null), "html", null, true);
             yield "</span>
                             ";
-            // line 86
+            // line 88
             if ((($context["page"] ?? null) < ($context["page_count"] ?? null))) {
-                // line 87
+                // line 89
                 yield "                                <a href=\"/clients/?page=";
                 yield (string) $this->escaper->escape((($context["page"] ?? null) + 1), "html", null, true);
                 yield "&sort=";
@@ -308,15 +313,15 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
                 yield "\">Suivant</a>
                             ";
             } else {
-                // line 89
+                // line 91
                 yield "                                <span class=\"is-disabled\" aria-disabled=\"true\">Suivant</span>
                             ";
             }
-            // line 91
+            // line 93
             yield "                        </nav>
                     ";
         }
-        // line 93
+        // line 95
         yield "                </div>
             </section>
 ";
@@ -352,7 +357,7 @@ class __TwigTemplate_e15def51a0f8ee6a7802d416ca104185 extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  320 => 93,  316 => 91,  312 => 89,  298 => 87,  296 => 86,  289 => 85,  285 => 83,  271 => 81,  269 => 80,  266 => 79,  264 => 78,  261 => 77,  257 => 75,  247 => 73,  245 => 72,  237 => 66,  226 => 62,  222 => 60,  220 => 59,  211 => 57,  207 => 56,  203 => 55,  199 => 54,  196 => 53,  191 => 52,  177 => 47,  173 => 46,  162 => 44,  158 => 43,  147 => 41,  143 => 40,  132 => 38,  128 => 37,  120 => 31,  116 => 29,  114 => 28,  109 => 25,  95 => 23,  91 => 22,  83 => 17,  72 => 11,  63 => 4,  56 => 3,  45 => 1,);
+        return array (  325 => 95,  321 => 93,  317 => 91,  303 => 89,  301 => 88,  294 => 87,  290 => 85,  276 => 83,  274 => 82,  271 => 81,  269 => 80,  266 => 79,  262 => 77,  252 => 75,  250 => 74,  242 => 68,  231 => 64,  227 => 62,  225 => 61,  218 => 59,  212 => 58,  208 => 57,  204 => 56,  200 => 55,  197 => 54,  192 => 53,  177 => 47,  173 => 46,  162 => 44,  158 => 43,  147 => 41,  143 => 40,  132 => 38,  128 => 37,  120 => 31,  116 => 29,  114 => 28,  109 => 25,  95 => 23,  91 => 22,  83 => 17,  72 => 11,  63 => 4,  56 => 3,  45 => 1,);
     }
 
     public function getSourceContext(): Source

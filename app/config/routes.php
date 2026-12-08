@@ -33,7 +33,9 @@ $router->group('', function(Router $router) use ($app) {
 	}, [AuthMiddleware::handle()]);
 	$router->group('/clients', function(Router $router) {
 		$router->get('/', [ClientController::class, 'list']);
+		$router->post('/', [ClientController::class, 'store']);
 		$router->get('/nouveau', [ClientController::class, 'createForm']);
+		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
