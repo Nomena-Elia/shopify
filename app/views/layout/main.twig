@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#182d35">
     <title>{{ title|default('SHOP IT') }}</title>
     <link rel="stylesheet" href="/assets/css/style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
     <script src="/assets/script/sidebar.js" defer></script>
 </head>
 <body class="app-page">
@@ -21,12 +22,14 @@
                 </div>
             </header>
 
-            <section class="app-content" aria-labelledby="page-title">
-                <p class="app-eyebrow">SHOP IT / APERÇU</p>
-                <h1 id="page-title">Tableau de bord</h1>
-                <p class="app-welcome">Bonjour {{ user.prenom }}, bienvenue dans votre espace de travail.</p>
-                <div class="app-divider" aria-hidden="true"></div>
-            </section>
+            {% block content %}
+                <section class="app-content" aria-labelledby="page-title">
+                    <p class="app-eyebrow">SHOP IT / APERÇU</p>
+                    <h1 id="page-title">Tableau de bord</h1>
+                    <p class="app-welcome">Bonjour {{ user.prenom }}, bienvenue dans votre espace de travail.</p>
+                    <div class="app-divider" aria-hidden="true"></div>
+                </section>
+            {% endblock %}
         </main>
     </div>
 </body>

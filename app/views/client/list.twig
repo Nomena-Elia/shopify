@@ -1,26 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#182d35">
-    <title>{{ title|default('Clients | SHOP IT') }}</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
-    <script src="/assets/script/sidebar.js" defer></script>
-</head>
-<body class="app-page">
-    <div class="app-shell">
-        {% include 'fragments/sidebar.twig' %}
+{% extends 'layout/main.twig' %}
 
-        <main class="app-main">
-            <header class="app-topbar">
-                <p class="app-context">ESPACE DE GESTION</p>
-                <div class="app-identity">
-                    <span class="app-identity-name">{{ user.prenom }} {{ user.nom }}</span>
-                    <span class="app-identity-role">{{ user.role_label|default('Employé') }}</span>
-                </div>
-            </header>
-
+{% block content %}
             <section class="app-content client-content" aria-labelledby="page-title">
                 <p class="app-eyebrow">SHOP IT / GESTION</p>
                 <div class="client-heading">
@@ -112,7 +92,4 @@
                     {% endif %}
                 </div>
             </section>
-        </main>
-    </div>
-</body>
-</html>
+{% endblock %}

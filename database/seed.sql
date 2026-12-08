@@ -80,6 +80,9 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (11, 'Produits', '/dashboard/produits', 1, 2, 4),
     (12, 'Commandes', '/dashboard/commandes', 2, 2, 4);
 
+UPDATE menu SET href = '/clients' WHERE id = 7;
+UPDATE menu SET href = '/clients/nouveau' WHERE id = 8;
+
 -- 3. Associations menu_role incluant explicitement les parents (niveau = 1)
 -- Rôles : 1 = Employe | 2 = Gestionnaire | 3 = Admin
 INSERT INTO menu_role (menu_id, role_id) VALUES

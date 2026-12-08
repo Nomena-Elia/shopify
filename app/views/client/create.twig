@@ -1,0 +1,91 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Nouveau client — SHOP IT{% endblock %}
+
+{% block content %}
+    <div class="max-w-2xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">Nouveau client</h1>
+                <p class="text-sm text-slate-500">Enregistrer un nouveau client dans le backoffice</p>
+            </div>
+            <a href="/clients" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
+                ← Retour à la liste
+            </a>
+        </div>
+
+        {% if errors.global is defined %}
+            <div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                {{ errors.global }}
+            </div>
+        {% endif %}
+
+        <form action="/clients" method="POST" class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-5">
+            <div>
+                <label for="nom" class="block text-sm font-medium text-slate-700 mb-1">
+                    Nom <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    value="{{ input.nom|default('') }}"
+                    required
+                    maxlength="100"
+                    placeholder="Ex. Rakoto"
+                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.nom is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"
+                >
+                {% if errors.nom is defined %}
+                    <p class="mt-1 text-xs text-red-600">{{ errors.nom }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="prenom" class="block text-sm font-medium text-slate-700 mb-1">
+                    Prénom <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    value="{{ input.prenom|default('') }}"
+                    required
+                    maxlength="100"
+                    placeholder="Ex. Jean"
+                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.prenom is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"
+                >
+                {% if errors.prenom is defined %}
+                    <p class="mt-1 text-xs text-red-600">{{ errors.prenom }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">
+                    Adresse e-mail <span class="text-red-500">*</span>
+                </label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ input.email|default('') }}"
+                    required
+                    maxlength="150"
+                    placeholder="Ex. jean.rakoto@exemple.mg"
+                    class="w-full px-3.5 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 {{ errors.email is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}"
+                >
+                {% if errors.email is defined %}
+                    <p class="mt-1 text-xs text-red-600">{{ errors.email }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="/clients" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
+                    Annuler
+                </a>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 cursor-pointer">
+                    Enregistrer le client
+                </button>
+            </div>
+        </form>
+    </div>
+{% endblock %}
