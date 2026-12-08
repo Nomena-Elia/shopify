@@ -101,3 +101,8 @@ INSERT INTO menu_role (menu_id, role_id) VALUES
 
     -- Tableau de bord (parent 4 + enfants 11, 12) -> Admin (3) uniquement
     (4, 3), (11, 3), (12, 3);
+
+INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
+    (13, 'Compte', '/admin/comptes', 5, 1, null);
+INSERT INTO menu_role (menu_id, role_id) 
+    VALUES (13, 3);

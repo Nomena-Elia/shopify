@@ -27,9 +27,9 @@
 | 2 | Environnement installé | Termine | 2026-12-07 |
 | 3 | Premier « Hello » avec Flight | Termine | 2026-12-07 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | À faire | … |
+| 5 | Modèle de données et base SQLite | En cours | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
+| 7 | Authentification et rôles | Termine | 2026-12-08 |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -103,12 +103,12 @@
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ ] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ ] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
 - [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -122,13 +122,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Liste | [x] | 2026-12-08 | ETU004045 |
+| Pagination | [x] | 2026-12-08 | ETU004045 |
+| Détail | [x] | 2026-12-08 | ETU004045 |
+| Page 404 pour un identifiant inexistant | [x] | 2026-12-08 | ETU004045 |
+| Formulaire de création avec validation côté serveur | [x] | 2026-12-08 | ETU004045 |
 | Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Suppression avec confirmation | [x] | 2026-12-08 | ETU004045 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -140,11 +140,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 2026-12-07 | ETU004045 |
+| Connexion avec mot de passe haché | [x] | 2026-12-07 | ETU004045 |
+| Déconnexion | [x] | 2026-12-08 | ETU004045 |
+| Protection des pages selon le rôle | [x] | 2026-12-08 | ETU004045 |
+| Contrôle des droits sur chaque route | [x] | 2026-12-07 | ETU004045 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 

@@ -24,11 +24,21 @@
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
+<<<<<<< HEAD
 - [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
+=======
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [ ] Le `README` permet de lancer le projet
+>>>>>>> a8825f91ca424637ab5f238664011e4ad41fc4dc
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** 
+- Deconnexion
+- Les clients
+- Recreation de la base sqlite
+- README
 
 ---
 

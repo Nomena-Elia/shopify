@@ -104,7 +104,6 @@ CREATE TABLE menu_role (
 
 CREATE INDEX idx_menu_role ON menu_role(role_id);
 
-
 CREATE TRIGGER trg_historique_produit 
 AFTER UPDATE OF prix ON produit
 WHEN OLD.prix != NEW.prix
