@@ -71,7 +71,7 @@
         <div class="client-table-wrap">
             <table class="client-table">
                 <thead>
-                    <tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Articles</th><th scope="col">Total</th><th scope="col">Action</th></tr>
+                    <tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Articles</th><th scope="col">Total</th><th scope="col">Action</th></tr>
                 </thead>
                 <tbody>
                     {% for commande in commandes %}
@@ -79,12 +79,13 @@
                             <td class="client-id">#{{ commande.id }}</td>
                             <td>{{ commande.prenom }} {{ commande.nom }}</td>
                             <td>{{ commande.date_commande }}</td>
+                            <td>{{ commande.statut_label|default('En attente') }}</td>
                             <td>{{ commande.nombre_lignes }}</td>
                             <td>{{ commande.total|number_format(2, ',', ' ') }} MGA</td>
                             <td><a class="client-view-button" href="/commandes/{{ commande.id }}">Voir</a></td>
                         </tr>
                     {% else %}
-                        <tr><td class="client-empty" colspan="6">Aucune commande ne correspond aux critères.</td></tr>
+                        <tr><td class="client-empty" colspan="7">Aucune commande ne correspond aux critères.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

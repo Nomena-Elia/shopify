@@ -148,19 +148,28 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
+| Commandes du jour | [x] | 2026-12-08 | … |
+| Chiffre d'affaires | [x] | 2026-12-08 | … |
+| Commandes en attente | [x] | 2026-12-08 | … |
+| Choix de la période | [x] | 2026-12-08 | … |
 | Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Totaux identiques à ceux des listes | [x] | 2026-12-08 | … |
 
 **Type de graphique choisi et justification :** …
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) AS order_count,
+       COALESCE(SUM(
+           (SELECT COALESCE(SUM(cd.quantite * cd.prix), 0)
+            FROM commande_details cd
+            WHERE cd.commande_id = c.id)
+       ), 0) AS revenue,
+       COALESCE(SUM(CASE WHEN s.code = 'draft' THEN 1 ELSE 0 END), 0) AS pending_count
+FROM commande c
+LEFT JOIN statut s ON s.id = c.statut_id
+WHERE c.date_commande = :date;
 ```
 
 ---

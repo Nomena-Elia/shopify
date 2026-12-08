@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
+use app\models\Commande;
 use app\models\User;
 use app\models\UserRole;
 use flight\Engine;
@@ -74,6 +75,40 @@ class AdminController {
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'message' => $flash['message'] ?? null,
             'message_type' => $flash['type'] ?? 'success',
+        ]);
+    }
+
+    public function dashboard(): void {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $dateInput = $_GET['date'] ?? date('Y-m-d');
+        $date = is_string($dateInput) ? trim($dateInput) : '';
+        $parsedDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $dateErrors = \DateTimeImmutable::getLastErrors();
+        $dateIsValid = $parsedDate !== false
+            && $parsedDate->format('Y-m-d') === $date
+            && ($dateErrors === false
+                || ($dateErrors['warning_count'] === 0 && $dateErrors['error_count'] === 0));
+
+        $summary = null;
+        $dateError = null;
+        if ($dateIsValid) {
+            $summary = (new Commande())->dashboardSummary($date);
+        } else {
+            $this->app->response()->status(400);
+            $dateError = 'Sélectionnez une date valide.';
+        }
+
+        $this->app->render('admin/dashboard.twig', [
+            'user' => $user,
+            'title' => 'Tableau de bord | SHOP IT',
+            'date' => $date,
+            'summary' => $summary,
+            'date_error' => $dateError,
         ]);
     }
 

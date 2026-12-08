@@ -11,6 +11,13 @@ INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, 
     (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$CuNtg9NqYSq3y9eyBXAMb.a0KjVm9gLGbXxM.c9T9agAzh6aBZkqm', 2, '2026-12-01 08:15:00', 1),
     (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$CuNtg9NqYSq3y9eyBXAMb.a0KjVm9gLGbXxM.c9T9agAzh6aBZkqm', 3, '2026-12-01 08:30:00', 1);
 
+-- 2.1 Statuts de commande
+INSERT OR IGNORE INTO statut (id, code, label) VALUES
+    (1, 'draft', 'En attente'),
+    (2, 'validated', 'Validée'),
+    (3, 'delivered', 'Livrée'),
+    (4, 'cancelled', 'Annulée');
+
 -- 3. Clients
 INSERT INTO client (id, nom, prenom, email) VALUES
     (1, 'Rasoa', 'Fanja', 'fanja.rasoa@example.mg'),
@@ -52,6 +59,9 @@ INSERT INTO commande (id, client_id, date_commande) VALUES
     (2, 2, '2026-12-05'),
     (3, 1, '2026-12-06'),
     (4, 3, '2026-12-07');
+
+INSERT INTO commande_statut (commande_id, statut_id)
+SELECT id, statut_id FROM commande;
 
 -- 8. Détails des commandes
 INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUES

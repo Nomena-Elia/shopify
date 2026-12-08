@@ -38,6 +38,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/', [AdminController::class, 'comptes']);
 		$router->post('/@id:[0-9]+/statut', [AdminController::class, 'updateAccountState']);
 	}, [AuthMiddleware::handle(['Admin'])]);
+	$router->group('/admin/dashboard', function(Router $router) {
+		$router->get('/', [AdminController::class, 'dashboard']);
+	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/clients', function(Router $router) {
 		$router->get('/', [ClientController::class, 'list']);
 		$router->post('/', [ClientController::class, 'store']);
@@ -58,6 +61,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/', [CommandeController::class, 'list']);
 		$router->get('/nouvelle', [CommandeController::class, 'createForm']);
 		$router->post('/', [CommandeController::class, 'store']);
+		$router->post('/@id:[0-9]+/statut', [CommandeController::class, 'updateStatus']);
 		$router->get('/@id:[0-9]+/modifier', [CommandeController::class, 'editForm']);
 		$router->post('/@id:[0-9]+/modifier', [CommandeController::class, 'update']);
 		$router->post('/@id:[0-9]+/supprimer', [CommandeController::class, 'delete']);

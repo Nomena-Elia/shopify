@@ -9,10 +9,15 @@
             <a href="/commandes" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour aux commandes</a>
         </div>
 
+        {% if message %}
+            <p class="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700" role="status">{{ message }}</p>
+        {% endif %}
+
         <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div><dt class="text-sm text-slate-500">Client</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.prenom }} {{ commande.nom }}</dd></div>
                 <div><dt class="text-sm text-slate-500">Date</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.date_commande }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Statut</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.statut_label|default('En attente') }}</dd></div>
             </dl>
         </section>
 
@@ -36,7 +41,32 @@
                     <a href="/commandes/{{ commande.id }}/modifier" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Modifier</a>
                     <form action="/commandes/{{ commande.id }}/supprimer" method="POST" onsubmit="return confirm('Supprimer cette commande ?');"><button class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100" type="submit">Supprimer</button></form>
                 </div>
+                <form action="/commandes/{{ commande.id }}/statut" method="post" class="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-5">
+                    <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                        Changer le statut
+                        <select name="statut_id" class="rounded-lg border border-slate-300 bg-white px-3 py-2">
+                            {% for statut in statuts %}
+                                <option value="{{ statut.id }}" {{ commande.statut_id == statut.id ? 'selected' : '' }}>{{ statut.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" type="submit">Mettre à jour</button>
+                </form>
             {% endif %}
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 font-semibold text-slate-900">Historique des statuts</h2>
+            <ol class="space-y-3">
+                {% for changement in historique_statuts %}
+                    <li class="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3 text-sm last:border-0 last:pb-0">
+                        <span class="font-medium text-slate-800">{{ changement.statut_label }}</span>
+                        <span class="text-slate-500">{{ changement.date_changement }}{% if changement.user_id %} — {{ changement.user_prenom }} {{ changement.user_nom }}{% endif %}</span>
+                    </li>
+                {% else %}
+                    <li class="text-sm text-slate-500">Aucun historique de statut disponible.</li>
+                {% endfor %}
+            </ol>
         </section>
     </div>
 {% endblock %}

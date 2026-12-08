@@ -48,6 +48,12 @@ CREATE TABLE produit (
     image_path TEXT NOT NULL DEFAULT 'product-placeholder.svg'
 );
 
+CREATE TABLE statut (
+    id INTEGER PRIMARY KEY,
+    code VARCHAR(50) NOT NULL UNIQUE,
+    label VARCHAR(100) NOT NULL
+);
+
 CREATE TABLE categorie_produit (
     id INTEGER PRIMARY KEY,
     categorie_id INTEGER NOT NULL,
@@ -60,8 +66,24 @@ CREATE TABLE commande (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL,
     date_commande TEXT DEFAULT (date('now')),
-    FOREIGN KEY (client_id) REFERENCES client(id)
+    statut_id INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (client_id) REFERENCES client(id),
+    FOREIGN KEY (statut_id) REFERENCES statut(id)
 );
+
+CREATE TABLE commande_statut (
+    id INTEGER PRIMARY KEY,
+    commande_id INTEGER NOT NULL,
+    statut_id INTEGER NOT NULL,
+    date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    user_id INTEGER,
+    FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
+    FOREIGN KEY (statut_id) REFERENCES statut(id),
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
+
+CREATE INDEX idx_commande_date_statut ON commande(date_commande, statut_id);
+CREATE INDEX idx_commande_statut_history ON commande_statut(commande_id, date_changement);
 
 CREATE INDEX idx_user_commande ON commande (client_id);
 

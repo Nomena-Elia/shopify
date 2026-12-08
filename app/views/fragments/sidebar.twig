@@ -5,6 +5,9 @@
 	<p class="sidebar-caption">BACKOFFICE</p>
 
 	<nav id="menu" data-user-id="{{ user.id }}" aria-label="Menu principal"></nav>
+	{% if user.role_label == 'Admin' %}
+		<a class="sidebar-link sidebar-admin-link" href="/admin/dashboard">Tableau de bord</a>
+	{% endif %}
 
 	<div class="sidebar-account">
 		<span class="sidebar-avatar" aria-hidden="true">{{ user.prenom|slice(0, 1)|upper }}</span>
