@@ -5,6 +5,7 @@ use app\controllers\AuthController;
 use app\controllers\ClientController;
 use app\controllers\ErrorController;
 use app\controllers\HomeController;
+use app\controllers\ProduitController;
 use app\middlewares\AuthMiddleware;
 // use App\Middlewares\AuthMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -37,6 +38,15 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/nouveau', [ClientController::class, 'createForm']);
 		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
+	$router->group('/produits', function(Router $router) {
+		$router->get('/', [ProduitController::class, 'list']);
+		$router->get('/nouveau', [ProduitController::class, 'createForm']);
+		$router->post('/', [ProduitController::class, 'store']);
+		$router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm']);
+		$router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'update']);
+		$router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'delete']);
+		$router->get('/@id:[0-9]+', [ProduitController::class, 'show']);
+	}, [AuthMiddleware::handle()]);
 	$router->get('/sidebar', [HomeController::class, 'sidebar']);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);

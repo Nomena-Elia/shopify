@@ -39,7 +39,45 @@ class Produit extends BaseModel {
     }
 
     public function delete(int $id): bool {
-        return $this->query('DELETE FROM produit WHERE id = :id', ['id' => $id])->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            $used = $this->query(
+                'SELECT COUNT(*) FROM commande_details WHERE produit_id = :id',
+                ['id' => $id]
+            )->fetchColumn();
+            if ((int) $used > 0) {
+                throw new \RuntimeException('Produit utilisé dans une commande.');
+            }
+            $this->query('DELETE FROM categorie_produit WHERE produit_id = :id', ['id' => $id]);
+            $this->query('DELETE FROM historique_prix_produit WHERE produit_id = :id', ['id' => $id]);
+            $deleted = $this->query('DELETE FROM produit WHERE id = :id', ['id' => $id])->rowCount() > 0;
+            $this->db->commit();
+            return $deleted;
+        } catch (\Throwable $exception) {
+            $this->db->rollBack();
+            throw $exception;
+        }
+    }
+
+    public static function normalizeInput($data): array {
+        $label = is_array($data) ? ($data['label'] ?? '') : ($data->label ?? '');
+        $prix = is_array($data) ? ($data['prix'] ?? '') : ($data->prix ?? '');
+        return ['label' => trim((string) $label), 'prix' => trim((string) $prix)];
+    }
+
+    public function validateInput(array $payload): array {
+        $errors = [];
+        $label = trim((string) ($payload['label'] ?? ''));
+        $prix = $payload['prix'] ?? '';
+        if ($label === '') {
+            $errors['label'] = 'Le nom du produit est obligatoire.';
+        } elseif (mb_strlen($label) > 255) {
+            $errors['label'] = 'Le nom ne doit pas dépasser 255 caractères.';
+        }
+        if ($prix === '' || !is_numeric($prix) || !is_finite((float) $prix) || (float) $prix < 0) {
+            $errors['prix'] = 'Saisissez un prix valide supérieur ou égal à 0.';
+        }
+        return $errors;
     }
 
     public function getCategories(int $produitId): array {
