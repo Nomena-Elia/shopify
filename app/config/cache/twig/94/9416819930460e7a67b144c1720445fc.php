@@ -73,6 +73,9 @@ class __TwigTemplate_9479522d5072b51d1d739a3c01052a8d extends Template
         yield "</span>
 \t\t</span>
 \t</div>
+\t<form class=\"sidebar-logout-form\" action=\"/logout\" method=\"post\">
+\t\t<button class=\"sidebar-logout\" type=\"submit\">Se déconnecter</button>
+\t</form>
 </aside>";
         return; yield;
     }
