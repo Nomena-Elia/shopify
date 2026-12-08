@@ -67,17 +67,31 @@ class __TwigTemplate_68681bc1cb870ced3179058a1228197c extends Template
 
             ";
         // line 22
-        if ((($tmp = ($context["error"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
+        if ((($tmp = ($context["message"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
             // line 23
-            yield "                <div class=\"bo-alert\" role=\"alert\">
+            yield "                <div class=\"bo-alert bo-alert-success\" role=\"status\">
                     ";
             // line 24
-            yield (string) $this->escaper->escape(($context["error"] ?? null), "html", null, true);
+            yield (string) $this->escaper->escape(($context["message"] ?? null), "html", null, true);
             yield "
                 </div>
             ";
         }
         // line 27
+        yield "
+            ";
+        // line 28
+        if ((($tmp = ($context["error"] ?? null)) && $tmp instanceof Markup ? (string) $tmp : $tmp)) {
+            // line 29
+            yield "                <div class=\"bo-alert\" role=\"alert\">
+                    ";
+            // line 30
+            yield (string) $this->escaper->escape(($context["error"] ?? null), "html", null, true);
+            yield "
+                </div>
+            ";
+        }
+        // line 33
         yield "
             <form class=\"bo-form\" method=\"POST\" action=\"/login\" novalidate>
                 <div class=\"bo-field\">
@@ -87,8 +101,8 @@ class __TwigTemplate_68681bc1cb870ced3179058a1228197c extends Template
                         id=\"email\"
                         name=\"email\"
                         value=\"";
-        // line 35
-        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "array", true, true, false, 35)) ? (Twig\Extension\CoreExtension::default((($_v0 = ($context["input"] ?? null)) && is_array($_v0) || $_v0 instanceof ArrayAccess ? ($_v0["email"] ?? null) : null), "")) : ("")), "html", null, true);
+        // line 41
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["input"] ?? null), "email", [], "array", true, true, false, 41)) ? (Twig\Extension\CoreExtension::default((($_v0 = ($context["input"] ?? null)) && is_array($_v0) || $_v0 instanceof ArrayAccess ? ($_v0["email"] ?? null) : null), "")) : ("")), "html", null, true);
         yield "\"
                         placeholder=\"prenom.nom@shopit.local\"
                         required
@@ -150,7 +164,7 @@ class __TwigTemplate_68681bc1cb870ced3179058a1228197c extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  91 => 35,  81 => 27,  75 => 24,  72 => 23,  70 => 22,  47 => 1,);
+        return array (  105 => 41,  95 => 33,  89 => 30,  86 => 29,  84 => 28,  81 => 27,  75 => 24,  72 => 23,  70 => 22,  47 => 1,);
     }
 
     public function getSourceContext(): Source

@@ -1,0 +1,97 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}{{ editing ? 'Modifier la commande' : 'Nouvelle commande' }} — SHOP IT{% endblock %}
+
+{% block content %}
+    <div class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">{{ editing ? 'Modifier la commande #' ~ input.id : 'Nouvelle commande' }}</h1>
+                <p class="text-sm text-slate-500">Sélectionnez un client et les produits commandés.</p>
+            </div>
+            <a href="/commandes" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour aux commandes</a>
+        </div>
+
+        {% if errors.global is defined %}<div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{{ errors.global }}</div>{% endif %}
+        {% if clients is empty %}<div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">Créez d’abord un client pour pouvoir enregistrer une commande.</div>{% endif %}
+        {% if produits is empty %}<div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">Aucun produit disponible pour cette commande.</div>{% endif %}
+
+        <form action="{{ editing ? '/commandes/' ~ input.id ~ '/modifier' : '/commandes' }}" method="POST" class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-6">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="client_id" class="mb-1 block text-sm font-medium text-slate-700">Client <span class="text-red-500">*</span></label>
+                    <select id="client_id" name="client_id" required class="w-full rounded-lg border px-3.5 py-2 text-sm {{ errors.client_id is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300 bg-white' }}">
+                        <option value="">Choisir un client</option>
+                        {% for client in clients %}
+                            <option value="{{ client.id }}" {{ input.client_id|default('') == client.id ? 'selected' : '' }}>{{ client.prenom }} {{ client.nom }} — {{ client.email }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.client_id is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.client_id }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="date_commande" class="mb-1 block text-sm font-medium text-slate-700">Date de commande <span class="text-red-500">*</span></label>
+                    <input type="date" id="date_commande" name="date_commande" value="{{ input.date_commande|default('') }}" required class="w-full rounded-lg border px-3.5 py-2 text-sm {{ errors.date_commande is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}">
+                    {% if errors.date_commande is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.date_commande }}</p>{% endif %}
+                </div>
+            </div>
+
+            <section aria-labelledby="lines-title">
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 id="lines-title" class="font-semibold text-slate-900">Produits commandés</h2>
+                    <button type="button" id="add-order-line" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">+ Ajouter un produit</button>
+                </div>
+                {% if errors.lignes is defined %}<p class="mb-3 text-sm text-red-600">{{ errors.lignes }}</p>{% endif %}
+                <div id="order-lines" class="space-y-3">
+                    {% for ligne in input.lignes %}
+                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+                            <label>
+                                <span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
+                                <select name="lignes[{{ loop.index0 }}][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                    <option value="">Choisir un produit</option>
+                                    {% for produit in produits %}
+                                        <option value="{{ produit.id }}" data-price="{{ produit.prix }}" {{ ligne.produit_id|default('') == produit.id ? 'selected' : '' }}>{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label>
+                                <span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span>
+                                <input type="number" name="lignes[{{ loop.index0 }}][quantite]" min="1" max="999" value="{{ ligne.quantite|default(1) }}" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            </label>
+                            <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+                        </div>
+                    {% else %}
+                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+                            <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
+                                <select name="lignes[0][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                    <option value="">Choisir un produit</option>
+                                    {% for produit in produits %}<option value="{{ produit.id }}" data-price="{{ produit.prix }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>{% endfor %}
+                                </select>
+                            </label>
+                            <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[0][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+                            <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="/commandes" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">Annuler</a>
+                <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">{{ editing ? 'Enregistrer les modifications' : 'Créer la commande' }}</button>
+            </div>
+        </form>
+
+        <template id="order-line-template">
+            <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[1fr_8rem_auto]">
+                <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
+                    <select name="lignes[__INDEX__][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">Choisir un produit</option>
+                        {% for produit in produits %}<option value="{{ produit.id }}" data-price="{{ produit.prix }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>{% endfor %}
+                    </select>
+                </label>
+                <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[__INDEX__][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
+                <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+            </div>
+        </template>
+    </div>
+    <script src="/assets/script/commande-form.js" defer></script>
+{% endblock %}

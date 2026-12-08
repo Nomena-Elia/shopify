@@ -40,9 +40,13 @@ class ClientController {
             $result = $clientModel->listPaginated($params);
         }
 
+        $message = $_SESSION['client_message'] ?? null;
+        unset($_SESSION['client_message']);
+
         $this->app->render('client/list.twig', [
             'user' => $user,
             'title' => 'Clients | SHOP IT',
+            'message' => $message,
             'clients' => $result['items'],
             'q' => $params['q'],
             'page' => $params['page'],
@@ -64,6 +68,23 @@ class ClientController {
             // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
             'input'  => [],
             'errors' => [],
+        ];
+
+        $this->app->render('client/create.twig', $payload);
+    }
+
+    public function showEdit(int $id): void {
+        $currentUser = AuthMiddleware::currentUser();
+
+        $client = new Client();
+        $data = $client->find($id);
+
+        $payload = [
+            'user'   => $currentUser,
+            // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
+            'input'  => $data,
+            'errors' => [],
+            'edit' => true
         ];
 
         $this->app->render('client/create.twig', $payload);
@@ -95,7 +116,50 @@ class ClientController {
         }
 
         $clientModel->create($input);
-        $this->app->redirect('/client');
+        $this->app->redirect('/clients');
+    }
+
+    public function update(): void {
+        $clientModel = new Client();
+        $currentUser = AuthMiddleware::currentUser();
+        $data = $this->app->request()->data;
+
+        $input = [
+            'id' => $data->id,
+            'nom'    => trim((string) ($data->nom ?? '')),
+            'prenom' => trim((string) ($data->prenom ?? '')),
+            'email'  => mb_strtolower(trim((string) ($data->email ?? ''))),
+        ];
+
+        $store = [
+            'id' => $data->id,
+            'nom'    => trim((string) ($data->nom ?? '')),
+            'prenom' => trim((string) ($data->prenom ?? '')),
+            'email'  => mb_strtolower(trim((string) ($data->email ?? ''))),
+        ];
+
+        $errors = $clientModel->validateInput($input);
+
+        $client = $clientModel->find((int) $data->id);
+        
+        if($client['email'] === $store['email']) {
+            unset($store['email']);
+        }
+
+        if ($errors !== null) {
+            $payload = [
+                'user'   => $currentUser,
+                // 'menus'  => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
+                'input'  => $input,
+                'errors' => $errors,
+            ];
+
+            $this->app->render('client/create.twig', $payload);
+            return;
+        }
+
+        $clientModel->update($input);
+        $this->app->redirect('/clients');
     }
 
     public function show(int $id): void {
@@ -122,5 +186,35 @@ class ClientController {
         ];
 
         $this->app->render('client/show.twig', $payload);
+    }
+
+    public function delete(int $id): void {
+        $currentUser = AuthMiddleware::currentUser();
+        if ($currentUser === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $clientModel = new Client();
+        if (!$clientModel->softDelete($id)) {
+            $this->app->response()->status(404);
+            $this->app->render('errors/404.twig', [
+                'user' => $currentUser,
+                'message' => 'Client introuvable ou déjà supprimé.',
+            ]);
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        $query = [
+            'page' => max(1, (int) ($data->page ?? 1)),
+            'per_page' => max(1, (int) ($data->per_page ?? 15)),
+            'sort' => (string) ($data->sort ?? 'id'),
+            'dir' => (string) ($data->dir ?? 'desc'),
+            'q' => trim((string) ($data->q ?? '')),
+        ];
+
+        $_SESSION['client_message'] = 'Le client a été supprimé avec succès.';
+        $this->app->redirect('/clients/?' . http_build_query($query));
     }
 }

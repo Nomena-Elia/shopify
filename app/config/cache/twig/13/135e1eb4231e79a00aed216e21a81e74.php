@@ -54,25 +54,36 @@ class __TwigTemplate_98749149c41910bea0ec6779561d1000 extends Template
         // line 7
         yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "id", [], "any", false, false, false, 7), "html", null, true);
         yield "\" aria-label=\"Menu principal\"></nav>
-
+\t";
+        // line 8
+        if ((CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "role_label", [], "any", false, false, false, 8) == "Admin")) {
+            // line 9
+            yield "\t\t<a class=\"sidebar-link sidebar-admin-link\" href=\"/admin/dashboard\">Tableau de bord</a>
+\t";
+        }
+        // line 11
+        yield "
 \t<div class=\"sidebar-account\">
 \t\t<span class=\"sidebar-avatar\" aria-hidden=\"true\">";
-        // line 10
-        yield (string) $this->escaper->escape(Twig\Extension\CoreExtension::upper($this->env->getCharset(), Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "prenom", [], "any", false, false, false, 10), 0, 1)), "html", null, true);
+        // line 13
+        yield (string) $this->escaper->escape(Twig\Extension\CoreExtension::upper($this->env->getCharset(), Twig\Extension\CoreExtension::slice($this->env->getCharset(), CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "prenom", [], "any", false, false, false, 13), 0, 1)), "html", null, true);
         yield "</span>
 \t\t<span class=\"sidebar-account-copy\">
 \t\t\t<strong>";
-        // line 12
-        yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "prenom", [], "any", false, false, false, 12), "html", null, true);
+        // line 15
+        yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "prenom", [], "any", false, false, false, 15), "html", null, true);
         yield " ";
-        yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "nom", [], "any", false, false, false, 12), "html", null, true);
+        yield (string) $this->escaper->escape(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "nom", [], "any", false, false, false, 15), "html", null, true);
         yield "</strong>
 \t\t\t<span>";
-        // line 13
-        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "role_label", [], "any", true, true, false, 13)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "role_label", [], "any", false, false, false, 13), "Employé")) : ("Employé")), "html", null, true);
+        // line 16
+        yield (string) $this->escaper->escape(((CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "role_label", [], "any", true, true, false, 16)) ? (Twig\Extension\CoreExtension::default(CoreExtension::getAttribute($this->env, $this->source, ($context["user"] ?? null), "role_label", [], "any", false, false, false, 16), "Employé")) : ("Employé")), "html", null, true);
         yield "</span>
 \t\t</span>
 \t</div>
+\t<form class=\"sidebar-logout-form\" action=\"/logout\" method=\"post\">
+\t\t<button class=\"sidebar-logout\" type=\"submit\">Se déconnecter</button>
+\t</form>
 </aside>";
         return; yield;
     }
@@ -106,7 +117,7 @@ class __TwigTemplate_98749149c41910bea0ec6779561d1000 extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  72 => 13,  66 => 12,  61 => 10,  55 => 7,  47 => 1,);
+        return array (  80 => 16,  74 => 15,  69 => 13,  65 => 11,  61 => 9,  59 => 8,  55 => 7,  47 => 1,);
     }
 
     public function getSourceContext(): Source

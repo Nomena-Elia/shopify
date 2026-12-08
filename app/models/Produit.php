@@ -5,22 +5,29 @@ declare(strict_types=1);
 namespace app\models;
 
 class Produit extends BaseModel {
+    protected $allowedSorts = [
+        'id' => 'id',
+        'label' => 'label',
+        'prix' => 'prix',
+    ];
+
     public function all(): array {
-        return $this->query('SELECT id, label, prix FROM produit ORDER BY id DESC')->fetchAll();
+        return $this->query('SELECT id, label, prix, image_path FROM produit ORDER BY id DESC')->fetchAll();
     }
 
     public function find(int $id): ?array {
-        $row = $this->query('SELECT id, label, prix FROM produit WHERE id = :id', ['id' => $id])->fetch();
+        $row = $this->query('SELECT id, label, prix, image_path FROM produit WHERE id = :id', ['id' => $id])->fetch();
 
         return $row ?: null;
     }
 
     public function create(array $payload): int {
         $this->query(
-            'INSERT INTO produit (label, prix) VALUES (:label, :prix)',
+            'INSERT INTO produit (label, prix, image_path) VALUES (:label, :prix, :image_path)',
             [
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
+                'image_path' => $payload['image_path'],
             ]
         );
 
@@ -29,17 +36,136 @@ class Produit extends BaseModel {
 
     public function update(array $payload): bool {
         return $this->query(
-            'UPDATE produit SET label = :label, prix = :prix WHERE id = :id',
+            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path WHERE id = :id',
             [
                 'id'    => (int) $payload['id'],
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
+                'image_path' => $payload['image_path'],
             ]
         )->rowCount() > 0;
     }
 
     public function delete(int $id): bool {
-        return $this->query('DELETE FROM produit WHERE id = :id', ['id' => $id])->rowCount() > 0;
+        $this->db->beginTransaction();
+        try {
+            $used = $this->query(
+                'SELECT COUNT(*) FROM commande_details WHERE produit_id = :id',
+                ['id' => $id]
+            )->fetchColumn();
+            if ((int) $used > 0) {
+                throw new \RuntimeException('Produit utilisé dans une commande.');
+            }
+            $this->query('DELETE FROM categorie_produit WHERE produit_id = :id', ['id' => $id]);
+            $this->query('DELETE FROM historique_prix_produit WHERE produit_id = :id', ['id' => $id]);
+            $deleted = $this->query('DELETE FROM produit WHERE id = :id', ['id' => $id])->rowCount() > 0;
+            $this->db->commit();
+            return $deleted;
+        } catch (\Throwable $exception) {
+            $this->db->rollBack();
+            throw $exception;
+        }
+    }
+
+    public static function normalizeInput($data): array {
+        $label = is_array($data) ? ($data['label'] ?? '') : ($data->label ?? '');
+        $prix = is_array($data) ? ($data['prix'] ?? '') : ($data->prix ?? '');
+        return ['label' => trim((string) $label), 'prix' => trim((string) $prix)];
+    }
+
+    public function validateInput(array $payload): array {
+        $errors = [];
+        $label = trim((string) ($payload['label'] ?? ''));
+        $prix = $payload['prix'] ?? '';
+        if ($label === '') {
+            $errors['label'] = 'Le nom du produit est obligatoire.';
+        } elseif (mb_strlen($label) > 255) {
+            $errors['label'] = 'Le nom ne doit pas dépasser 255 caractères.';
+        }
+        if ($prix === '' || !is_numeric($prix) || !is_finite((float) $prix) || (float) $prix < 0) {
+            $errors['prix'] = 'Saisissez un prix valide supérieur ou égal à 0.';
+        }
+        return $errors;
+    }
+
+    /** Build the same criteria structure used by Client::buildCriteria(). */
+    protected function buildCriteria(array $payload): array {
+        $whereParts = [];
+        $params = [];
+        $search = trim((string) ($payload['q'] ?? ''));
+
+        if ($search !== '') {
+            $whereParts[] = 'p.label LIKE :q_label';
+            $params[':q_label'] = '%' . $search . '%';
+        }
+
+        $filters = is_array($payload['filters'] ?? null) ? $payload['filters'] : [];
+        $categoryId = filter_var($filters['categorie_id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($categoryId !== false && $categoryId !== null) {
+            $whereParts[] = 'EXISTS (
+                SELECT 1 FROM categorie_produit cp
+                WHERE cp.produit_id = p.id AND cp.categorie_id = :categorie_id
+            )';
+            $params[':categorie_id'] = (int) $categoryId;
+        }
+
+        foreach (['prix_min' => '>=', 'prix_max' => '<='] as $key => $operator) {
+            $value = $filters[$key] ?? null;
+            if ($value !== null && $value !== '' && is_numeric($value) && is_finite((float) $value) && (float) $value >= 0) {
+                $whereParts[] = 'p.prix ' . $operator . ' :' . $key;
+                $params[':' . $key] = (float) $value;
+            }
+        }
+
+        return [
+            'where_sql' => $whereParts !== [] ? 'WHERE ' . implode(' AND ', $whereParts) : '',
+            'params' => $params,
+        ];
+    }
+
+    /** Apply criteria, sorting and pagination to the product cards query. */
+    protected function paginateQuery(array $payload): array {
+        $criteria = $this->buildCriteria($payload);
+        $whereSql = $criteria['where_sql'];
+        $params = $criteria['params'];
+
+        $countStmt = $this->db->prepare("SELECT COUNT(*) FROM produit p {$whereSql}");
+        foreach ($params as $key => $value) {
+            $countStmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+
+        $limit = max(1, min(45, (int) ($payload['per_page'] ?? 9)));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $orderBy = $this->resolveOrderBy($payload);
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path,
+                       (SELECT GROUP_CONCAT(c.label, ', ')
+                        FROM categorie_produit cp
+                        INNER JOIN categorie c ON c.id = cp.categorie_id
+                        WHERE cp.produit_id = p.id) AS categories
+                FROM produit p
+                {$whereSql}
+                ORDER BY {$orderBy}
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(\PDO::FETCH_ASSOC),
+            'total' => $total,
+        ];
+    }
+
+    public function listPaginated(array $payload): array {
+        return $this->paginateQuery($payload);
     }
 
     public function getCategories(int $produitId): array {
@@ -50,6 +176,31 @@ class Produit extends BaseModel {
                 ORDER BY c.label ASC';
 
         return $this->query($sql, ['produit_id' => $produitId])->fetchAll();
+    }
+
+    public function suggestionsByCategory(int $produitId, int $limit = 4): array {
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path,
+                       GROUP_CONCAT(c.label, ', ') AS categories,
+                       COUNT(DISTINCT cp.categorie_id) AS common_categories
+                FROM produit p
+                INNER JOIN categorie_produit cp ON cp.produit_id = p.id
+                INNER JOIN categorie c ON c.id = cp.categorie_id
+                WHERE p.id <> :exclude_id
+                  AND cp.categorie_id IN (
+                      SELECT source_cp.categorie_id
+                      FROM categorie_produit source_cp
+                      WHERE source_cp.produit_id = :source_id
+                  )
+                GROUP BY p.id
+                ORDER BY common_categories DESC, p.id DESC
+                LIMIT :limit";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(':exclude_id', $produitId, \PDO::PARAM_INT);
+        $stmt->bindValue(':source_id', $produitId, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', max(1, min(12, $limit)), \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     public function getPriceHistory(int $produitId): array {

@@ -1,0 +1,72 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Commande #{{ commande.id }} — SHOP IT{% endblock %}
+
+{% block content %}
+    <div class="max-w-4xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+            <div><p class="app-eyebrow">SHOP IT / COMMANDES</p><h1 class="text-xl font-bold text-slate-900">Commande #{{ commande.id }}</h1></div>
+            <a href="/commandes" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour aux commandes</a>
+        </div>
+
+        {% if message %}
+            <p class="rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-700" role="status">{{ message }}</p>
+        {% endif %}
+
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div><dt class="text-sm text-slate-500">Client</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.prenom }} {{ commande.nom }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Date</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.date_commande }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Statut</dt><dd class="mt-1 font-medium text-slate-900">{{ commande.statut_label|default('En attente') }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 font-semibold text-slate-900">Articles de la commande</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b border-slate-200 text-slate-500"><th class="py-2 pr-4 font-medium">Produit</th><th class="py-2 px-4 text-right font-medium">Prix unitaire</th><th class="py-2 px-4 text-right font-medium">Quantité</th><th class="py-2 pl-4 text-right font-medium">Sous-total</th></tr></thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for ligne in lignes %}
+                            <tr><td class="py-3 pr-4 font-medium text-slate-900">{{ ligne.produit_label }}</td><td class="py-3 px-4 text-right">{{ ligne.prix|number_format(2, ',', ' ') }} MGA</td><td class="py-3 px-4 text-right">{{ ligne.quantite }}</td><td class="py-3 pl-4 text-right">{{ (ligne.prix * ligne.quantite)|number_format(2, ',', ' ') }} MGA</td></tr>
+                        {% else %}
+                            <tr><td colspan="4" class="py-5 text-center text-slate-500">Cette commande ne contient aucun article.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot><tr class="border-t border-slate-200"><th colspan="3" class="pt-4 pr-4 text-right font-semibold text-slate-900">Total</th><td class="pt-4 pl-4 text-right font-semibold text-slate-900">{{ total|number_format(2, ',', ' ') }} MGA</td></tr></tfoot>
+                </table>
+            </div>
+            {% if can_manage %}
+                <div class="mt-5 flex gap-3 border-t border-slate-100 pt-5">
+                    <a href="/commandes/{{ commande.id }}/modifier" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Modifier</a>
+                    <form action="/commandes/{{ commande.id }}/supprimer" method="POST" onsubmit="return confirm('Supprimer cette commande ?');"><button class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100" type="submit">Supprimer</button></form>
+                </div>
+                <form action="/commandes/{{ commande.id }}/statut" method="post" class="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-5">
+                    <label class="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                        Changer le statut
+                        <select name="statut_id" class="rounded-lg border border-slate-300 bg-white px-3 py-2">
+                            {% for statut in statuts %}
+                                <option value="{{ statut.id }}" {{ commande.statut_id == statut.id ? 'selected' : '' }}>{{ statut.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" type="submit">Mettre à jour</button>
+                </form>
+            {% endif %}
+        </section>
+
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 class="mb-4 font-semibold text-slate-900">Historique des statuts</h2>
+            <ol class="space-y-3">
+                {% for changement in historique_statuts %}
+                    <li class="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3 text-sm last:border-0 last:pb-0">
+                        <span class="font-medium text-slate-800">{{ changement.statut_label }}</span>
+                        <span class="text-slate-500">{{ changement.date_changement }}{% if changement.user_id %} — {{ changement.user_prenom }} {{ changement.user_nom }}{% endif %}</span>
+                    </li>
+                {% else %}
+                    <li class="text-sm text-slate-500">Aucun historique de statut disponible.</li>
+                {% endfor %}
+            </ol>
+        </section>
+    </div>
+{% endblock %}

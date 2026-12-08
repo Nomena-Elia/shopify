@@ -124,6 +124,12 @@ body.bo-login-page {
     font-size: 13px;
 }
 
+.bo-alert-success {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+}
+
 .bo-form {
     display: flex;
     flex-direction: column;
@@ -376,6 +382,10 @@ body.app-page {
     box-shadow: inset 3px 0 var(--app-accent);
 }
 
+.sidebar-admin-link {
+    margin-top: 8px;
+}
+
 .sidebar-parent-toggle:focus-visible,
 .sidebar-link:focus-visible {
     outline: 2px solid #f1b58b;
@@ -457,6 +467,35 @@ body.app-page {
     margin-top: 3px;
     color: #a9b8ba;
     font-size: 11px;
+}
+
+.sidebar-logout-form {
+    margin-top: 12px;
+}
+
+.sidebar-logout {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid #496168;
+    border-radius: 5px;
+    background: transparent;
+    color: #e4ebea;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-logout:hover {
+    border-color: #b97769;
+    background: #503c3b;
+    color: #ffffff;
+}
+
+.sidebar-logout:focus-visible {
+    outline: 2px solid #f1b58b;
+    outline-offset: 2px;
 }
 
 .app-main {
@@ -562,6 +601,22 @@ body.app-page {
     font-weight: 650;
 }
 
+.client-notice {
+    margin: 20px 0 -10px;
+    padding: 12px 14px;
+    border: 1px solid #b8d9c6;
+    border-radius: 8px;
+    background: #f0faf3;
+    color: #286343;
+    font-size: 13px;
+}
+
+.account-notice-error {
+    border-color: #e1c4c0;
+    background: #fff7f6;
+    color: #8c342d;
+}
+
 .client-toolbar {
     display: flex;
     align-items: flex-end;
@@ -608,8 +663,29 @@ body.app-page {
     padding: 0 10px;
 }
 
+.account-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #43575b;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.account-filter select {
+    min-width: 130px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid #d5dfdd;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #182d35;
+    font: inherit;
+}
+
 .client-search input:focus,
-.client-page-size select:focus {
+.client-page-size select:focus,
+.account-filter select:focus {
     border-color: #3b7168;
     outline: 3px solid rgba(59, 113, 104, 0.14);
 }
@@ -735,6 +811,70 @@ body.app-page {
     color: #183b37;
 }
 
+.client-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.client-actions form {
+    margin: 0;
+}
+
+.client-delete-button {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 11px;
+    border: 1px solid #e1c4c0;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #9a4036;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.client-delete-button:hover {
+    border-color: #b75d52;
+    background: #fff7f6;
+    color: #7c2d26;
+}
+
+.client-delete-button:focus-visible {
+    outline: 2px solid #b75d52;
+    outline-offset: 2px;
+}
+
+.account-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.account-status.is-active {
+    background: #eaf6ee;
+    color: #286343;
+}
+
+.account-status.is-inactive {
+    background: #f1f3f3;
+    color: #687a7d;
+}
+
+.account-current {
+    color: #718184;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
 .client-table .client-empty {
     padding: 34px 18px;
     color: #687a7d;
@@ -835,6 +975,14 @@ body.app-page {
 
     .client-search {
         flex-basis: 100%;
+    }
+
+    .account-filter {
+        flex: 1 1 130px;
+    }
+
+    .account-filter select {
+        width: 100%;
     }
 
     .client-pagination {

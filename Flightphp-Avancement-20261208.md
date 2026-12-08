@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Nomena-Elia |
+| ETU 1 (numéro étudiant du membre 1) | ETU004045 |
+| Membre 2 (user git) | Indra-Ramp |
+| ETU 2 (numéro étudiant du membre 2) | ETU004086 |
+| Contexte choisi (gargote, papeterie, autre) | shop|
+| Nom du projet | shop it |
+| Adresse du dépôt Git | https://github.com/Nomena-Elia/shopify |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,13 +22,23 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
+<<<<<<< HEAD
 - [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
+=======
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [ ] Le `README` permet de lancer le projet
+>>>>>>> a8825f91ca424637ab5f238664011e4ad41fc4dc
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** 
+- Deconnexion
+- Les clients
+- Recreation de la base sqlite
+- README
 
 ---
 
@@ -138,19 +148,38 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | 2026-12-08 | … |
+| Chiffre d'affaires | [x] | 2026-12-08 | … |
+| Commandes en attente | [x] | 2026-12-08 | … |
+| Choix de la période | [x] | 2026-12-08 | … |
+| Graphique d'évolution des commandes par jour avec date de début et de fin paramétrables | [x] | 2026-12-08 | … |
+| Totaux identiques à ceux des listes | [x] | 2026-12-08 | … |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Histogramme journalier, avec les jours positionnés selon l'écart réel entre les dates; les jours sans commande restent à zéro.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*) AS order_count,
+       COALESCE(SUM(
+           (SELECT COALESCE(SUM(cd.quantite * cd.prix), 0)
+            FROM commande_details cd
+            WHERE cd.commande_id = c.id)
+       ), 0) AS revenue,
+       COALESCE(SUM(CASE WHEN s.code = 'draft' THEN 1 ELSE 0 END), 0) AS pending_count
+FROM commande c
+LEFT JOIN statut s ON s.id = c.statut_id
+WHERE c.date_commande = :date;
+```
+
+**Requête SQL du graphique d'évolution :**
+
+```sql
+SELECT date_commande AS date, COUNT(*) AS order_count
+FROM commande
+WHERE date_commande BETWEEN :date1 AND :date2
+GROUP BY date_commande
+ORDER BY date_commande ASC;
 ```
 
 ---

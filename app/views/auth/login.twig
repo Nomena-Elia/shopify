@@ -19,6 +19,12 @@
             <h1 class="bo-title">Connexion Backoffice</h1>
             <p class="bo-subtitle">Gerez SHOP IT</p>
 
+            {% if message %}
+                <div class="bo-alert bo-alert-success" role="status">
+                    {{ message }}
+                </div>
+            {% endif %}
+
             {% if error %}
                 <div class="bo-alert" role="alert">
                     {{ error }}

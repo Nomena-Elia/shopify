@@ -1,0 +1,105 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Commandes — SHOP IT{% endblock %}
+
+{% block content %}
+    <section class="app-content client-content" aria-labelledby="page-title">
+        <p class="app-eyebrow">SHOP IT / GESTION</p>
+        <div class="client-heading">
+            <div>
+                <h1 id="page-title">Commandes</h1>
+                <p class="app-welcome">Recherchez, filtrez et triez les commandes.</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="client-total">{{ total }} commande{{ total == 1 ? '' : 's' }}</span>
+                <a href="/commandes/nouvelle" class="px-4 py-2 text-sm font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800">Nouvelle commande</a>
+            </div>
+        </div>
+
+        {% if message %}<div class="mb-4 p-3 rounded-lg bg-green-50 border border-green-200 text-sm text-green-700">{{ message }}</div>{% endif %}
+
+        <form class="mb-6 grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 xl:grid-cols-6" method="get" action="/commandes/" role="search">
+            <label class="xl:col-span-2">
+                <span class="mb-1 block text-sm font-medium text-slate-700">Recherche</span>
+                <input type="search" name="q" value="{{ q }}" placeholder="N° commande, nom ou e-mail du client" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Client</span>
+                <select name="client_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="">Tous les clients</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}" {{ filters.client_id|default('') == client.id ? 'selected' : '' }}>{{ client.prenom }} {{ client.nom }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Du</span>
+                <input type="date" name="date_min" value="{{ filters.date_min|default('') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Au</span>
+                <input type="date" name="date_max" value="{{ filters.date_max|default('') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Trier par</span>
+                <select name="sort" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="date_commande" {{ sort == 'date_commande' ? 'selected' : '' }}>Date</option>
+                    <option value="id" {{ sort == 'id' ? 'selected' : '' }}>Numéro</option>
+                    <option value="client" {{ sort == 'client' ? 'selected' : '' }}>Client</option>
+                    <option value="total" {{ sort == 'total' ? 'selected' : '' }}>Montant</option>
+                </select>
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Ordre</span>
+                <select name="dir" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <option value="desc" {{ dir == 'desc' ? 'selected' : '' }}>Décroissant</option>
+                    <option value="asc" {{ dir == 'asc' ? 'selected' : '' }}>Croissant</option>
+                </select>
+            </label>
+            <label>
+                <span class="mb-1 block text-sm font-medium text-slate-700">Par page</span>
+                <select name="per_page" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    {% for page_size in [15, 25, 50, 100] %}<option value="{{ page_size }}" {{ per_page == page_size ? 'selected' : '' }}>{{ page_size }}</option>{% endfor %}
+                </select>
+            </label>
+            <div class="flex items-end gap-2 xl:col-span-2">
+                <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800" type="submit">Appliquer</button>
+                {% if q or filters %}<a class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" href="/commandes/">Effacer</a>{% endif %}
+            </div>
+        </form>
+
+        <div class="client-table-wrap">
+            <table class="client-table">
+                <thead>
+                    <tr><th scope="col">N°</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Articles</th><th scope="col">Total</th><th scope="col">Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for commande in commandes %}
+                        <tr>
+                            <td class="client-id">#{{ commande.id }}</td>
+                            <td>{{ commande.prenom }} {{ commande.nom }}</td>
+                            <td>{{ commande.date_commande }}</td>
+                            <td>{{ commande.statut_label|default('En attente') }}</td>
+                            <td>{{ commande.nombre_lignes }}</td>
+                            <td>{{ commande.total|number_format(2, ',', ' ') }} MGA</td>
+                            <td><a class="client-view-button" href="/commandes/{{ commande.id }}">Voir</a></td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="client-empty" colspan="7">Aucune commande ne correspond aux critères.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-slate-500">{% if total %}Commandes {{ first_item }} à {{ last_item }} sur {{ total }}{% else %}Aucun résultat{% endif %}</p>
+            {% if page_count > 1 %}
+                <nav class="flex items-center gap-3 text-sm" aria-label="Pagination des commandes">
+                    {% if page > 1 %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}">Précédent</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>{% endif %}
+                    <span class="font-medium text-slate-700">Page {{ page }} sur {{ page_count }}</span>
+                    {% if page < page_count %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}">Suivant</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>{% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

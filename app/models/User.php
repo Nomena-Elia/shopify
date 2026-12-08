@@ -5,6 +5,15 @@ declare(strict_types=1);
 namespace app\models;
 
 class User extends BaseModel {
+    protected $allowedSorts = [
+        'id' => 'u.id',
+        'nom' => 'u.nom',
+        'prenom' => 'u.prenom',
+        'email' => 'u.email',
+        'role' => 'role_label',
+        'actif' => 'u.actif',
+    ];
+
     public function find(int $id): ?array {
         $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.validated_at, u.actif, r.label AS role_label
                 FROM user u
@@ -36,6 +45,108 @@ class User extends BaseModel {
         return $this->query($sql)->fetchAll();
     }
 
+    public function listPaginated(array $payload): array {
+        $whereParts = [];
+        $params = [];
+        $index = 0;
+        $search = trim((string) ($payload['q'] ?? ''));
+
+        if ($search !== '') {
+            foreach (['nom', 'prenom', 'email'] as $column) {
+                $parameter = ':q_' . $column . '_' . (++$index);
+                $whereParts[] = "u.{$column} LIKE {$parameter}";
+                $params[$parameter] = '%' . $search . '%';
+            }
+            $whereParts = ['(' . implode(' OR ', $whereParts) . ')'];
+        }
+
+        $filters = is_array($payload['filters'] ?? null) ? $payload['filters'] : [];
+        if (in_array($filters['status'] ?? null, ['active', 'inactive'], true)) {
+            $whereParts[] = 'u.actif = :status';
+            $params[':status'] = $filters['status'] === 'active' ? 1 : 0;
+        }
+        if ((int) ($filters['role_id'] ?? 0) > 0) {
+            $whereParts[] = 'u.role_id = :role_id';
+            $params[':role_id'] = (int) $filters['role_id'];
+        }
+
+        $whereSql = $whereParts === [] ? '' : 'WHERE ' . implode(' AND ', $whereParts);
+        $countStmt = $this->db->prepare(
+            "SELECT COUNT(*) AS total FROM user u {$whereSql}"
+        );
+        foreach ($params as $key => $value) {
+            $countStmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+
+        $limit = max(1, (int) ($payload['per_page'] ?? 15));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $orderBy = $this->resolveOrderBy($payload);
+        $stmt = $this->db->prepare(
+            "SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.validated_at, u.actif,
+                    r.label AS role_label
+             FROM user u
+             LEFT JOIN user_role r ON r.id = u.role_id
+             {$whereSql}
+             ORDER BY {$orderBy}
+             LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'items' => $stmt->fetchAll(\PDO::FETCH_ASSOC),
+            'total' => $total,
+        ];
+    }
+
+    public function setActiveState(int $id, bool $active): string {
+        $user = $this->find($id);
+        if ($id <= 0 || $user === null) {
+            return 'not_found';
+        }
+        if ((int) $user['actif'] === (int) $active) {
+            return 'unchanged';
+        }
+
+        if (!$active && ($user['role_label'] ?? '') === 'Admin') {
+            $stmt = $this->query(
+                "SELECT COUNT(*)
+                 FROM user u
+                 INNER JOIN user_role r ON r.id = u.role_id
+                 WHERE r.label = 'Admin' AND u.actif = 1 AND u.id != :id",
+                ['id' => $id]
+            );
+            if ((int) $stmt->fetchColumn() === 0) {
+                return 'last_admin';
+            }
+        }
+
+        $stmt = $this->query(
+            'UPDATE user SET actif = :actif WHERE id = :id AND actif != :actif',
+            ['actif' => (int) $active, 'id' => $id]
+        );
+
+        return $stmt->rowCount() > 0 ? 'updated' : 'unchanged';
+    }
+
+    protected function resolveOrderBy(array $payload): string {
+        $sortKey = (string) ($payload['sort'] ?? 'id');
+        $column = $this->allowedSorts[$sortKey] ?? 'u.id';
+        $direction = strtolower((string) ($payload['dir'] ?? 'desc')) === 'asc' ? 'ASC' : 'DESC';
+
+        if ($sortKey === 'id') {
+            return "u.id {$direction}";
+        }
+
+        return "{$column} COLLATE NOCASE {$direction}, u.id DESC";
+    }
+
     public function create(array $payload): int {
         $sql = 'INSERT INTO user (nom, prenom, email, password_hash, role_id, validated_at, actif)
             VALUES (:nom, :prenom, :email, :password_hash, :role_id, :validated_at, :actif)';
@@ -44,9 +155,9 @@ class User extends BaseModel {
             'prenom'        => $payload['prenom'],
             'email'         => $payload['email'],
             'password_hash' => $payload['password_hash'],
-            // 'role_id'       => $payload['role_id'] ?? 1,
-            // 'validated_at'  => $payload['validated_at'] ?? null,
-            // 'actif'         => $payload['actif'] ?? 0,
+            'role_id'       => $payload['role_id'] ?? 1,
+            'validated_at'  => $payload['validated_at'] ?? null,
+            'actif'         => $payload['actif'] ?? 0,
         ]);
 
         return $this->lastInsertId();

@@ -25,6 +25,8 @@ CREATE TABLE client (
     email VARCHAR(255) NOT NULL UNIQUE
 );
 
+ALTER TABLE client ADD deleted_at;
+
 CREATE TABLE session (
     id INTEGER PRIMARY KEY,
     user_id INTEGER,
@@ -42,7 +44,14 @@ CREATE TABLE categorie (
 CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
-    prix REAL NOT NULL
+    prix REAL NOT NULL,
+    image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg'
+);
+
+CREATE TABLE statut (
+    id INTEGER PRIMARY KEY,
+    code VARCHAR(50) NOT NULL UNIQUE,
+    label VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE categorie_produit (
@@ -57,8 +66,24 @@ CREATE TABLE commande (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL,
     date_commande TEXT DEFAULT (date('now')),
-    FOREIGN KEY (client_id) REFERENCES client(id)
+    statut_id INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (client_id) REFERENCES client(id),
+    FOREIGN KEY (statut_id) REFERENCES statut(id)
 );
+
+CREATE TABLE commande_statut (
+    id INTEGER PRIMARY KEY,
+    commande_id INTEGER NOT NULL,
+    statut_id INTEGER NOT NULL,
+    date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+    user_id INTEGER,
+    FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
+    FOREIGN KEY (statut_id) REFERENCES statut(id),
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
+
+CREATE INDEX idx_commande_date_statut ON commande(date_commande, statut_id);
+CREATE INDEX idx_commande_statut_history ON commande_statut(commande_id, date_changement);
 
 CREATE INDEX idx_user_commande ON commande (client_id);
 
@@ -101,7 +126,6 @@ CREATE TABLE menu_role (
 
 CREATE INDEX idx_menu_role ON menu_role(role_id);
 
-
 CREATE TRIGGER trg_historique_produit 
 AFTER UPDATE OF prix ON produit
 WHEN OLD.prix != NEW.prix
@@ -109,3 +133,7 @@ BEGIN
     INSERT INTO historique_prix_produit (produit_id, prix_ancien)
     VALUES (OLD.id, OLD.prix);
 END;
+
+CREATE VIEW v_client_actif AS 
+SELECT * FROM client
+WHERE deleted_at IS NULL;
