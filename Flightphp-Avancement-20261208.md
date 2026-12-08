@@ -124,9 +124,12 @@ Le contrôleur les valide et les transmet au modèle.
 - [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
+| Formulaire | Validation principale | Erreur affichée |
 |---|---|---|
-| … | … | … |
+| Client | Nom, prénom et e-mail valides et uniques | Champ obligatoire ou e-mail invalide/déjà utilisé |
+| Produit | Nom, prix positif ou nul et image valide | Nom, prix ou image invalide |
+| Commande | Client, date, produit et quantité valides | Client, date ou ligne de commande invalide |
+| Inscription | E-mail valide, mot de passe d’au moins 4 caractères et confirmation identique | E-mail ou mot de passe invalide |
 
 ---
 
@@ -140,7 +143,7 @@ Le contrôleur les valide et les transmet au modèle.
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Les clients sont supprimes logiquement afin de conserver leurs commandes. Un produit lie a une commande ne peut pas etre supprime, pour preserver l'historique des prix et des articles. La suppression d'une commande supprime ses lignes dans une transaction afin d'eviter les donnees orphelines.
 
 ---
 
