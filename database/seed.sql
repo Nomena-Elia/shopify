@@ -53,11 +53,11 @@ INSERT INTO categorie_produit (id, categorie_id, produit_id) VALUES
     (9, 3, 6);
 
 -- 7. Commandes
-INSERT INTO commande (id, client_id, user_id, date_commande, statut) VALUES
-    (1, 1, 1, '2026-12-03', 'validated'),
-    (2, 2, 2, '2026-12-05', 'draft'),
-    (3, 1, 3, '2026-12-06', 'delivered'),
-    (4, 3, 1, '2026-12-07', 'cancelled');
+INSERT INTO commande (id, client_id, user_id, date_commande, statut_id) VALUES
+    (1, 1, 1, '2026-12-03', 2),
+    (2, 2, 2, '2026-12-05', 1),
+    (3, 1, 3, '2026-12-06', 3),
+    (4, 3, 1, '2026-12-07', 4);
 
 INSERT INTO commande_statut (commande_id, statut_id)
 SELECT id, statut_id FROM commande;
@@ -71,6 +71,40 @@ INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUE
     (5, 3, 5, 1, 59.00),
     (6, 4, 6, 2, 42.00),
     (7, 4, 2, 1, 49.50);
+
+-- 9. Commandes de démonstration supplémentaires réparties sur les 90 derniers jours
+WITH RECURSIVE sequence(n) AS (
+    SELECT 1
+    UNION ALL
+    SELECT n + 1 FROM sequence WHERE n < 100
+)
+INSERT INTO commande (id, client_id, user_id, date_commande, statut_id)
+SELECT
+    n + 4,
+    ((n - 1) % 4) + 1,
+    ((n - 1) % 3) + 1,
+    date('now', printf('-%d days', (n - 1) % 90)),
+    ((n - 1) % 4) + 1
+FROM sequence;
+
+INSERT INTO commande_statut (commande_id, statut_id, date_changement)
+SELECT id, statut_id, datetime(date_commande)
+FROM commande
+WHERE id BETWEEN 5 AND 104;
+
+WITH line_numbers(line_no) AS (
+    VALUES (0), (1)
+)
+INSERT INTO commande_details (commande_id, produit_id, quantite, prix)
+SELECT
+    c.id,
+    ((c.id + line_no - 5) % 6) + 1,
+    ((c.id + line_no - 4) % 3) + 1,
+    p.prix
+FROM commande c
+CROSS JOIN line_numbers
+JOIN produit p ON p.id = ((c.id + line_no - 5) % 6) + 1
+WHERE c.id BETWEEN 5 AND 104;
 
 INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (1, 'Commandes', NULL, 1, 1, NULL),

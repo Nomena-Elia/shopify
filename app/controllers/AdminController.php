@@ -130,7 +130,6 @@ class AdminController {
             'date_error' => $dateError,
             'date1' => $date1,
             'date2' => $date2,
-            'evolution' => $evolution,
             'chart' => $chart,
             'period_error' => $periodError,
         ]);
@@ -159,68 +158,26 @@ class AdminController {
         \DateTimeImmutable $date2,
         array $evolution
     ): array {
-        $plotLeft = 56;
-        $plotTop = 20;
-        $plotWidth = 810;
-        $plotHeight = 200;
-        $plotBottom = $plotTop + $plotHeight;
         $rangeDays = (int) $date1->diff($date2)->days + 1;
-        $maxOrders = 0;
+        $ordersByDate = [];
         foreach ($evolution as $day) {
-            $maxOrders = max($maxOrders, (int) $day['order_count']);
+            $ordersByDate[$day['date']] = (int) $day['order_count'];
         }
 
-        $barWidth = min(16, max(1, ($plotWidth / $rangeDays) * 0.7));
-        $bars = [];
-        foreach ($evolution as $day) {
-            $dayDate = $this->parseDate((string) $day['date']);
-            if ($dayDate === null) {
-                continue;
-            }
-            $dayOffset = (int) $date1->diff($dayDate)->days;
-            $x = $rangeDays === 1
-                ? $plotLeft + ($plotWidth / 2)
-                : $plotLeft + ($dayOffset / ($rangeDays - 1)) * $plotWidth;
-            $count = (int) $day['order_count'];
-            $height = $maxOrders > 0 ? ($count / $maxOrders) * $plotHeight : 0;
-            $bars[] = [
-                'x' => round($x - ($barWidth / 2), 2),
-                'y' => round($plotBottom - $height, 2),
-                'width' => round($barWidth, 2),
-                'height' => round($height, 2),
-                'count' => $count,
-                'date' => $dayDate->format('d/m/Y'),
+        $days = [];
+        for ($dayDate = $date1; $dayDate <= $date2; $dayDate = $dayDate->modify('+1 day')) {
+            $date = $dayDate->format('Y-m-d');
+            $days[] = [
+                'label' => $dayDate->format('d/m/Y'),
+                'order_count' => $ordersByDate[$date] ?? 0,
             ];
         }
 
-        $ticks = [];
-        $tickCount = min(5, $rangeDays);
-        for ($index = 0; $index < $tickCount; $index++) {
-            $dayOffset = $tickCount === 1
-                ? 0
-                : (int) round(($rangeDays - 1) * $index / ($tickCount - 1));
-            $tickDate = $date1->modify('+' . $dayOffset . ' days');
-            $ticks[] = [
-                'x' => round($rangeDays === 1
-                    ? $plotLeft + ($plotWidth / 2)
-                    : $plotLeft + ($dayOffset / ($rangeDays - 1)) * $plotWidth, 2),
-                'label' => $tickDate->format('d/m/Y'),
-            ];
-        }
-
+        $orderCount = array_sum($ordersByDate);
         return [
-            'bars' => $bars,
-            'ticks' => $ticks,
-            'max_orders' => max(1, $maxOrders),
-            'order_count' => array_sum(array_map(static function (array $day): int {
-                return (int) $day['order_count'];
-            }, $evolution)),
-            'has_orders' => $evolution !== [],
-            'left' => $plotLeft,
-            'top' => $plotTop,
-            'width' => $plotWidth,
-            'height' => $plotHeight,
-            'bottom' => $plotBottom,
+            'days' => $days,
+            'order_count' => $orderCount,
+            'has_orders' => $orderCount > 0,
             'range_days' => $rangeDays,
         ];
     }

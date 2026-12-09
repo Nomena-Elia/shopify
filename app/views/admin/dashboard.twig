@@ -2,6 +2,11 @@
 
 {% block title %}Tableau de bord | SHOP IT{% endblock %}
 
+{% block scripts %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+    <script src="/assets/script/dashboard.js" defer></script>
+{% endblock %}
+
 {% block content %}
     <section class="app-content" aria-labelledby="page-title">
         <p class="app-eyebrow">SHOP IT / ADMINISTRATION</p>
@@ -69,36 +74,25 @@
                 <p class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">{{ period_error }}</p>
             {% elseif chart %}
                 {% if chart.has_orders %}
-                    <div class="overflow-x-auto">
-                        <svg viewBox="0 0 900 280" class="min-w-[640px] w-full" role="img" aria-labelledby="orders-chart-title orders-chart-description">
-                            <desc id="orders-chart-description">
-                                Nombre de commandes par jour. {{ chart.order_count }} commande{{ chart.order_count == 1 ? '' : 's' }} au total sur {{ chart.range_days }} jour{{ chart.range_days == 1 ? '' : 's' }}.
-                            </desc>
-                            {% for step in 0..2 %}
-                                {% set y = chart.top + (chart.height * step / 2) %}
-                                {% set value = chart.max_orders - (chart.max_orders * step / 2) %}
-                                <line x1="{{ chart.left }}" y1="{{ y }}" x2="{{ chart.left + chart.width }}" y2="{{ y }}" stroke="#e2e8f0" stroke-width="1" />
-                                <text x="{{ chart.left - 10 }}" y="{{ y + 4 }}" text-anchor="end" fill="#64748b" font-size="12">{{ value|round(0, 'floor') }}</text>
-                            {% endfor %}
-                            <line x1="{{ chart.left }}" y1="{{ chart.bottom }}" x2="{{ chart.left + chart.width }}" y2="{{ chart.bottom }}" stroke="#94a3b8" stroke-width="1" />
-                            {% for bar in chart.bars %}
-                                <rect x="{{ bar.x }}" y="{{ bar.y }}" width="{{ bar.width }}" height="{{ bar.height }}" rx="2" fill="#28746a">
-                                    <title>{{ bar.date }} : {{ bar.count }} commande{{ bar.count == 1 ? '' : 's' }}</title>
-                                </rect>
-                            {% endfor %}
-                            {% for tick in chart.ticks %}
-                                <line x1="{{ tick.x }}" y1="{{ chart.bottom }}" x2="{{ tick.x }}" y2="{{ chart.bottom + 5 }}" stroke="#64748b" stroke-width="1" />
-                                <text x="{{ tick.x }}" y="{{ chart.bottom + 23 }}" text-anchor="middle" fill="#64748b" font-size="11">{{ tick.label }}</text>
-                            {% endfor %}
-                        </svg>
+                    <div class="relative h-72 w-full">
+                        <canvas
+                            id="orders-chart"
+                            data-chart="{{ chart.days|json_encode|e('html_attr') }}"
+                            role="img"
+                            aria-label="Nombre de commandes par jour sur la période sélectionnée"
+                            aria-describedby="orders-chart-description"
+                        ></canvas>
                     </div>
+                    <p id="orders-chart-description" class="sr-only">
+                        {{ chart.order_count }} commande{{ chart.order_count == 1 ? '' : 's' }} au total sur {{ chart.range_days }} jour{{ chart.range_days == 1 ? '' : 's' }}.
+                    </p>
                     <p class="mt-2 text-xs text-slate-500">Les jours sans commande restent à zéro.</p>
                     <table class="sr-only">
                         <caption>Nombre de commandes par jour sur la période sélectionnée</caption>
                         <thead><tr><th>Date</th><th>Commandes</th></tr></thead>
                         <tbody>
-                            {% for day in evolution %}
-                                <tr><td>{{ day.date|date('d/m/Y') }}</td><td>{{ day.order_count }}</td></tr>
+                            {% for day in chart.days %}
+                                <tr><td>{{ day.label }}</td><td>{{ day.order_count }}</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>
