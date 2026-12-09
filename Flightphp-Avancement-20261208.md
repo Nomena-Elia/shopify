@@ -245,7 +245,7 @@ ORDER BY date_commande ASC;
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Nomena-Elia/shopify/commit/45473b10d453d20625cffc694a8fac5840beac0e**
 
 ---
 
