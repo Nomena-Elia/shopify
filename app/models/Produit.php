@@ -6,7 +6,7 @@ namespace app\models;
 
 class Produit extends BaseModel {
     protected $allowedSorts = [
-        'id' => 'id',
+        'id' => 'p.id',
         'label' => 'label',
         'prix' => 'prix',
     ];
@@ -44,6 +44,25 @@ class Produit extends BaseModel {
                 'image_path' => $payload['image_path'],
             ]
         )->rowCount() > 0;
+    }
+
+    private function getMostSoldQuery() {
+        $query = "SELECT p.*, SUM(cd.quantite) AS qte FROM produit p
+                    JOIN commande_details cd ON p.id = cd.produit_id
+                    JOIN commande c ON c.id = cd.commande_id
+                    WHERE c.date_commande >= date('now', '-' || :date_off || ' days')
+                    GROUP BY p.id  
+                    ORDER BY qte DESC
+                    LIMIT :lim";
+        return $query;
+    }
+
+    public function mostSold($limit = 5, $date_offset = 5) {
+        $query = $this->getMostSoldQuery();
+        return $this->query($query, [
+            'date_off' => $date_offset,
+            'lim' => $limit
+        ])->fetchAll();
     }
 
     public function delete(int $id): bool {
@@ -126,7 +145,7 @@ class Produit extends BaseModel {
     }
 
     /** Apply criteria, sorting and pagination to the product cards query. */
-    protected function paginateQuery(array $payload): array {
+    protected function paginateQuery(array $payload, $lim = 5, $date_offset = 5): array {
         $criteria = $this->buildCriteria($payload);
         $whereSql = $criteria['where_sql'];
         $params = $criteria['params'];
@@ -141,12 +160,18 @@ class Produit extends BaseModel {
         $limit = max(1, min(45, (int) ($payload['per_page'] ?? 9)));
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
+        $sqlMostSold = $this->getMostSoldQuery();
         $sql = "SELECT p.id, p.label, p.prix, p.image_path,
                        (SELECT GROUP_CONCAT(c.label, ', ')
                         FROM categorie_produit cp
                         INNER JOIN categorie c ON c.id = cp.categorie_id
-                        WHERE cp.produit_id = p.id) AS categories
+                        WHERE cp.produit_id = p.id) AS categories,
+                       CASE
+                        WHEN ms.id IS NOT NULL THEN 1
+                        ELSE 0
+                        END AS in_most_sold 
                 FROM produit p
+                LEFT JOIN ($sqlMostSold) AS ms ON ms.id = p.id
                 {$whereSql}
                 ORDER BY {$orderBy}
                 LIMIT :limit OFFSET :offset";
@@ -156,6 +181,8 @@ class Produit extends BaseModel {
         }
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->bindValue(':lim', $lim, \PDO::PARAM_INT);
+        $stmt->bindValue(':date_off', $date_offset, \PDO::PARAM_INT);
         $stmt->execute();
 
         return [

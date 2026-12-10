@@ -45,6 +45,8 @@ $router = $app->router();
 
 require __DIR__. '/../../vendor/autoload.php';
 
+Flight::set('upload', $config['upload']);
+
 Flight::set('flight.views.path', __DIR__. '/../views');
 
 Flight::map('render', function (string $template, array $data = []): void {

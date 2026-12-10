@@ -137,3 +137,10 @@ END;
 CREATE VIEW v_client_actif AS 
 SELECT * FROM client
 WHERE deleted_at IS NULL;
+
+CREATE VIEW v_most_sold_products AS
+SELECT p.*, SUM(cd.quantite) AS qte, c.date_commande FROM produit p
+JOIN commande_details cd ON p.id = cd.produit_id
+JOIN commande c ON c.id = cd.commande_id
+GROUP BY p.id  
+ORDER BY qte DESC;

@@ -37,10 +37,13 @@
                 <span class="mb-1 block text-sm font-medium text-slate-700">Statut</span>
                 <select name="statut" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                     <option value="">Tous les statuts</option>
-                    <option value="draft" {{ filters.statut|default('') == 'draft' ? 'selected' : '' }}>Brouillon</option>
+                    {# <option value="draft" {{ filters.statut|default('') == 'draft' ? 'selected' : '' }}>Brouillon</option>
                     <option value="validated" {{ filters.statut|default('') == 'validated' ? 'selected' : '' }}>Validée</option>
                     <option value="delivered" {{ filters.statut|default('') == 'delivered' ? 'selected' : '' }}>Livrée</option>
-                    <option value="cancelled" {{ filters.statut|default('') == 'cancelled' ? 'selected' : '' }}>Annulée</option>
+                    <option value="cancelled" {{ filters.statut|default('') == 'cancelled' ? 'selected' : '' }}>Annulée</option> #}
+                    {% for s in statuts %}
+                        <option value="{{ s.id }}" {{ filters.statut|default('') == s.id ? 'selected' : '' }}>{{ s.label }}</option>
+                    {% endfor %}
                 </select>
             </label>
             <label>

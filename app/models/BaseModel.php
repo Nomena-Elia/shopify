@@ -50,6 +50,6 @@ abstract class BaseModel {
             return "id {$direction}";
         }
 
-        return "{$column} COLLATE NOCASE {$direction}, id DESC";
+        return "{$column} COLLATE NOCASE {$direction}";
     }
 }
