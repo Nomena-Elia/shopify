@@ -28,6 +28,8 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/403', [ErrorController::class, 'show403']);
 		$router->get('/404', [ErrorController::class, 'show404']);
 	});
+	$router->get('/forgot', [AuthController::class, 'forgotPasswordForm']);
+	$router->post('/forgot', [AuthController::class, 'forgotPasswordSendEmail']);
 	$router->get('/', [HomeController::class, 'homeNotAuth']);
 	$router->group('/home', function(Router $router) use ($app) {
 		$router->get('/', [HomeController::class, 'home']);
