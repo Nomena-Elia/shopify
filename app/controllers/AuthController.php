@@ -6,6 +6,9 @@ use app\models\Session;
 use app\models\User;
 use app\models\UserRole;
 use app\middlewares\AuthMiddleware;
+use app\services\MailService;
+use app\utils\MailWrapper;
+use Flight;
 use flight\Engine;
 
 class AuthController {
@@ -83,7 +86,7 @@ class AuthController {
             ]);
             return;
         }
-        if($user['actif'] == 0) {
+        if ($user['actif'] == 0) {
             $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Compte inactif'
@@ -95,6 +98,42 @@ class AuthController {
         $this->createSession((int) $user['id']);
         $_SESSION['user_id'] = (int) $user['id'];
         $this->app->redirect('/home');
+    }
+
+    public function forgotPasswordForm() {
+        $this->app->render('auth/forgot.twig', [
+            'input' => [],
+            'error' => null
+        ]);
+    }
+
+    public function forgotPasswordSendEmail() {
+        $email = $this->app->request()->data->email;
+        $model = new User();
+        $user = $model->findByEmail($email);
+        if ($user === null) {
+            $this->app->render('auth/forgot.twig', [
+                'input' => ['email' => $email],
+                'error' => "On n'a pas pu trouve un compte avec cet email"
+            ]);
+            return;
+        }
+        $mail = new MailWrapper();
+        $mail->toEmail = $user['email'];
+        $mail->toName = $user['nom'] . $user['prenom'];
+        $otp = MailService::generateOTP();
+        $mail->buildBody($otp);
+        $sent = Flight::mailer()->send($mail);
+        if (!$sent) {
+            $this->app->render('auth/forgot.twig', [
+                'input' => ['email' => $email],
+                'error' => "L'email n'a pas pu etre envoye"
+            ]);
+            return;
+        }
+        $this->app->render('auth/otp.twig', [
+            'message' => 'Code a 6 chiffres envoye a ' . $user['email']
+        ]);
     }
 
     public function register() {

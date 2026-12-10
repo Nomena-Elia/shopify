@@ -38,6 +38,20 @@ $config = require('config.php');
  * That's a discussion for another day. Suffice to say, that Flight has a basic concept
  * of a services container by registering classes to the Engine class.
  */ 
+
+require 'app/services/MailService.php';
+use app\services\MailService;
+use app\utils\MailConfig;
+$emailConf = parse_ini_file(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'shopit.properties');
+$mailConfig = new MailConfig();
+$mailConfig->host = $emailConf['smtp.host'];
+$mailConfig->port = $emailConf['smtp.port'];
+$mailConfig->username = $emailConf['smtp.user'];
+$mailConfig->password = $emailConf['smtp.password'];
+$mailConfig->email = $emailConf['smtp.email'];
+$mailConfig->name = $emailConf['smtp.name'];
+Flight::register('mailer', MailService::class, [$mailConfig]);
+
 require('services.php');
 
 // Whip out the ol' router and we'll pass that to the routes file
