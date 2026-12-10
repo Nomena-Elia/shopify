@@ -28,9 +28,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/403', [ErrorController::class, 'show403']);
 		$router->get('/404', [ErrorController::class, 'show404']);
 	});
-	$router->get('/', function() use ($app) {
-		$app->redirect('/home');
-	});
+	$router->get('/', [HomeController::class, 'homeNotAuth']);
 	$router->group('/home', function(Router $router) use ($app) {
 		$router->get('/', [HomeController::class, 'home']);
 	}, [AuthMiddleware::handle()]);

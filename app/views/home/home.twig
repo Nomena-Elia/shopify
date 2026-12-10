@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Accueil — SHOP IT</title>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <script id="tailwind-config">
+            /** @type {import('tailwindcss').Config} */
+            globalThis.tailwind = globalThis.tailwind || {};
+            globalThis.tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            primary: "#0F172A",
+                            "on-primary": "#FFFFFF",
+                            secondary: "#F59E0B",
+                            "on-secondary": "#2A1700",
+                            "accent-pill": "#FEF3C7",
+                            "on-accent-pill": "#653E00",
+                            "gold-on-dark": "#FBBF24",
+                            "gold-on-light": "#B45309",
+                            surface: "#FFFFFF",
+                            "on-surface": "#0F172A",
+                            "surface-subtle": "#F1F5F9",
+                            "on-surface-subtle": "#38485D",
+                            "surface-media": "#EEF3F8",
+                            "on-surface-media": "#505F76",
+                            "navy-section": "#0B1221",
+                            "on-navy-section": "#FFFFFF",
+                            "navy-card": "#161F33",
+                            "on-navy-card": "#F1F5F9",
+                            "navy-muted": "#94A3B8",
+                            "navy-border": "#1E293B",
+                            muted: "#64748B",
+                            outline: "#CBD5E1",
+                            "outline-subtle": "#E2E8F0",
+                        },
+                        borderRadius: {
+                            sm: "6px",
+                            DEFAULT: "10px",
+                            md: "12px",
+                            lg: "16px",
+                            xl: "24px",
+                            full: "9999px",
+                        },
+                        spacing: {
+                            "gutter-xs": "4px",
+                            "gutter-sm": "8px",
+                            "gutter-md": "16px",
+                            "gutter-lg": "24px",
+                            "gutter-xl": "32px",
+                            section: "64px",
+                            "page-margin": "32px",
+                        },
+                        fontFamily: {
+                            display: ['"Playfair Display"', "sans-serif"],
+                            headline: ['"Playfair Display"', "sans-serif"],
+                            title: ['"Raleway"', "sans-serif"],
+                            body: ['"Raleway"', "sans-serif"],
+                            label: ['"Raleway"', "sans-serif"],
+                            mono: ['"Spline Sans Mono"', "monospace"],
+                        },
+                        fontSize: {
+                            "display-lg": [
+                                "48px",
+                                {
+                                    lineHeight: "56px",
+                                    letterSpacing: "-0.5px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "display-lg-mobile": [
+                                "32px",
+                                {
+                                    lineHeight: "38px",
+                                    letterSpacing: "-0.25px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-lg": [
+                                "36px",
+                                {
+                                    lineHeight: "44px",
+                                    letterSpacing: "-0.25px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-lg-mobile": [
+                                "28px",
+                                {
+                                    lineHeight: "34px",
+                                    letterSpacing: "-0.2px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "headline-md": [
+                                "22px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "-0.1px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "title-md": [
+                                "16px",
+                                {
+                                    lineHeight: "24px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "body-lg": [
+                                "17px",
+                                {
+                                    lineHeight: "28px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-md": [
+                                "15px",
+                                {
+                                    lineHeight: "24px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "body-sm": [
+                                "13px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "400",
+                                },
+                            ],
+                            "label-lg": [
+                                "14px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0.1px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "label-sm": [
+                                "11px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.8px",
+                                    fontWeight: "700",
+                                },
+                            ],
+                            "mono-md": [
+                                "15px",
+                                {
+                                    lineHeight: "20px",
+                                    letterSpacing: "0px",
+                                    fontWeight: "600",
+                                },
+                            ],
+                            "mono-sm": [
+                                "12px",
+                                {
+                                    lineHeight: "16px",
+                                    letterSpacing: "0.2px",
+                                    fontWeight: "500",
+                                },
+                            ],
+                        },
+                        transitionDuration: {
+                            "state-change": "150ms",
+                            "card-hover": "200ms",
+                        },
+                        transitionDelay: {
+                            "state-change": "0ms",
+                            "card-hover": "0ms",
+                        },
+                        transitionTimingFunction: {
+                            "state-change": "ease-out",
+                            "card-hover": "cubic-bezier(0.2, 0, 0, 1)",
+                        },
+                    },
+                },
+            };
+            if (typeof module !== "undefined") module.exports = globalThis.tailwind.config;
+        </script>
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Raleway:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+        <style>
+            .material-symbols-outlined,
+            .material-symbols-rounded,
+            .material-symbols-sharp,
+            .material-icons {
+                display: inline-block;
+                width: 1em;
+                height: 1em;
+                line-height: 1 !important;
+                box-sizing: content-box;
+                overflow: hidden;
+                white-space: nowrap;
+                direction: ltr;
+                vertical-align: middle;
+            }
+            .catalog-panel {
+                transition:
+                    opacity 220ms ease,
+                    transform 220ms ease;
+            }
+            .catalog-panel.is-loading {
+                opacity: 0.45;
+                transform: translateY(4px);
+                pointer-events: none;
+            }
+            .no-scrollbar::-webkit-scrollbar {
+                display: none;
+            }
+            .no-scrollbar {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        </style>
+    </head>
+    <body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+        <div class="min-h-screen flex flex-col">
+
+            {# Top Navigation #}
+            <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur border-b border-outline-subtle">
+                <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+                    <a href="#accueil" data-reset-all class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm shrink-0">
+                        <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Boutique ouverte" class="inline-block w-2.5 h-2.5 rounded-full bg-secondary"></span>
+                        <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-wide uppercase font-bold">SHOP IT</span>
+                    </a>
+
+                    <nav aria-label="Navigation principale" class="flex items-center gap-2 sm:gap-gutter-xl">
+                        <a href="#accueil" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface hover:text-gold-on-light transition-colors duration-state-change ease-state-change">Accueil</a>
+                        <a href="#nos-produits" data-design-text-token="label-lg" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">Nos produits</a>
+                        <a href="#a-propos" data-design-text-token="label-lg" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">À propos</a>
+                        <a href="#contacts" data-design-text-token="label-lg" class="font-label text-label-lg text-muted hover:text-on-surface transition-colors duration-state-change ease-state-change">Contacts</a>
+                    </nav>
+                </div>
+            </header>
+
+            <main class="flex-1">
+
+                {# Hero Section #}
+                <section id="accueil" class="bg-surface py-section border-b border-outline-subtle">
+                    <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+                            <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted uppercase">Catalogue · Sélection · Boutique</p>
+                            <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+                                Découvrez nos sélections et notre catalogue complet
+                            </h1>
+                            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-subtle max-w-prose text-pretty">
+                                Parcourez nos articles les plus demandés, filtrez nos produits par catégorie ou budget, et retrouvez toutes les informations de notre boutique à Soarano.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-gutter-md">
+                                <a href="#nos-produits" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-navy-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                    <span data-design-text-token="label-lg">Voir nos produits</span>
+                                </a>
+
+                                <a href="#a-propos" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-3 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-lg border border-outline-subtle transition-colors duration-state-change ease-state-change hover:bg-surface-media focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                                    <span data-design-text-token="label-lg">Où nous trouver</span>
+                                </a>
+                            </div>
+
+                            <div class="pt-gutter-md border-t border-outline-subtle grid grid-cols-3 gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">
+                                        {{ total|default(0) }} article{{ (total|default(0)) > 1 ? 's' : '' }}
+                                    </span>
+                                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Catalogue suivi</span>
+                                </div>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface">Soarano</span>
+                                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Antananarivo</span>
+                                </div>
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">08h30 – 17h30</span>
+                                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Lundi au samedi</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6">
+                            <div class="relative rounded-xl overflow-hidden bg-surface-media border border-outline-subtle">
+                                <img
+                                    src="/uploads/landing/hero-boutique.jpg"
+                                    alt="Espace d'exposition principal de la boutique à Soarano"
+                                    loading="lazy"
+                                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                    class="w-full aspect-[4/3] object-cover"
+                                >
+                                <div class="hidden w-full aspect-[4/3] flex flex-col items-center justify-center gap-1.5 text-on-surface-media p-8 text-center">
+                                    <span class="material-symbols-outlined text-3xl text-gold-on-light" aria-hidden="true">storefront</span>
+                                    <span class="text-xs font-bold uppercase tracking-widest">Photo principale</span>
+                                    <span class="text-xs font-mono">/uploads/landing/hero-boutique.jpg</span>
+                                </div>
+                                <div class="p-gutter-md bg-surface border-t border-outline-subtle flex items-center justify-between gap-gutter-md">
+                                    <div class="flex items-center gap-gutter-sm">
+                                        <span class="material-symbols-outlined text-title-md text-gold-on-light" aria-hidden="true">storefront</span>
+                                        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Showroom Soarano</span>
+                                    </div>
+                                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">Consultation libre sur place</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {# Best Sellers Dark Navy Band #}
+                {% if most_sold is not empty %}
+                    <section id="most-sold-section" class="bg-navy-section text-on-navy-section py-section">
+                        <div class="max-w-7xl mx-auto px-gutter-xl flex flex-col gap-gutter-xl">
+                            <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                                <div class="flex flex-col gap-gutter-xs">
+                                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-gold-on-dark uppercase">Sélection du moment</p>
+                                    <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-navy-section">
+                                        Produits les plus vendus
+                                    </h2>
+                                </div>
+                                <a href="#nos-produits" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-navy-muted hover:text-on-navy-section transition-colors duration-state-change ease-state-change">
+                                    <span data-design-text-token="label-lg">Parcourir le catalogue</span>
+                                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                                </a>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg items-stretch">
+                                {% for item in most_sold %}
+                                    <a href="#nos-produits" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full flex flex-col rounded-lg bg-navy-card border border-navy-border overflow-hidden transition-transform duration-card-hover ease-card-hover hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary">
+                                        <div class="relative bg-surface p-gutter-md flex items-center justify-center aspect-[4/3] overflow-hidden">
+                                            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="z-10 absolute top-gutter-sm left-gutter-sm px-gutter-sm py-gutter-xs rounded-full bg-accent-pill text-on-accent-pill font-label text-label-sm">Plus vendu</span>
+                                            {% if item.image_path is defined and item.image_path %}
+                                                <img
+                                                    src="/uploads/products/{{ item.image_path }}"
+                                                    alt="{{ item.label }}"
+                                                    loading="lazy"
+                                                    class="w-full h-full object-cover rounded-sm"
+                                                >
+                                            {% else %}
+                                                <span class="text-xs font-body text-muted">Photo produit</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="p-gutter-md flex-1 flex flex-col justify-between gap-gutter-xs">
+                                            <h3 class="font-title text-title-md text-on-navy-card truncate">{{ item.label }}</h3>
+                                            <p class="font-mono text-mono-md text-gold-on-dark tabular-nums">
+                                                {{ item.prix|number_format(0, ',', ' ') }} Ar
+                                            </p>
+                                        </div>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+                {% endif %}
+
+                {# Catalog Section (Categories + Filters + AJAX) #}
+                <section id="nos-produits" aria-labelledby="catalog-title" class="scroll-mt-16 bg-surface-subtle py-section border-b border-outline-subtle">
+                    <div class="max-w-7xl mx-auto px-gutter-xl flex flex-col gap-gutter-lg">
+                        <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-outline-subtle pb-gutter-lg">
+                            <div class="flex flex-col gap-gutter-xs">
+                                <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted uppercase">Catalogue</p>
+                                <h2 id="catalog-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
+                                    Nos produits
+                                </h2>
+                            </div>
+                            <p id="catalog-summary" class="font-body text-body-sm text-muted tabular-nums">
+                                {% if total > 0 %}
+                                    Affichage de {{ first_item }} à {{ last_item }} sur {{ total }} produit{{ total > 1 ? 's' : '' }}
+                                {% else %}
+                                    Aucun produit trouvé
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        {# Barre de catégories #}
+                        <div aria-label="Catégories" class="flex items-center gap-gutter-sm overflow-x-auto py-1 no-scrollbar">
+                            {% set allActive = filters.categorie_id is not defined or filters.categorie_id is empty %}
+                            <button
+                                type="button"
+                                data-category-filter=""
+                                class="cat-btn px-gutter-lg py-2 rounded-full font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change {{ allActive ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-subtle text-on-surface-subtle hover:bg-surface-media' }}"
+                            >
+                                Toutes
+                            </button>
+                            {% for cat in categories %}
+                                {% set isActive = filters.categorie_id is defined and filters.categorie_id == cat.id %}
+                                <button
+                                    type="button"
+                                    data-category-filter="{{ cat.id }}"
+                                    class="cat-btn px-gutter-lg py-2 rounded-full font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change {{ isActive ? 'bg-primary text-on-primary' : 'bg-surface border border-outline-subtle text-on-surface-subtle hover:bg-surface-media' }}"
+                                >
+                                    {{ cat.label }}
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                        {# Barre de recherche, prix et tri #}
+                        <form id="catalog-filter-form" method="GET" action="" class="flex flex-wrap items-center gap-gutter-sm">
+                            <input
+                                type="hidden"
+                                name="categorie_id"
+                                id="filter-categorie-id"
+                                value="{{ filters.categorie_id|default('') }}"
+                            >
+                            <input
+                                type="hidden"
+                                name="page"
+                                id="filter-page"
+                                value="{{ page }}"
+                            >
+
+                            <input
+                                type="search"
+                                name="q"
+                                id="filter-q"
+                                value="{{ q|default('') }}"
+                                placeholder="Rechercher un produit..."
+                                class="px-gutter-md py-2 font-body text-body-md bg-surface border border-outline rounded-md text-on-surface placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary w-56 sm:w-64"
+                            >
+
+                            <input
+                                type="number"
+                                name="prix_min"
+                                id="filter-prix-min"
+                                value="{{ filters.prix_min|default('') }}"
+                                min="0"
+                                step="any"
+                                placeholder="Prix min"
+                                class="px-gutter-md py-2 font-mono text-mono-sm bg-surface border border-outline rounded-md text-on-surface placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary w-28 tabular-nums"
+                            >
+
+                            <input
+                                type="number"
+                                name="prix_max"
+                                id="filter-prix-max"
+                                value="{{ filters.prix_max|default('') }}"
+                                min="0"
+                                step="any"
+                                placeholder="Prix max"
+                                class="px-gutter-md py-2 font-mono text-mono-sm bg-surface border border-outline rounded-md text-on-surface placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary w-28 tabular-nums"
+                            >
+
+                            <select
+                                name="sort"
+                                id="filter-sort"
+                                aria-label="Trier par"
+                                class="px-gutter-md py-2 font-label text-label-lg bg-surface border border-outline rounded-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                            >
+                                <option value="id" {{ sort == 'id' ? 'selected' : '' }}>Plus récents</option>
+                                <option value="label" {{ sort == 'label' ? 'selected' : '' }}>Nom</option>
+                                <option value="prix" {{ sort == 'prix' ? 'selected' : '' }}>Prix</option>
+                            </select>
+
+                            <select
+                                name="dir"
+                                id="filter-dir"
+                                aria-label="Ordre"
+                                class="px-gutter-md py-2 font-label text-label-lg bg-surface border border-outline rounded-md text-on-surface focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
+                            >
+                                <option value="desc" {{ dir == 'desc' ? 'selected' : '' }}>Décroissant</option>
+                                <option value="asc" {{ dir == 'asc' ? 'selected' : '' }}>Croissant</option>
+                            </select>
+
+                            <button
+                                type="submit"
+                                class="px-gutter-lg py-2 rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-navy-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
+                            >
+                                Filtrer
+                            </button>
+
+                            <button
+                                type="button"
+                                id="reset-filters-btn"
+                                class="px-gutter-md py-2 rounded-full bg-surface text-on-surface-subtle font-label text-label-lg border border-outline-subtle transition-colors duration-state-change ease-state-change hover:bg-surface-media focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            >
+                                Réinitialiser
+                            </button>
+                        </form>
+
+                        {# Zone dynamique mise à jour en AJAX #}
+                        <div id="catalog-dynamic-container" class="catalog-panel flex flex-col gap-gutter-xl">
+                            {% include 'home/_catalog_grid.twig' %}
+                        </div>
+                    </div>
+                </section>
+
+                {# About Section #}
+                <section id="a-propos" aria-labelledby="about-title" class="scroll-mt-16 min-h-[calc(100vh-4rem)] flex flex-col justify-center bg-surface py-gutter-xl border-b border-outline-subtle">
+                    <div class="w-full max-w-7xl mx-auto px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+                            <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted uppercase">À propos</p>
+                            <h2 id="about-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-surface">
+                                Qui sommes-nous ?
+                            </h2>
+                            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-subtle max-w-prose text-pretty">
+                                Notre boutique met à votre disposition une sélection organisée de produits suivis avec soin. Cette page vitrine permet de consulter librement l'ensemble du catalogue, les articles mis en avant et les informations de notre point de vente.
+                            </p>
+
+                            <div id="ou-nous-trouver" class="pt-gutter-lg border-t border-outline-subtle flex flex-col gap-gutter-xs max-w-prose">
+                                <h3 class="font-headline text-headline-md text-on-surface">Où nous trouver</h3>
+                                <p class="font-title text-title-md text-on-surface">
+                                    Quartier Soarano, Antananarivo — Madagascar
+                                </p>
+                                <p class="font-body text-body-md text-muted">
+                                    Ouvert du lundi au samedi, de 08h30 à 17h30.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg">
+                            <div class="relative rounded-xl overflow-hidden bg-surface-media border border-outline-subtle min-h-[260px] lg:min-h-[360px]">
+                                <img
+                                    src="/uploads/landing/about-1.jpg"
+                                    alt="Espace d'exposition de la boutique"
+                                    loading="lazy"
+                                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                    class="w-full h-full object-cover"
+                                >
+                                <div class="hidden w-full h-full min-h-[260px] lg:min-h-[360px] flex flex-col items-center justify-center gap-1.5 text-on-surface-media p-6 text-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider">Photo espace</span>
+                                    <span class="text-xs font-mono">/uploads/landing/about-1.jpg</span>
+                                </div>
+                            </div>
+
+                            <div class="relative rounded-xl overflow-hidden bg-surface-media border border-outline-subtle min-h-[260px] lg:min-h-[360px]">
+                                <img
+                                    src="/uploads/landing/location.jpg"
+                                    alt="Façade et accès au point de vente"
+                                    loading="lazy"
+                                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                    class="w-full h-full object-cover"
+                                >
+                                <div class="hidden w-full h-full min-h-[260px] lg:min-h-[360px] flex flex-col items-center justify-center gap-1.5 text-on-surface-media p-6 text-center">
+                                    <span class="text-xs font-bold uppercase tracking-wider">Photo accès</span>
+                                    <span class="text-xs font-mono">/uploads/landing/location.jpg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                {# Contacts Dark Navy Section #}
+                <section id="contacts" aria-labelledby="contacts-title" class="scroll-mt-16 bg-navy-section text-on-navy-section py-section">
+                    <div class="max-w-7xl mx-auto px-gutter-xl grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+                        <div class="lg:col-span-7 flex flex-col gap-gutter-xl">
+                            <div class="flex flex-col gap-gutter-sm">
+                                <p data-design-text-token="label-sm" class="font-label text-label-sm text-gold-on-dark uppercase">Contacts</p>
+                                <h2 id="contacts-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-navy-section">
+                                    Entrez en contact avec la boutique
+                                </h2>
+                                <p class="font-body text-body-lg text-navy-muted max-w-prose">
+                                    Retrouvez nos coordonnées directes pour toute question sur nos produits, notre disponibilité ou nos horaires d'ouverture.
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-lg max-w-2xl">
+                                <div class="p-gutter-lg rounded-lg bg-navy-card border border-navy-border flex flex-col gap-gutter-xs">
+                                    <p class="font-label text-label-sm text-gold-on-dark uppercase">Téléphone &amp; E-mail</p>
+                                    <p class="font-mono text-mono-md text-on-navy-card tabular-nums">+261 34 00 000 00</p>
+                                    <p class="font-body text-body-md text-navy-muted">contact@boutique.mg</p>
+                                </div>
+
+                                <div class="p-gutter-lg rounded-lg bg-navy-card border border-navy-border flex flex-col gap-gutter-xs">
+                                    <p class="font-label text-label-sm text-gold-on-dark uppercase">Horaires &amp; Adresse</p>
+                                    <p class="font-mono text-mono-md text-on-navy-card tabular-nums">Lun – Sam : 08h30 – 17h30</p>
+                                    <p class="font-body text-body-md text-navy-muted">Soarano, Antananarivo</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="relative rounded-xl overflow-hidden bg-navy-card border border-navy-border">
+                                <img
+                                    src="/uploads/landing/contact-desk.jpg"
+                                    alt="Accueil et point de contact de la boutique"
+                                    loading="lazy"
+                                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                                    class="w-full aspect-[4/3] object-cover"
+                                >
+                                <div class="hidden w-full aspect-[4/3] flex flex-col items-center justify-center gap-1.5 text-navy-muted p-8 text-center">
+                                    <span class="text-xs font-bold uppercase tracking-widest">Photo accueil</span>
+                                    <span class="text-xs font-mono">/uploads/landing/contact-desk.jpg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            {# Footer #}
+            <footer class="bg-surface border-t border-outline-subtle w-full">
+                <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-muted">
+                    <span>© {{ 'now'|date('Y') }} SHOP IT - Imena.</span>
+                    <span>Catalogue en consultation libre</span>
+                </div>
+            </footer>
+        </div>
+
+        <script>
+            (function () {
+                const form = document.getElementById("catalog-filter-form");
+                const container = document.getElementById("catalog-dynamic-container");
+                const summary = document.getElementById("catalog-summary");
+                const catInput = document.getElementById("filter-categorie-id");
+                const pageInput = document.getElementById("filter-page");
+                const qInput = document.getElementById("filter-q");
+                const minInput = document.getElementById("filter-prix-min");
+                const maxInput = document.getElementById("filter-prix-max");
+                const sortSelect = document.getElementById("filter-sort");
+                const dirSelect = document.getElementById("filter-dir");
+                const resetBtn = document.getElementById("reset-filters-btn");
+                const catButtons = document.querySelectorAll(".cat-btn");
+
+                let activeController = null;
+                let debounceTimer = null;
+
+                function setActiveCategoryUI(categoryId) {
+                    const target = String(categoryId || "");
+                    catButtons.forEach((btn) => {
+                        const isSelected =
+                            String(btn.dataset.categoryFilter || "") === target;
+                        btn.classList.toggle("bg-primary", isSelected);
+                        btn.classList.toggle("text-on-primary", isSelected);
+                        btn.classList.toggle("bg-surface", !isSelected);
+                        btn.classList.toggle("border", !isSelected);
+                        btn.classList.toggle("border-outline-subtle", !isSelected);
+                        btn.classList.toggle("text-on-surface-subtle", !isSelected);
+                        btn.classList.toggle("hover:bg-surface-media", !isSelected);
+                    });
+                }
+
+                function buildUrlFromForm() {
+                    const params = new URLSearchParams();
+                    const entries = [
+                        ["categorie_id", catInput.value.trim()],
+                        ["q", qInput.value.trim()],
+                        ["prix_min", minInput.value.trim()],
+                        ["prix_max", maxInput.value.trim()],
+                        ["sort", sortSelect.value],
+                        ["dir", dirSelect.value],
+                        ["page", pageInput.value || "1"],
+                    ];
+
+                    for (const [key, val] of entries) {
+                        if (val !== "") {
+                            params.set(key, val);
+                        }
+                    }
+
+                    const qs = params.toString();
+                    return qs
+                        ? `${window.location.pathname}?${qs}`
+                        : window.location.pathname;
+                }
+
+                async function loadCatalog(url, pushHistory = true) {
+                    if (activeController) {
+                        activeController.abort();
+                    }
+                    activeController = new AbortController();
+
+                    container.classList.add("is-loading");
+
+                    try {
+                        const response = await fetch(url, {
+                            method: "GET",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest",
+                                Accept: "text/html",
+                            },
+                            signal: activeController.signal,
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Erreur réseau");
+                        }
+
+                        const html = await response.text();
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, "text/html");
+
+                        const nextGrid = doc.querySelector("#catalog-dynamic-container");
+                        const nextSummary = doc.querySelector("#catalog-summary");
+                        const nextCat = doc.querySelector("#filter-categorie-id");
+                        const nextPage = doc.querySelector("#filter-page");
+
+                        if (nextGrid) {
+                            container.innerHTML = nextGrid.innerHTML;
+                        }
+                        if (nextSummary && summary) {
+                            summary.textContent = nextSummary.textContent;
+                        }
+                        if (nextCat) {
+                            catInput.value = nextCat.value;
+                            setActiveCategoryUI(nextCat.value);
+                        }
+                        if (nextPage) {
+                            pageInput.value = nextPage.value;
+                        }
+
+                        if (pushHistory) {
+                            window.history.pushState({}, "", url);
+                        }
+                    } catch (err) {
+                        if (err.name !== "AbortError") {
+                            window.location.href = url;
+                        }
+                    } finally {
+                        container.classList.remove("is-loading");
+                    }
+                }
+
+                function resetAllFilters() {
+                    catInput.value = "";
+                    qInput.value = "";
+                    minInput.value = "";
+                    maxInput.value = "";
+                    sortSelect.value = "id";
+                    dirSelect.value = "desc";
+                    pageInput.value = "1";
+                    setActiveCategoryUI("");
+                }
+
+                catButtons.forEach((btn) => {
+                    btn.addEventListener("click", () => {
+                        catInput.value = btn.dataset.categoryFilter || "";
+                        pageInput.value = "1";
+                        setActiveCategoryUI(catInput.value);
+                        loadCatalog(buildUrlFromForm(), true);
+                        document
+                            .getElementById("nos-produits")
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    });
+                });
+
+                document.querySelectorAll("[data-reset-all]").forEach((el) => {
+                    el.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        resetAllFilters();
+                        loadCatalog(window.location.pathname, true);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                    });
+                });
+
+                resetBtn?.addEventListener("click", () => {
+                    resetAllFilters();
+                    loadCatalog(window.location.pathname, true);
+                });
+
+                form?.addEventListener("submit", (e) => {
+                    e.preventDefault();
+                    pageInput.value = "1";
+                    loadCatalog(buildUrlFromForm(), true);
+                });
+
+                [sortSelect, dirSelect].forEach((select) => {
+                    select?.addEventListener("change", () => {
+                        pageInput.value = "1";
+                        loadCatalog(buildUrlFromForm(), true);
+                    });
+                });
+
+                qInput?.addEventListener("input", () => {
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(() => {
+                        pageInput.value = "1";
+                        loadCatalog(buildUrlFromForm(), true);
+                    }, 280);
+                });
+
+                container?.addEventListener("click", (e) => {
+                    const link = e.target.closest("a[data-page-link]");
+                    if (!link) {
+                        return;
+                    }
+                    e.preventDefault();
+                    const targetPage = link.dataset.pageLink || "1";
+                    pageInput.value = targetPage;
+                    loadCatalog(buildUrlFromForm(), true);
+                    document
+                        .getElementById("nos-produits")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                });
+
+                window.addEventListener("popstate", () => {
+                    const params = new URLSearchParams(window.location.search);
+                    catInput.value = params.get("categorie_id") || "";
+                    qInput.value = params.get("q") || "";
+                    minInput.value = params.get("prix_min") || "";
+                    maxInput.value = params.get("prix_max") || "";
+                    sortSelect.value = params.get("sort") || "id";
+                    dirSelect.value = params.get("dir") || "desc";
+                    pageInput.value = params.get("page") || "1";
+                    setActiveCategoryUI(catInput.value);
+                    loadCatalog(window.location.href, false);
+                });
+            })();
+        </script>
+    </body>
+</html>

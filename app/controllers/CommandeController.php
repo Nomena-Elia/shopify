@@ -153,7 +153,8 @@ class CommandeController {
         if ($user === null) return;
 
         $clients = (new Client())->all();
-        $params = ListHelper::parse($_GET, ['client_id', 'date_min', 'date_max', 'statut'], 'date_commande', 'desc', 15, 100);
+        $params = ListHelper::parse($this->app->request()->query->getData(), ['client_id', 'date_min', 'date_max', 'statut'], 'date_commande', 'desc', 15, 100);
+        // var_dump($params);
         $filters = $params['filters'];
         $clientIds = array_map(static function (array $client): int {
             return (int) $client['id'];
@@ -172,9 +173,6 @@ class CommandeController {
             if ($date !== '' && ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date)) {
                 unset($filters[$dateFilter]);
             }
-        }
-        if (isset($filters['statut']) && !in_array($filters['statut'], ['draft', 'validated', 'delivered', 'cancelled'], true)) {
-            unset($filters['statut']);
         }
         if (isset($filters['date_min'], $filters['date_max']) && $filters['date_min'] > $filters['date_max']) {
             [$filters['date_min'], $filters['date_max']] = [$filters['date_max'], $filters['date_min']];
@@ -195,7 +193,7 @@ class CommandeController {
         }
         $message = $_SESSION['commande_message'] ?? null;
         unset($_SESSION['commande_message']);
-
+        $statutModel = new Statut();
         $this->app->render('commande/list.twig', [
             'user' => $user,
             'commandes' => $result['items'],
@@ -213,6 +211,7 @@ class CommandeController {
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
             'message' => $message,
+            'statuts' => $statutModel->all()
         ]);
     }
 
@@ -323,6 +322,8 @@ class CommandeController {
             $this->forbidEdit($user);
             return;
         }
+        $commandeDetails = new CommandeDetails();
+        $existingLines = $commandeDetails->byCommande($id);
         $this->renderForm($user, [
             'id' => $id,
             'client_id' => $commande['client_id'],

@@ -54,10 +54,10 @@ class Commande extends BaseModel {
                 $params[':' . $key] = $date;
             }
         }
-        $status = (string) ($filters['statut'] ?? '');
-        if (in_array($status, ['draft', 'validated', 'delivered', 'cancelled'], true)) {
-            $whereParts[] = 'c.statut = :statut';
-            $params[':statut'] = $status;
+        $status = (int) ($filters['statut'] ?? -1);
+        if($status !== -1) {
+            $whereParts[] = 'c.statut_id = :statut_id';
+            $params[':statut_id'] = $status;
         }
 
         return [
@@ -104,7 +104,7 @@ class Commande extends BaseModel {
         $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
-        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom, cl.email,
+        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut_id, cl.nom, cl.prenom, cl.email, s.label as statut,
                        COUNT(cd.id) AS nombre_lignes,
                        COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
@@ -136,8 +136,10 @@ class Commande extends BaseModel {
 
     public function find(int $id): ?array {
         $row = $this->query(
-            'SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom
-             FROM commande c INNER JOIN client cl ON cl.id = c.client_id WHERE c.id = :id',
+            'SELECT c.id, c.client_id, c.date_commande, s.label AS statut, cl.nom, cl.prenom
+             FROM commande c INNER JOIN client cl ON cl.id = c.client_id
+             INNER JOIN statut s ON s.id = c.statut_id
+             WHERE c.id = :id',
             ['id' => $id]
         )->fetch();
 
@@ -146,7 +148,7 @@ class Commande extends BaseModel {
 
     public function byClient(int $clientId): array {
         return $this->query(
-            'SELECT id, client_id, user_id, date_commande, statut FROM commande WHERE client_id = :client_id ORDER BY date_commande DESC, id DESC',
+            'SELECT c.id, c.client_id, c.user_id, c.date_commande, s.label AS statut FROM commande c JOIN statut s ON s.id = c.statut_id WHERE client_id = :client_id ORDER BY date_commande DESC, c.id DESC',
             ['client_id' => $clientId]
         )->fetchAll();
     }

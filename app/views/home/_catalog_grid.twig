@@ -1,0 +1,84 @@
+{% set mostSoldIds = [] %}
+{% for msItem in most_sold %}
+    {% set mostSoldIds = mostSoldIds|merge([msItem.id|default(0) + 0]) %}
+{% endfor %}
+
+{% if produits is empty %}
+    <div class="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
+        Aucun produit ne correspond à vos critères de recherche.
+    </div>
+{% else %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for produit in produits %}
+            {% set isMostSold = ((produit.in_most_sold is defined and produit.in_most_sold)) %}
+            <article class="product-card bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden flex flex-col">
+                <div class="aspect-[4/3] bg-slate-100 overflow-hidden relative">
+                    {% if produit.image_path is defined and produit.image_path %}
+                        <img
+                            src="/uploads/products/{{ produit.image_path }}"
+                            alt="{{ produit.label }}"
+                            loading="lazy"
+                            class="w-full h-full object-cover"
+                        >
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-xs text-slate-400">
+                            Aucune image
+                        </div>
+                    {% endif %}
+
+                    {% if isMostSold %}
+                        <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shadow-xs">
+                            Plus vendu
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div class="space-y-1">
+                        {% if produit.categories is defined and produit.categories %}
+                            <p class="text-xs font-medium text-slate-500">{{ produit.categories }}</p>
+                        {% endif %}
+                        <h3 class="font-semibold text-base text-slate-900">{{ produit.label }}</h3>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-lg font-bold text-slate-900">
+                            {{ produit.prix|number_format(0, ',', ' ') }} Ar
+                        </span>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endif %}
+
+{% if page_count > 1 %}
+    <nav aria-label="Pagination" class="flex items-center justify-center gap-2 pt-2">
+        {% if page > 1 %}
+            <a
+                href="?page={{ page - 1 }}"
+                data-page-link="{{ page - 1 }}"
+                class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+                ← Précédent
+            </a>
+        {% endif %}
+
+        {% for p in 1..page_count %}
+            <a
+                href="?page={{ p }}"
+                data-page-link="{{ p }}"
+                class="px-3.5 py-2 text-sm font-medium rounded-lg border transition {{ p == page ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50' }}">
+                {{ p }}
+            </a>
+        {% endfor %}
+
+        {% if page < page_count %}
+            <a
+                href="?page={{ page + 1 }}"
+                data-page-link="{{ page + 1 }}"
+                class="px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition">
+                Suivant →
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}
