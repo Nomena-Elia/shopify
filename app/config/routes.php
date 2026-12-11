@@ -76,6 +76,11 @@ $router->group('', function(Router $router) use ($app) {
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire'])]);
 	$router->group('/produits', function(Router $router) {
 		$router->get('/', [ProduitController::class, 'list']);
+		$router->get('/corbeille', [ProduitController::class, 'trash']);
+		$router->get('/trash', [ProduitController::class, 'trash']);
+		$router->post('/corbeille/vider', [ProduitController::class, 'emptyTrash']);
+		$router->post('/@id:[0-9]+/restaurer', [ProduitController::class, 'restore']);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [ProduitController::class, 'forceDelete']);
 		$router->get('/nouveau', [ProduitController::class, 'createForm']);
 		$router->post('/', [ProduitController::class, 'store']);
 		$router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm']);

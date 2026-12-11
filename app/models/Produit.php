@@ -12,11 +12,11 @@ class Produit extends BaseModel {
     ];
 
     public function all(): array {
-        return $this->query('SELECT id, label, prix, image_path FROM produit ORDER BY id DESC')->fetchAll();
+        return $this->query('SELECT id, label, prix, image_path FROM produit WHERE deleted_at IS NULL ORDER BY id DESC')->fetchAll();
     }
 
     public function find(int $id): ?array {
-        $row = $this->query('SELECT id, label, prix, image_path FROM produit WHERE id = :id', ['id' => $id])->fetch();
+        $row = $this->query('SELECT id, label, prix, image_path FROM produit WHERE id = :id AND deleted_at IS NULL', ['id' => $id])->fetch();
 
         return $row ?: null;
     }
@@ -50,7 +50,7 @@ class Produit extends BaseModel {
         $query = "SELECT p.*, SUM(cd.quantite) AS qte FROM produit p
                     JOIN commande_details cd ON p.id = cd.produit_id
                     JOIN commande c ON c.id = cd.commande_id
-                    WHERE c.date_commande >= date('now', '-' || :date_off || ' days')
+                    WHERE p.deleted_at IS NULL AND c.date_commande >= date('now', '-' || :date_off || ' days')
                     GROUP BY p.id  
                     ORDER BY qte DESC
                     LIMIT :lim";
@@ -65,25 +65,96 @@ class Produit extends BaseModel {
         ])->fetchAll();
     }
 
-    public function delete(int $id): bool {
+    public function softDelete(int $id, int $deletedBy): bool {
+        if ($id <= 0 || $deletedBy <= 0) {
+            return false;
+        }
+        return $this->query(
+            'UPDATE produit SET deleted_at = :deleted_at, deleted_by = :deleted_by WHERE id = :id AND deleted_at IS NULL',
+            ['deleted_at' => date('Y-m-d H:i:s'), 'deleted_by' => $deletedBy, 'id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function listTrashPaginated(array $payload): array {
+        $search = trim((string) ($payload['q'] ?? ''));
+        $whereSql = 'WHERE p.deleted_at IS NOT NULL';
+        $params = [];
+        if ($search !== '') {
+            $whereSql .= ' AND (CAST(p.id AS TEXT) LIKE :q_id OR p.label LIKE :q_label)';
+            $like = '%' . $search . '%';
+            $params = [':q_id' => $like, ':q_label' => $like];
+        }
+        $count = $this->db->prepare("SELECT COUNT(*) FROM produit p {$whereSql}");
+        foreach ($params as $key => $value) $count->bindValue($key, $value, \PDO::PARAM_STR);
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+        $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $stmt = $this->db->prepare(
+            "SELECT p.id, p.label, p.prix, p.image_path, p.deleted_at, p.deleted_by,
+                    COALESCE(u.prenom || ' ' || u.nom, 'Compte #' || p.deleted_by, 'Inconnu') AS deleted_by_name,
+                    EXISTS (SELECT 1 FROM commande_details cd WHERE cd.produit_id = p.id) AS has_orders
+             FROM produit p LEFT JOIN user u ON u.id = p.deleted_by {$whereSql}
+             ORDER BY p.deleted_at DESC, p.id DESC LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $key => $value) $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+        return ['items' => $stmt->fetchAll(\PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    public function restore(int $id): bool {
+        return $this->query(
+            'UPDATE produit SET deleted_at = NULL, deleted_by = NULL WHERE id = :id AND deleted_at IS NOT NULL',
+            ['id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function findDeleted(int $id): ?array {
+        $row = $this->query(
+            'SELECT id, label, prix, image_path, deleted_at, deleted_by
+             FROM produit WHERE id = :id AND deleted_at IS NOT NULL',
+            ['id' => $id]
+        )->fetch(\PDO::FETCH_ASSOC);
+        return $row ?: null;
+    }
+
+    public function forceDelete(int $id): bool {
+        $eligible = $this->query('SELECT 1 FROM produit WHERE id = :id AND deleted_at IS NOT NULL', ['id' => $id])->fetchColumn();
+        if (!$eligible) return false;
+        if ($this->productHasOrders($id)) throw new \RuntimeException('Produit utilisé dans une commande.');
         $this->db->beginTransaction();
         try {
-            $used = $this->query(
-                'SELECT COUNT(*) FROM commande_details WHERE produit_id = :id',
-                ['id' => $id]
-            )->fetchColumn();
-            if ((int) $used > 0) {
-                throw new \RuntimeException('Produit utilisé dans une commande.');
-            }
             $this->query('DELETE FROM categorie_produit WHERE produit_id = :id', ['id' => $id]);
             $this->query('DELETE FROM historique_prix_produit WHERE produit_id = :id', ['id' => $id]);
-            $deleted = $this->query('DELETE FROM produit WHERE id = :id', ['id' => $id])->rowCount() > 0;
+            $deleted = $this->query('DELETE FROM produit WHERE id = :id AND deleted_at IS NOT NULL', ['id' => $id])->rowCount() > 0;
             $this->db->commit();
             return $deleted;
         } catch (\Throwable $exception) {
-            $this->db->rollBack();
+            if ($this->db->inTransaction()) $this->db->rollBack();
             throw $exception;
         }
+    }
+
+    public function emptyTrash(): array {
+        $rows = $this->query(
+            'SELECT id, image_path FROM produit p WHERE deleted_at IS NOT NULL
+             AND NOT EXISTS (SELECT 1 FROM commande_details cd WHERE cd.produit_id = p.id)'
+        )->fetchAll(\PDO::FETCH_ASSOC);
+        $linked = (int) $this->query(
+            'SELECT COUNT(*) FROM produit p WHERE deleted_at IS NOT NULL
+             AND EXISTS (SELECT 1 FROM commande_details cd WHERE cd.produit_id = p.id)'
+        )->fetchColumn();
+        $deleted = 0;
+        foreach ($rows as $row) {
+            if ($this->forceDelete((int) $row['id'])) $deleted++;
+        }
+        return ['deleted' => $deleted, 'linked' => $linked, 'images' => array_column($rows, 'image_path')];
+    }
+
+    private function productHasOrders(int $id): bool {
+        return (bool) $this->query('SELECT 1 FROM commande_details WHERE produit_id = :id LIMIT 1', ['id' => $id])->fetchColumn();
     }
 
     public static function normalizeInput($data): array {
@@ -109,7 +180,7 @@ class Produit extends BaseModel {
 
     /** Build the same criteria structure used by Client::buildCriteria(). */
     protected function buildCriteria(array $payload): array {
-        $whereParts = [];
+        $whereParts = ['p.deleted_at IS NULL'];
         $params = [];
         $search = trim((string) ($payload['q'] ?? ''));
 
@@ -212,7 +283,7 @@ class Produit extends BaseModel {
                 FROM produit p
                 INNER JOIN categorie_produit cp ON cp.produit_id = p.id
                 INNER JOIN categorie c ON c.id = cp.categorie_id
-                WHERE p.id <> :exclude_id
+                WHERE p.deleted_at IS NULL AND p.id <> :exclude_id
                   AND cp.categorie_id IN (
                       SELECT source_cp.categorie_id
                       FROM categorie_produit source_cp
