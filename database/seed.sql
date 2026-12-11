@@ -71,8 +71,8 @@ INSERT INTO commande (id, client_id, user_id, date_commande, statut_id) VALUES
     (3, 1, 3, '2026-12-06', 3),
     (4, 3, 1, '2026-12-07', 4);
 
-INSERT INTO commande_statut (commande_id, statut_id)
-SELECT id, statut_id FROM commande;
+INSERT INTO commande_statut (commande_id, statut_id, user_id)
+SELECT id, statut_id, user_id FROM commande;
 
 -- 8. Détails des commandes
 INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUES
@@ -99,8 +99,8 @@ SELECT
     ((n - 1) % 4) + 1
 FROM sequence;
 
-INSERT INTO commande_statut (commande_id, statut_id, date_changement)
-SELECT id, statut_id, datetime(date_commande)
+INSERT INTO commande_statut (commande_id, statut_id, user_id, date_changement)
+SELECT id, statut_id, user_id, datetime(date_commande)
 FROM commande
 WHERE id BETWEEN 5 AND 104;
 
