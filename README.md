@@ -36,16 +36,9 @@ Créez ensuite la base et chargez les données de démonstration :
 php database/install.php
 ```
 
-L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas. Pour une base existante avec l'ancien système OTP, sauvegardez-la puis appliquez les migrations ci-dessous dans l'ordre :
+`database/schema.sql` contient le schéma complet de la version actuelle et `database/seed.sql` ses données initiales. L'installateur exécute ces deux fichiers dans l'ordre : une nouvelle installation se fait donc en une seule commande. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas.
 
-```bash
-sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
-sqlite3 storage/shopify.db < database/migrations/20261211_add_commande_statut_user.sql
-sqlite3 storage/shopify.db < database/migrations/20261211_add_product_trash.sql
-sqlite3 storage/shopify.db < database/migrations/20261211_add_stock_alerts.sql
-```
-
-Les comptes déjà présents sont considérés comme vérifiés par la deuxième migration afin de préserver leur accès. La troisième migration enrichit les tables `audit_action` et `audit_log` et conserve les entrées de journal déjà présentes.
+Les fichiers de `database/migrations/` restent réservés aux bases déjà déployées : ils ne sont pas exécutés par l'installateur et ne doivent pas être appliqués à une base créée avec le schéma complet actuel. Sauvegardez une base existante et choisissez les migrations correspondant à sa version de départ ; certaines migrations historiques ont été remplacées par le schéma actuel.
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
 

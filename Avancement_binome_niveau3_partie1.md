@@ -131,23 +131,23 @@ Le jeton de verification est hache en SHA-256 et expire apres 24 heures ; il n'e
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Refuse avec un message clair |
+| Jeton de réinitialisation déjà utilisé | Refusé | Refuse |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Meme message |
+| Plusieurs demandes rapprochées | Limite appliquée | Pas encore de limit |
+| Accès au journal avec un compte non administrateur | Refus (403) | 403 |
+| Changement de statut non autorisé par un utilisateur | Refus | Pas encore teste |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** 
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -175,7 +175,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | 4h | 3h30 | 30min | … |
 
 ---
 

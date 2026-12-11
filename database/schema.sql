@@ -25,11 +25,11 @@ CREATE TABLE client (
     id INTEGER PRIMARY KEY,
     nom VARCHAR(255) NOT NULL,
     prenom VARCHAR(255) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE
+    email VARCHAR(255) NOT NULL UNIQUE,
+    deleted_at TEXT DEFAULT NULL,
+    deleted_by INTEGER,
+    FOREIGN KEY (deleted_by) REFERENCES user(id)
 );
-
-ALTER TABLE client ADD deleted_at;
-ALTER TABLE client ADD deleted_by INTEGER REFERENCES user(id);
 
 CREATE TABLE session (
     id INTEGER PRIMARY KEY,

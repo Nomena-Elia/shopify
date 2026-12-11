@@ -255,9 +255,9 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| Generation de code | Github copilot | Design des pages, generation des modeles, generation de quelques requetes SQL, generation de quelques methodes du controller | Test des requetes dans le terminal d'abord puis test des fonctions | Le nom des colonnes dans les requetes |
-| Explication de fonctions generees par l'IA meme | Google gemini | Expliquer ce que fait cette fonction... | | |
-| Evaluation de notre conception de depart | Google gemini | Demande d'evaluation de notre conception de base de donnees initiale, demande d'idee d'amelioration | Google gemini | | |
+| 1 | Github copilot | Design des pages, generation des modeles, generation de quelques requetes SQL, generation de quelques methodes du controller | Test des requetes dans le terminal d'abord puis test des fonctions | Le nom des colonnes dans les requetes |
+| 6 | Google gemini | Expliquer ce que fait cette fonction... | | |
+| 1 | Google gemini | Demande d'evaluation de notre conception de base de donnees initiale, demande d'idee d'amelioration | Google gemini | | |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -275,7 +275,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | 4h | 4h | 0h | Design |
 
 ---
 
@@ -283,8 +283,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | ETU004045 |
-| Membre 2 (ETU 2) | ETU004086 |
+| Membre 1 (ETU 1) |  |
+| Membre 2 (ETU 2) |  |
 
 ---
 
