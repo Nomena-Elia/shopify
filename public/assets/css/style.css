@@ -447,6 +447,10 @@ body.app-page {
     font-weight: 700;
 }
 
+.sidebar-avatar-image {
+    object-fit: cover;
+}
+
 .sidebar-account-copy,
 .sidebar-account-copy span {
     display: block;

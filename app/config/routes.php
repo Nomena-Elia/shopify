@@ -40,9 +40,11 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/modifier-identite', [ProfileController::class, 'editIdentity']);
 		$router->get('/modifier-email', [ProfileController::class, 'editEmail']);
 		$router->get('/modifier-mot-de-passe', [ProfileController::class, 'editPassword']);
+		$router->post('/photo', [ProfileController::class, 'updatePhoto']);
 		$router->post('/informations', [ProfileController::class, 'updatePersonalInfo']);
 		$router->post('/email', [ProfileController::class, 'updateEmail']);
 		$router->post('/mot-de-passe', [ProfileController::class, 'updatePassword']);
+		$router->post('/verifier-mot-de-passe', [ProfileController::class, 'verifyCurrentPassword']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire', 'Employe'])]);
 	$router->group('/admin/comptes', function(Router $router) {
 		$router->get('/', [AdminController::class, 'comptes']);

@@ -37,7 +37,7 @@ class User extends BaseModel {
 
     public function findProfile(int $id): ?array {
         $row = $this->query(
-            'SELECT id, nom, prenom, email, password_hash FROM user WHERE id = :id',
+            'SELECT id, nom, prenom, email, password_hash, avatar_path FROM user WHERE id = :id',
             ['id' => $id]
         )->fetch(\PDO::FETCH_ASSOC);
 
@@ -55,6 +55,13 @@ class User extends BaseModel {
         return $this->query(
             'UPDATE user SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id',
             ['nom' => $nom, 'prenom' => $prenom, 'email' => $email, 'id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function updateAvatar(int $id, string $avatarPath): bool {
+        return $this->query(
+            'UPDATE user SET avatar_path = :avatar_path WHERE id = :id',
+            ['avatar_path' => $avatarPath, 'id' => $id]
         )->rowCount() > 0;
     }
 
@@ -191,7 +198,7 @@ class User extends BaseModel {
             return null;
         }
 
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id, u.actif, u.validated_at,
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.avatar_path, u.role_id, u.actif, u.validated_at,
                    ur.label AS role_label
             FROM user u
             INNER JOIN user_role ur ON ur.id = u.role_id
