@@ -31,6 +31,7 @@
                 <div><dt class="text-slate-500">Prénom</dt><dd class="mt-1 font-medium text-slate-900">{{ profile.prenom }}</dd></div>
                 <div><dt class="text-slate-500">Nom</dt><dd class="mt-1 font-medium text-slate-900">{{ profile.nom }}</dd></div>
                 <div class="sm:col-span-2"><dt class="text-slate-500">Adresse e-mail</dt><dd class="mt-1 font-medium text-slate-900">{{ profile.email }}</dd></div>
+                <div><dt class="text-slate-500">Rôle (lecture seule)</dt><dd class="mt-1 font-medium text-slate-900">{{ user.role_label|default('Employé') }}</dd></div>
             </dl>
         </section>
 

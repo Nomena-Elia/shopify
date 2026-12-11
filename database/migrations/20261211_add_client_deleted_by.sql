@@ -1,0 +1,1 @@
+ALTER TABLE client ADD COLUMN deleted_by INTEGER REFERENCES user(id);

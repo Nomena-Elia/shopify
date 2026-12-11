@@ -55,9 +55,19 @@ $router->group('', function(Router $router) use ($app) {
 	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/clients', function(Router $router) {
 		$router->get('/', [ClientController::class, 'list']);
+		$router->get('/corbeille', [ClientController::class, 'trash']);
+		$router->get('/trash', [ClientController::class, 'trash']);
+		$router->post('/corbeille/vider', [ClientController::class, 'emptyTrash']);
+		$router->delete('/corbeille/vider', [ClientController::class, 'emptyTrash']);
+		$router->delete('/trash/empty', [ClientController::class, 'emptyTrash']);
 		$router->post('/', [ClientController::class, 'store']);
 		$router->get('/nouveau', [ClientController::class, 'createForm']);
+		$router->post('/@id:[0-9]+/restaurer', [ClientController::class, 'restore']);
+		$router->put('/@id:[0-9]+/restore', [ClientController::class, 'restore']);
+		$router->post('/@id:[0-9]+/supprimer-definitivement', [ClientController::class, 'forceDelete']);
+		$router->delete('/@id:[0-9]+/force', [ClientController::class, 'forceDelete']);
 		$router->post('/@id:[0-9]+/supprimer', [ClientController::class, 'delete']);
+		$router->delete('/@id:[0-9]+', [ClientController::class, 'delete']);
 		$router->get('/@id:[0-9]+/edit', [ClientController::class, 'showEdit']);
 		$router->post('/update', [ClientController::class, 'update']);
 		$router->get('/@id:[0-9]+', [ClientController::class, 'show']);

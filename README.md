@@ -34,7 +34,11 @@ Créez ensuite la base et chargez les données de démonstration :
 php database/install.php
 ```
 
-L'installateur applique uniquement `database/schema.sql`, puis `database/seed.sql`. Le schéma complet, y compris les statuts de commande et les images de produits, est défini dans ces deux fichiers ; aucun dossier de migrations séparé n'est nécessaire. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas.
+L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas. Pour une base déjà existante, appliquez les migrations nécessaires depuis `database/migrations/` ; par exemple :
+
+```bash
+sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
+```
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
 
@@ -49,6 +53,14 @@ php database/install.php --database=storage/dev.db
 ```
 
 `--force` remplace définitivement le fichier indiqué. Faites une sauvegarde avant de l'utiliser.
+
+### Corbeille des clients
+
+La tâche de purge supprime les clients de la corbeille depuis plus de 30 jours qui ne sont liés à aucune commande. Pour l'exécuter chaque jour à 03 h, ajoutez une entrée cron en remplaçant le chemin du projet :
+
+```cron
+0 3 * * * cd /chemin/vers/shopify && /usr/bin/php database/purge_client_trash.php
+```
 
 ## Lancer le projet
 
