@@ -41,7 +41,7 @@
             <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">
-                        Commandes du client ({{ commandes|length }})
+                        Commandes du client ({{ total }})
                     </h2>
                 </div>
 
@@ -76,6 +76,31 @@
                         </table>
                     </div>
                 {% endif %}
+
+                <div class="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="text-sm text-slate-500">
+                        {% if total %}
+                            Commandes {{ first_item }} à {{ last_item }} sur {{ total }}
+                        {% else %}
+                            Aucune commande à afficher.
+                        {% endif %}
+                    </p>
+                    {% if page_count > 1 %}
+                        <nav class="flex items-center gap-3 text-sm" aria-label="Pagination des commandes du client">
+                            {% if page > 1 %}
+                                <a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-slate-50" href="/clients/{{ client.id }}?page={{ page - 1 }}&per_page={{ per_page }}">Précédent</a>
+                            {% else %}
+                                <span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>
+                            {% endif %}
+                            <span class="font-medium text-slate-700">Page {{ page }} sur {{ page_count }}</span>
+                            {% if page < page_count %}
+                                <a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-slate-50" href="/clients/{{ client.id }}?page={{ page + 1 }}&per_page={{ per_page }}">Suivant</a>
+                            {% else %}
+                                <span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+                </div>
             </div>
         {% endif %}
     </div>

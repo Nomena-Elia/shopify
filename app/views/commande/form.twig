@@ -12,7 +12,7 @@
             <a href="/commandes" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour aux commandes</a>
         </div>
 
-        {% if errors.global is defined %}<div class="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{{ errors.global }}</div>{% endif %}
+        <div class="mb-4 min-h-12 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 {{ errors.global is defined ? '' : 'invisible' }}" role="alert">{{ errors.global|default(' ') }}</div>
         {% if clients is empty %}<div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">Créez d’abord un client pour pouvoir enregistrer une commande.</div>{% endif %}
         {% if produits is empty %}<div class="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">Aucun produit disponible pour cette commande.</div>{% endif %}
 
@@ -26,12 +26,12 @@
                             <option value="{{ client.id }}" {{ input.client_id|default('') == client.id ? 'selected' : '' }}>{{ client.prenom }} {{ client.nom }} — {{ client.email }}</option>
                         {% endfor %}
                     </select>
-                    {% if errors.client_id is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.client_id }}</p>{% endif %}
+                    <p class="mt-1 min-h-4 text-xs text-red-600 {{ errors.client_id is defined ? '' : 'invisible' }}" role="alert">{{ errors.client_id|default(' ') }}</p>
                 </div>
                 <div>
                     <label for="date_commande" class="mb-1 block text-sm font-medium text-slate-700">Date de commande <span class="text-red-500">*</span></label>
                     <input type="date" id="date_commande" name="date_commande" value="{{ input.date_commande|default('') }}" required class="w-full rounded-lg border px-3.5 py-2 text-sm {{ errors.date_commande is defined ? 'border-red-400 bg-red-50/40' : 'border-slate-300' }}">
-                    {% if errors.date_commande is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.date_commande }}</p>{% endif %}
+                    <p class="mt-1 min-h-4 text-xs text-red-600 {{ errors.date_commande is defined ? '' : 'invisible' }}" role="alert">{{ errors.date_commande|default(' ') }}</p>
                 </div>
             </div>
 
@@ -44,7 +44,7 @@
                         <option value="delivered" {{ input.statut == 'delivered' ? 'selected' : '' }}>Livrée</option>
                         <option value="cancelled" {{ input.statut == 'cancelled' ? 'selected' : '' }}>Annulée</option>
                     </select>
-                    {% if errors.statut is defined %}<p class="mt-1 text-xs text-red-600">{{ errors.statut }}</p>{% endif %}
+                    <p class="mt-1 min-h-4 text-xs text-red-600 {{ errors.statut is defined ? '' : 'invisible' }}" role="alert">{{ errors.statut|default(' ') }}</p>
                 </div>
             {% endif %}
 
@@ -53,19 +53,23 @@
                     <h2 id="lines-title" class="font-semibold text-slate-900">Produits commandés</h2>
                     <button type="button" id="add-order-line" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">+ Ajouter un produit</button>
                 </div>
-                {% if errors.lignes is defined %}<p class="mb-3 text-sm text-red-600">{{ errors.lignes }}</p>{% endif %}
+                <p class="mb-3 min-h-10 text-sm text-red-600 {{ errors.lignes is defined ? '' : 'invisible' }}" role="alert">{{ errors.lignes|default(' ') }}</p>
                 <div id="order-lines" class="space-y-3">
                     {% for ligne in input.lignes %}
                         <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label>
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
-                                <select name="lignes[{{ loop.index0 }}][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                                    <option value="">Choisir un produit</option>
-                                    {% for produit in produits %}
-                                        {% set selected_line_price = ligne.produit_id|default('') == produit.id and ligne.prix is defined ? ligne.prix : produit.prix %}
-                                        <option value="{{ produit.id }}" data-price="{{ selected_line_price }}" {{ ligne.produit_id|default('') == produit.id ? 'selected' : '' }}>{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>
-                                    {% endfor %}
-                                </select>
+                                <div class="relative">
+                                    <input type="hidden" name="lignes[{{ loop.index0 }}][produit_id]" class="order-product-id" value="{{ ligne.produit_id|default('') }}">
+                                    <input type="text" value="{{ ligne.produit_label|default('') }}" placeholder="Saisir le nom du produit" autocomplete="off" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                    <div class="product-suggestions absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                                        {% for produit in produits %}
+                                            {% set selected_line_price = ligne.produit_id|default('') == produit.id and ligne.prix is defined ? ligne.prix : produit.prix %}
+                                            <button type="button" class="product-suggestion block w-full px-3 py-2 text-left text-sm hover:bg-slate-100" data-id="{{ produit.id }}" data-price="{{ selected_line_price }}" data-label="{{ produit.label }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</button>
+                                        {% endfor %}
+                                    </div>
+                                    <p class="product-not-found invisible mt-1 min-h-8 text-xs text-red-600" aria-live="polite">Aucun produit correspondant n’existe.</p>
+                                </div>
                             </label>
                             <label>
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span>
@@ -81,10 +85,14 @@
                     {% else %}
                         <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
-                                <select name="lignes[0][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                                    <option value="">Choisir un produit</option>
-                                    {% for produit in produits %}<option value="{{ produit.id }}" data-price="{{ produit.prix }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>{% endfor %}
-                                </select>
+                                <div class="relative">
+                                    <input type="hidden" name="lignes[0][produit_id]" class="order-product-id" value="">
+                                    <input type="text" placeholder="Saisir le nom du produit" autocomplete="off" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                                    <div class="product-suggestions absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                                        {% for produit in produits %}<button type="button" class="product-suggestion block w-full px-3 py-2 text-left text-sm hover:bg-slate-100" data-id="{{ produit.id }}" data-price="{{ produit.prix }}" data-label="{{ produit.label }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</button>{% endfor %}
+                                    </div>
+                                    <p class="product-not-found invisible mt-1 min-h-8 text-xs text-red-600" aria-live="polite">Aucun produit correspondant n’existe.</p>
+                                </div>
                             </label>
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[0][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>
@@ -107,10 +115,14 @@
         <template id="order-line-template">
             <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
-                    <select name="lignes[__INDEX__][produit_id]" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        <option value="">Choisir un produit</option>
-                        {% for produit in produits %}<option value="{{ produit.id }}" data-price="{{ produit.prix }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</option>{% endfor %}
-                    </select>
+                <div class="relative">
+                    <input type="hidden" name="lignes[__INDEX__][produit_id]" class="order-product-id" value="">
+                    <input type="text" placeholder="Saisir le nom du produit" autocomplete="off" required class="order-product w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                    <div class="product-suggestions absolute z-20 mt-1 hidden max-h-56 w-full overflow-auto rounded-lg border border-slate-200 bg-white shadow-lg">
+                        {% for produit in produits %}<button type="button" class="product-suggestion block w-full px-3 py-2 text-left text-sm hover:bg-slate-100" data-id="{{ produit.id }}" data-price="{{ produit.prix }}" data-label="{{ produit.label }}">{{ produit.label }} — {{ produit.prix|number_format(2, ',', ' ') }} MGA</button>{% endfor %}
+                    </div>
+                    <p class="product-not-found invisible mt-1 min-h-8 text-xs text-red-600" aria-live="polite">Aucun produit correspondant n’existe.</p>
+                </div>
                 </label>
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[__INDEX__][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>

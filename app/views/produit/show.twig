@@ -30,16 +30,7 @@
                     </form>
                 </div>
 
-                {% if can_manage %}
-                    <div class="mt-7 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
-                        <a href="/produits/{{ produit.id }}/modifier" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Modifier</a>
-                        <form action="/produits/{{ produit.id }}/supprimer" method="POST" onsubmit="return confirm('Supprimer ce produit ?');">
-                            <button type="submit" class="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100">Supprimer</button>
-                        </form>
-                    </div>
-                {% endif %}
              {% endif %}
-            </div>
         </section>
 
         <section class="mt-10" aria-labelledby="suggestions-title">

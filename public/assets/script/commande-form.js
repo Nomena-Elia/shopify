@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!lines || !addButton || !template) return;
 
+    const form = lines.closest('form');
     const totalOutput = document.getElementById('order-total');
     const formatPrice = (value) => `${Number(value).toLocaleString('fr-FR', {
         minimumFractionDigits: 2,
@@ -14,14 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const updateTotals = () => {
         let orderTotal = 0;
         lines.querySelectorAll('.order-line').forEach((line) => {
-            const select = line.querySelector('.order-product');
+            const productInput = line.querySelector('.order-product');
             const quantity = Number(line.querySelector('.order-quantity')?.value || 0);
-            const selectedOption = select?.selectedOptions[0];
-            const price = Number(selectedOption?.dataset.price);
+            const price = Number(productInput?.dataset.selectedPrice);
             const unitPrice = line.querySelector('.unit-price');
             const lineTotal = line.querySelector('.line-total');
 
-            if (!selectedOption?.value || !Number.isFinite(price) || price < 0) {
+            if (!line.querySelector('.order-product-id')?.value || !Number.isFinite(price) || price < 0) {
                 if (unitPrice) unitPrice.value = '';
                 if (lineTotal) lineTotal.textContent = '—';
                 return;
@@ -36,6 +36,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (totalOutput) totalOutput.textContent = formatPrice(orderTotal);
     };
 
+    const closeSuggestions = (line) => line.querySelector('.product-suggestions')?.classList.add('hidden');
+    const showSuggestions = (input) => {
+        const line = input.closest('.order-line');
+        const suggestions = line.querySelector('.product-suggestions');
+        const query = input.value.trim().toLocaleLowerCase();
+        let matches = 0;
+
+        suggestions.querySelectorAll('.product-suggestion').forEach((button) => {
+            const match = button.dataset.label.toLocaleLowerCase().includes(query);
+            button.classList.toggle('hidden', !match);
+            if (match) matches += 1;
+        });
+        suggestions.classList.toggle('hidden', matches === 0);
+        line.querySelector('.product-not-found')?.classList.toggle('invisible', query === '' || matches > 0);
+    };
+
+    const initializeLine = (line) => {
+        const input = line.querySelector('.order-product');
+        const id = line.querySelector('.order-product-id')?.value;
+        const selected = [...line.querySelectorAll('.product-suggestion')].find((button) => button.dataset.id === id);
+        if (selected) input.dataset.selectedPrice = selected.dataset.price;
+    };
+    lines.querySelectorAll('.order-line').forEach(initializeLine);
+
     let nextIndex = lines.querySelectorAll('.order-line').length;
     addButton.addEventListener('click', () => {
         const markup = template.innerHTML.replace(/__INDEX__/g, String(nextIndex++));
@@ -43,25 +67,68 @@ document.addEventListener('DOMContentLoaded', () => {
         updateTotals();
     });
 
-    lines.addEventListener('change', (event) => {
-        if (event.target.matches('.order-product')) updateTotals();
+    lines.addEventListener('focusin', (event) => {
+        if (event.target.matches('.order-product')) showSuggestions(event.target);
     });
     lines.addEventListener('input', (event) => {
+        if (event.target.matches('.order-product')) {
+            const line = event.target.closest('.order-line');
+            line.querySelector('.order-product-id').value = '';
+            delete event.target.dataset.selectedPrice;
+            showSuggestions(event.target);
+            updateTotals();
+        }
         if (event.target.matches('.order-quantity')) updateTotals();
     });
-
     lines.addEventListener('click', (event) => {
-        const button = event.target.closest('.remove-order-line');
-        if (!button) return;
-        const rows = lines.querySelectorAll('.order-line');
-        if (rows.length === 1) {
-            rows[0].querySelector('select').value = '';
-            rows[0].querySelector('input').value = '1';
+        const option = event.target.closest('.product-suggestion');
+        if (option) {
+            const line = option.closest('.order-line');
+            const input = line.querySelector('.order-product');
+            line.querySelector('.order-product-id').value = option.dataset.id;
+            input.value = option.dataset.label;
+            input.dataset.selectedPrice = option.dataset.price;
+            line.querySelector('.product-not-found')?.classList.add('invisible');
+            closeSuggestions(line);
             updateTotals();
             return;
         }
-        button.closest('.order-line').remove();
+
+        const removeButton = event.target.closest('.remove-order-line');
+        if (!removeButton) return;
+        const rows = lines.querySelectorAll('.order-line');
+        if (rows.length === 1) {
+            rows[0].querySelector('.order-product').value = '';
+            rows[0].querySelector('.order-product-id').value = '';
+            rows[0].querySelector('.order-quantity').value = '1';
+            delete rows[0].querySelector('.order-product').dataset.selectedPrice;
+            updateTotals();
+            return;
+        }
+        removeButton.closest('.order-line').remove();
         updateTotals();
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.order-line')) {
+            lines.querySelectorAll('.order-line').forEach(closeSuggestions);
+        }
+    });
+
+    form?.addEventListener('submit', (event) => {
+        const invalidLine = [...lines.querySelectorAll('.order-line')].find((line) => !line.querySelector('.order-product-id').value);
+        if (invalidLine) {
+            event.preventDefault();
+            const input = invalidLine.querySelector('.order-product');
+            const message = invalidLine.querySelector('.product-not-found');
+            if (input.value.trim() && !message.classList.contains('invisible')) {
+                message.textContent = 'Aucun produit correspondant n’existe.';
+            } else {
+                message.textContent = 'Sélectionnez un produit dans les suggestions.';
+                message.classList.remove('invisible');
+            }
+            input.focus();
+        }
     });
 
     updateTotals();

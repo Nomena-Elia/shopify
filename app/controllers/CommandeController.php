@@ -74,6 +74,15 @@ class CommandeController {
             }
             unset($product);
         }
+        $productsById = [];
+        foreach ($products as $product) {
+            $productsById[(int) $product['id']] = $product;
+        }
+        foreach (($input['lignes'] ?? []) as &$line) {
+            $productId = (int) ($line['produit_id'] ?? 0);
+            $line['produit_label'] = $productsById[$productId]['label'] ?? '';
+        }
+        unset($line);
         $this->app->render('commande/form.twig', [
             'user' => $user,
             'input' => $input,
@@ -104,7 +113,7 @@ class CommandeController {
             $productId = filter_var($productValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $quantity = filter_var($quantityValue, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 999]]);
             if ($productId === false || !isset($productsById[$productId])) {
-                $errors['lignes'] = 'Choisissez un produit valide pour chaque ligne.';
+                $errors['lignes'] = 'Le produit saisi n’existe pas ou n’est plus disponible.';
                 continue;
             }
             if ($quantity === false) {
