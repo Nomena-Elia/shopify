@@ -147,4 +147,13 @@ JOIN commande c ON c.id = cd.commande_id
 GROUP BY p.id  
 ORDER BY qte DESC;
 
-prqe ptdo mvnx eiic
+-- Niveau 3
+
+CREATE TABLE jeton (
+    id INTEGER PRIMARY KEY,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at TEXT NOT NULL,
+    user_id INT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    used_at TEXT
+);
