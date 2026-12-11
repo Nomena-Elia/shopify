@@ -13,7 +13,7 @@ class Commande extends BaseModel {
     ];
 
     public function all(): array {
-        $sql = 'SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut, cl.nom, cl.prenom, cl.email,
+        $sql = 'SELECT c.id, c.client_id, c.user_id, c.date_commande, s.code AS statut, s.label AS statut_label, cl.nom, cl.prenom, cl.email,
                        COUNT(cd.id) AS nombre_lignes, COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
                 INNER JOIN client cl ON cl.id = c.client_id
@@ -104,7 +104,7 @@ class Commande extends BaseModel {
         $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
-        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut_id, cl.nom, cl.prenom, cl.email, s.label as statut,
+        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut_id, cl.nom, cl.prenom, cl.email, s.code AS statut, s.label AS statut_label,
                        COUNT(cd.id) AS nombre_lignes,
                        COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
@@ -136,7 +136,7 @@ class Commande extends BaseModel {
 
     public function find(int $id): ?array {
         $row = $this->query(
-            'SELECT c.id, c.client_id, c.date_commande, s.label AS statut, cl.nom, cl.prenom
+            'SELECT c.id, c.client_id, c.statut_id, c.date_commande, s.code AS statut, s.label AS statut_label, cl.nom, cl.prenom
              FROM commande c INNER JOIN client cl ON cl.id = c.client_id
              INNER JOIN statut s ON s.id = c.statut_id
              WHERE c.id = :id',
@@ -148,20 +148,24 @@ class Commande extends BaseModel {
 
     public function byClient(int $clientId): array {
         return $this->query(
-            'SELECT c.id, c.client_id, c.user_id, c.date_commande, s.label AS statut FROM commande c JOIN statut s ON s.id = c.statut_id WHERE client_id = :client_id ORDER BY date_commande DESC, c.id DESC',
+            'SELECT c.id, c.client_id, c.user_id, c.statut_id, c.date_commande, s.code AS statut, s.label AS statut_label FROM commande c JOIN statut s ON s.id = c.statut_id WHERE client_id = :client_id ORDER BY date_commande DESC, c.id DESC',
             ['client_id' => $clientId]
         )->fetchAll();
     }
 
     public function create(array $payload): int {
+        $draftStatus = (new Statut($this->db))->findByCode('draft');
+        if ($draftStatus === null) {
+            throw new \RuntimeException('Le statut initial « draft » est introuvable.');
+        }
         $this->query(
-            'INSERT INTO commande (client_id, user_id, date_commande, statut)
-             VALUES (:client_id, :user_id, :date_commande, :statut)',
+            'INSERT INTO commande (client_id, user_id, date_commande, statut_id)
+             VALUES (:client_id, :user_id, :date_commande, :statut_id)',
             [
                 'client_id' => (int) $payload['client_id'],
                 'user_id' => (int) $payload['user_id'],
                 'date_commande' => $payload['date_commande'] ?? date('Y-m-d'),
-                'statut' => 'draft',
+                'statut_id' => (int) $draftStatus['id'],
             ]
         );
 
@@ -177,12 +181,12 @@ class Commande extends BaseModel {
         $this->db->beginTransaction();
         try {
             $this->query(
-                'INSERT INTO commande (client_id, user_id, date_commande, statut) VALUES (:client_id, :user_id, :date_commande, :statut)',
+                'INSERT INTO commande (client_id, user_id, date_commande, statut_id) VALUES (:client_id, :user_id, :date_commande, :statut_id)',
                 [
                     'client_id' => (int) $payload['client_id'],
                     'user_id' => (int) $payload['user_id'],
                     'date_commande' => $payload['date_commande'],
-                    'statut' => 'draft',
+                    'statut_id' => (int) $draftStatus['id'],
                 ]
             );
             $commandeId = $this->lastInsertId();
@@ -201,14 +205,18 @@ class Commande extends BaseModel {
     }
 
     public function changeStatus(int $commandeId, int $statutId, ?int $userId = null): string {
-        if ($commandeId <= 0 || (new Statut($this->db))->find($statutId) === null) {
+        $statutModel = new Statut($this->db);
+        $targetStatus = $statutModel->find($statutId);
+        if ($commandeId <= 0 || $targetStatus === null) {
             return 'invalid';
         }
 
         $this->db->beginTransaction();
         try {
             $commande = $this->query(
-                'SELECT statut_id FROM commande WHERE id = :id',
+                'SELECT c.statut_id, s.code AS statut_code
+                 FROM commande c INNER JOIN statut s ON s.id = c.statut_id
+                 WHERE c.id = :id',
                 ['id' => $commandeId]
             )->fetch(\PDO::FETCH_ASSOC);
             if (!$commande) {
@@ -218,6 +226,10 @@ class Commande extends BaseModel {
             if ((int) $commande['statut_id'] === $statutId) {
                 $this->db->commit();
                 return 'unchanged';
+            }
+            if ($commande['statut_code'] === 'delivered' && $targetStatus['code'] === 'cancelled') {
+                $this->db->rollBack();
+                return 'delivered_cannot_cancel';
             }
 
             $this->query(
@@ -270,23 +282,44 @@ class Commande extends BaseModel {
     }
 
     public function updateWithDetails(array $payload, array $lines): bool {
+        $statut = (new Statut($this->db))->findByCode((string) ($payload['statut'] ?? ''));
+        if ($statut === null) {
+            throw new \InvalidArgumentException('Le statut de commande est invalide.');
+        }
+
         $this->db->beginTransaction();
         try {
-            $updated = $this->query(
-                'UPDATE commande SET client_id = :client_id, date_commande = :date_commande, statut = :statut WHERE id = :id',
+            $current = $this->query(
+                'SELECT statut_id FROM commande WHERE id = :id',
+                ['id' => (int) $payload['id']]
+            )->fetch(\PDO::FETCH_ASSOC);
+            if (!$current) {
+                $this->db->rollBack();
+                return false;
+            }
+            $currentStatus = (new Statut($this->db))->find((int) $current['statut_id']);
+            if (($currentStatus['code'] ?? '') === 'delivered' && $statut['code'] === 'cancelled') {
+                throw new \InvalidArgumentException('Une commande livrée ne peut pas être annulée.');
+            }
+
+            $this->query(
+                'UPDATE commande SET client_id = :client_id, date_commande = :date_commande, statut_id = :statut_id WHERE id = :id',
                 [
                     'id' => (int) $payload['id'],
                     'client_id' => (int) $payload['client_id'],
                     'date_commande' => $payload['date_commande'],
-                    'statut' => $payload['statut'],
+                    'statut_id' => (int) $statut['id'],
                 ]
             )->rowCount() > 0;
-            if (!$updated && $this->find((int) $payload['id']) === null) {
-                $this->db->rollBack();
-                return false;
-            }
             $this->query('DELETE FROM commande_details WHERE commande_id = :id', ['id' => (int) $payload['id']]);
             $this->insertLines((int) $payload['id'], $lines);
+            if ((int) $current['statut_id'] !== (int) $statut['id']) {
+                (new CommandeStatut($this->db))->create(
+                    (int) $payload['id'],
+                    (int) $statut['id'],
+                    isset($payload['user_id']) ? (int) $payload['user_id'] : null
+                );
+            }
             $this->db->commit();
             return true;
         } catch (\Throwable $exception) {
@@ -323,10 +356,11 @@ class Commande extends BaseModel {
         }
     }
 
-    public function cancel(int $id): bool {
-        return $this->query(
-            "UPDATE commande SET statut = 'cancelled' WHERE id = :id AND statut <> 'cancelled'",
-            ['id' => $id]
-        )->rowCount() > 0;
+    public function cancel(int $id, ?int $userId = null): bool {
+        $status = (new Statut($this->db))->findByCode('cancelled');
+        if ($status === null) {
+            return false;
+        }
+        return $this->changeStatus($id, (int) $status['id'], $userId) === 'updated';
     }
 }

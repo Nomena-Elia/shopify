@@ -42,7 +42,7 @@
                         <option value="draft" {{ input.statut == 'draft' ? 'selected' : '' }}>Brouillon</option>
                         <option value="validated" {{ input.statut == 'validated' ? 'selected' : '' }}>Validée</option>
                         <option value="delivered" {{ input.statut == 'delivered' ? 'selected' : '' }}>Livrée</option>
-                        <option value="cancelled" {{ input.statut == 'cancelled' ? 'selected' : '' }}>Annulée</option>
+                        <option value="cancelled" {{ input.statut == 'cancelled' ? 'selected' : '' }} {{ input.statut == 'delivered' ? 'disabled' : '' }}>Annulée</option>
                     </select>
                     <p class="mt-1 min-h-4 text-xs text-red-600 {{ errors.statut is defined ? '' : 'invisible' }}" role="alert">{{ errors.statut|default(' ') }}</p>
                 </div>

@@ -78,9 +78,11 @@ CREATE TABLE commande_statut (
     id INTEGER PRIMARY KEY,
     commande_id INTEGER NOT NULL,
     statut_id INTEGER NOT NULL,
+    user_id INTEGER,
     date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
-    FOREIGN KEY (statut_id) REFERENCES statut(id)
+    FOREIGN KEY (statut_id) REFERENCES statut(id),
+    FOREIGN KEY (user_id) REFERENCES user(id)
 );
 
 CREATE INDEX idx_commande_date_statut ON commande(date_commande, statut_id);

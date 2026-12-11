@@ -21,10 +21,12 @@ class CommandeStatut extends BaseModel {
 
     public function byCommande(int $commandeId): array {
         return $this->query(
-            'SELECT cs.id, cs.commande_id, cs.statut_id, cs.date_changement,
-                    s.code AS statut_code, s.label AS statut_label
+            'SELECT cs.id, cs.commande_id, cs.statut_id, cs.user_id, cs.date_changement,
+                    s.code AS statut_code, s.label AS statut_label,
+                    u.prenom AS user_prenom, u.nom AS user_nom
              FROM commande_statut cs
              INNER JOIN statut s ON s.id = cs.statut_id
+             LEFT JOIN user u ON u.id = cs.user_id
              WHERE cs.commande_id = :commande_id
              ORDER BY cs.date_changement DESC, cs.id DESC',
             ['commande_id' => $commandeId]
