@@ -200,7 +200,7 @@ ORDER BY date_commande ASC;
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action

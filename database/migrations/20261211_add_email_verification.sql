@@ -1,6 +1,6 @@
 BEGIN;
 
--- ALTER TABLE user ADD COLUMN email_verified_at TEXT DEFAULT NULL;
+ALTER TABLE user ADD COLUMN email_verified_at TEXT DEFAULT NULL;
 ALTER TABLE user ADD COLUMN pending_email TEXT DEFAULT NULL;
 
 UPDATE user

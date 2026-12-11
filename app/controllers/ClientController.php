@@ -20,6 +20,19 @@ class ClientController {
         $this->app = $app;
     }
 
+    private function requireAdmin(?array $user): bool {
+        if ($user !== null && ($user['role_label'] ?? '') === 'Admin') {
+            return true;
+        }
+        if ($user !== null) {
+            $this->app->response()->status(403);
+            $this->app->render('errors/403.twig', ['user' => $user]);
+        } else {
+            $this->app->redirect('/login');
+        }
+        return false;
+    }
+
     public function list(): void {
         $user = AuthMiddleware::currentUser();
         if ($user === null) {
@@ -100,6 +113,7 @@ class ClientController {
             'message' => $_SESSION['client_trash_message'] ?? null,
             'message_type' => $_SESSION['client_trash_message_type'] ?? 'success',
             'csrf_token' => $this->csrfToken(),
+            'can_force_delete' => ($user['role_label'] ?? '') === 'Admin',
         ]);
         unset($_SESSION['client_trash_message'], $_SESSION['client_trash_message_type']);
     }
@@ -329,10 +343,7 @@ class ClientController {
 
     public function forceDelete(int $id): void {
         $user = AuthMiddleware::currentUser();
-        if ($user === null) {
-            $this->app->redirect('/login');
-            return;
-        }
+        if (!$this->requireAdmin($user)) return;
         if (!$this->validCsrfToken((string) ($this->requestData()['csrf_token'] ?? ''))) {
             $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
             $this->app->redirect('/clients/corbeille');
@@ -369,10 +380,7 @@ class ClientController {
 
     public function emptyTrash(): void {
         $user = AuthMiddleware::currentUser();
-        if ($user === null) {
-            $this->app->redirect('/login');
-            return;
-        }
+        if (!$this->requireAdmin($user)) return;
         if (!$this->validCsrfToken((string) ($this->requestData()['csrf_token'] ?? ''))) {
             $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
             $this->app->redirect('/clients/corbeille');

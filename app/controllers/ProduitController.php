@@ -33,11 +33,22 @@ class ProduitController {
         if ($user === null) {
             return false;
         }
-        if (($user['role_label'] ?? '') === 'Gestionnaire') {
+        if (in_array(($user['role_label'] ?? ''), ['Gestionnaire', 'Admin'], true)) {
             return true;
         }
         $this->app->response()->status(403);
         $this->app->render('errors/403.twig', ['user' => $user]);
+        return false;
+    }
+
+    private function requireAdmin(?array $user): bool {
+        if ($user !== null && ($user['role_label'] ?? '') === 'Admin') {
+            return true;
+        }
+        if ($user !== null) {
+            $this->app->response()->status(403);
+            $this->app->render('errors/403.twig', ['user' => $user]);
+        }
         return false;
     }
 
@@ -213,6 +224,7 @@ class ProduitController {
             'message' => $_SESSION['produit_trash_message'] ?? null,
             'message_type' => $_SESSION['produit_trash_message_type'] ?? 'success',
             'csrf_token' => $this->trashCsrfToken(),
+            'can_force_delete' => ($user['role_label'] ?? '') === 'Admin',
         ]);
         unset($_SESSION['produit_trash_message'], $_SESSION['produit_trash_message_type']);
     }
@@ -391,7 +403,7 @@ class ProduitController {
 
     public function forceDelete(int $id): void {
         $user = $this->currentUser();
-        if (!$this->requireManager($user)) return;
+        if (!$this->requireAdmin($user)) return;
         if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
             $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
             $this->app->redirect('/produits/corbeille');
@@ -411,7 +423,7 @@ class ProduitController {
 
     public function emptyTrash(): void {
         $user = $this->currentUser();
-        if (!$this->requireManager($user)) return;
+        if (!$this->requireAdmin($user)) return;
         if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
             $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
             $this->app->redirect('/produits/corbeille');
