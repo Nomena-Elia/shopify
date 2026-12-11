@@ -8,7 +8,10 @@
                         <h1 id="page-title">Clients</h1>
                         <p class="app-welcome">Consultez et recherchez les clients enregistrés.</p>
                     </div>
-                    <span class="client-total">{{ total }} client{{ total == 1 ? '' : 's' }}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="client-total">{{ total }} client{{ total == 1 ? '' : 's' }}</span>
+                        <a class="client-view-button" href="/clients/corbeille">Corbeille</a>
+                    </div>
                 </div>
 
                 {% if message %}
@@ -63,6 +66,7 @@
                                     <td class="client-actions">
                                         <a class="client-view-button" href="/clients/{{ client.id }}">Voir</a>
                                         <form action="/clients/{{ client.id }}/supprimer" method="post" onsubmit="return confirm('Supprimer ce client ?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                             <input type="hidden" name="page" value="{{ page }}">
                                             <input type="hidden" name="per_page" value="{{ per_page }}">
                                             <input type="hidden" name="sort" value="{{ sort }}">

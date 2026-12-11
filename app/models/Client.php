@@ -59,10 +59,6 @@ class Client extends BaseModel {
         )->rowCount() > 0;
     }
 
-    public function delete(int $id): bool {
-        return $this->query('DELETE FROM client WHERE id = :id', ['id' => $id])->rowCount() > 0;
-    }
-
     protected function buildCriteria(array $payload): array {
         $whereParts = [];
         $params = [];
@@ -164,21 +160,106 @@ class Client extends BaseModel {
         return $errors;
     }
 
-    public function softDelete(int $id): bool {
-        if ($id <= 0) {
+    public function softDelete(int $id, int $deletedBy): bool {
+        if ($id <= 0 || $deletedBy <= 0) {
             return false;
         }
 
         $stmt = $this->db->prepare(
             'UPDATE client
-         SET deleted_at = :deleted_at
+         SET deleted_at = :deleted_at, deleted_by = :deleted_by
          WHERE id = :id
            AND deleted_at IS NULL'
         );
         $stmt->bindValue(':deleted_at', date('Y-m-d H:i:s'), \PDO::PARAM_STR);
+        $stmt->bindValue(':deleted_by', $deletedBy, \PDO::PARAM_INT);
         $stmt->bindValue(':id', $id, \PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->rowCount() > 0;
+    }
+
+    public function listTrashPaginated(array $payload): array {
+        $search = trim((string) ($payload['q'] ?? ''));
+        $whereSql = 'WHERE c.deleted_at IS NOT NULL';
+        $params = [];
+        if ($search !== '') {
+            $whereSql .= ' AND (CAST(c.id AS TEXT) LIKE :q_id OR c.nom LIKE :q_nom OR c.prenom LIKE :q_prenom OR c.email LIKE :q_email)';
+            $like = '%' . $search . '%';
+            $params = [':q_id' => $like, ':q_nom' => $like, ':q_prenom' => $like, ':q_email' => $like];
+        }
+
+        $count = $this->db->prepare("SELECT COUNT(*) FROM client c {$whereSql}");
+        foreach ($params as $key => $value) {
+            $count->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $count->execute();
+        $total = (int) $count->fetchColumn();
+
+        $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
+        $offset = max(0, (int) ($payload['offset'] ?? 0));
+        $stmt = $this->db->prepare(
+            "SELECT c.id, c.nom, c.prenom, c.email, c.deleted_at, c.deleted_by,
+                    COALESCE(u.prenom || ' ' || u.nom, 'Compte #' || c.deleted_by, 'Inconnu') AS deleted_by_name,
+                    EXISTS (SELECT 1 FROM commande co WHERE co.client_id = c.id) AS has_orders
+             FROM client c
+             LEFT JOIN user u ON u.id = c.deleted_by
+             {$whereSql}
+             ORDER BY c.deleted_at DESC, c.id DESC
+             LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return ['items' => $stmt->fetchAll(\PDO::FETCH_ASSOC), 'total' => $total];
+    }
+
+    public function restore(int $id): bool {
+        return $this->query(
+            'UPDATE client SET deleted_at = NULL, deleted_by = NULL WHERE id = :id AND deleted_at IS NOT NULL',
+            ['id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function forceDelete(int $id): bool {
+        $eligible = $this->query(
+            'SELECT 1 FROM client WHERE id = :id AND deleted_at IS NOT NULL',
+            ['id' => $id]
+        )->fetchColumn();
+        if (!$eligible) {
+            return false;
+        }
+        if ($this->clientHasOrders($id)) {
+            throw new \RuntimeException('Client encore lié à des commandes.');
+        }
+
+        return $this->query(
+            'DELETE FROM client WHERE id = :id AND deleted_at IS NOT NULL',
+            ['id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function emptyTrash(): int {
+        $linkedClients = (int) $this->query(
+            'SELECT COUNT(*) FROM client c
+             WHERE c.deleted_at IS NOT NULL
+               AND EXISTS (SELECT 1 FROM commande co WHERE co.client_id = c.id)'
+        )->fetchColumn();
+        if ($linkedClients > 0) {
+            throw new \RuntimeException('La corbeille contient des clients liés à des commandes.');
+        }
+
+        return $this->query('DELETE FROM client WHERE deleted_at IS NOT NULL')->rowCount();
+    }
+
+    private function clientHasOrders(int $id): bool {
+        return (bool) $this->query(
+            'SELECT 1 FROM commande WHERE client_id = :client_id LIMIT 1',
+            ['client_id' => $id]
+        )->fetchColumn();
     }
 }

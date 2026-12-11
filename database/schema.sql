@@ -27,6 +27,7 @@ CREATE TABLE client (
 );
 
 ALTER TABLE client ADD deleted_at;
+ALTER TABLE client ADD deleted_by INTEGER REFERENCES user(id);
 
 CREATE TABLE session (
     id INTEGER PRIMARY KEY,

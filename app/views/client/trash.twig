@@ -1,0 +1,92 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Corbeille des clients — SHOP IT{% endblock %}
+
+{% block content %}
+    <section class="app-content client-content" aria-labelledby="page-title">
+        <p class="app-eyebrow">SHOP IT / GESTION</p>
+        <div class="client-heading">
+            <div>
+                <h1 id="page-title">Corbeille des clients</h1>
+                <p class="app-welcome">Les clients supprimés sont conservés pendant 30 jours avant leur suppression définitive.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="client-total">{{ total }} client{{ total == 1 ? '' : 's' }}</span>
+                {% if total > 0 %}
+                    <form action="/clients/corbeille/vider" method="post" onsubmit="return confirm('Vider toute la corbeille ? Cette action est définitive.');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="client-delete-button" type="submit">Vider la corbeille</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if message %}
+            <p class="client-notice {{ message_type == 'error' ? 'account-notice-error' : '' }}" role="{{ message_type == 'error' ? 'alert' : 'status' }}">{{ message }}</p>
+        {% endif %}
+
+        <div class="mb-5 flex items-center justify-between gap-3">
+            <form class="client-toolbar" method="get" action="/clients/corbeille" role="search">
+                <label class="client-search">
+                    <span>Rechercher dans la corbeille</span>
+                    <input type="search" name="q" value="{{ q }}" placeholder="Nom, prénom, e-mail ou numéro">
+                </label>
+                <label class="client-page-size"><span>Par page</span><select name="per_page">{% for page_size in [15, 25, 50, 100] %}<option value="{{ page_size }}" {{ per_page == page_size ? 'selected' : '' }}>{{ page_size }}</option>{% endfor %}</select></label>
+                <button class="client-button" type="submit">Rechercher</button>
+                {% if q %}<a class="client-reset" href="/clients/corbeille">Effacer</a>{% endif %}
+            </form>
+            <a class="client-view-button" href="/clients">Retour aux clients</a>
+        </div>
+
+        <div class="client-table-wrap">
+            <table class="client-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Client</th>
+                        <th scope="col">Date de suppression</th>
+                        <th scope="col">Supprimé par</th>
+                        <th scope="col">Temps restant</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td><span class="font-medium">{{ client.prenom }} {{ client.nom }}</span><br><span class="text-xs text-slate-500">{{ client.email }}</span></td>
+                            <td>{{ client.deleted_at }}</td>
+                            <td>{{ client.deleted_by_name }}</td>
+                            <td>{% if client.has_orders %}Conservé : commandes liées{% elseif client.days_remaining > 0 %}{{ client.days_remaining }} jour{{ client.days_remaining == 1 ? '' : 's' }}{% else %}Suppression automatique imminente{% endif %}</td>
+                            <td class="client-actions">
+                                <form action="/clients/{{ client.id }}/restaurer" method="post" onsubmit="return confirm('Restaurer ce client ?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <button class="client-view-button" type="submit">Restaurer</button>
+                                </form>
+                                {% if client.has_orders %}
+                                    <button class="client-delete-button cursor-not-allowed opacity-50" type="button" disabled title="Ce client est lié à une ou plusieurs commandes.">Suppression bloquée</button>
+                                {% else %}
+                                    <form action="/clients/{{ client.id }}/supprimer-definitivement" method="post" onsubmit="return confirm('Supprimer définitivement ce client ? Cette action est irréversible.');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                        <button class="client-delete-button" type="submit">Supprimer définitivement</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="client-empty" colspan="5">{{ q ? 'Aucun client ne correspond à cette recherche dans la corbeille.' : 'La corbeille est vide.' }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="client-pagination">
+            <p class="client-range">{% if total %}Clients {{ first_item }} à {{ last_item }} sur {{ total }}{% else %}Aucun résultat{% endif %}</p>
+            {% if page_count > 1 %}
+                <nav class="client-page-nav" aria-label="Pagination de la corbeille">
+                    {% if page > 1 %}<a href="/clients/corbeille?page={{ page - 1 }}&per_page={{ per_page }}&q={{ q|url_encode }}">Précédent</a>{% else %}<span class="is-disabled" aria-disabled="true">Précédent</span>{% endif %}
+                    <span class="client-page-current">Page {{ page }} sur {{ page_count }}</span>
+                    {% if page < page_count %}<a href="/clients/corbeille?page={{ page + 1 }}&per_page={{ per_page }}&q={{ q|url_encode }}">Suivant</a>{% else %}<span class="is-disabled" aria-disabled="true">Suivant</span>{% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
