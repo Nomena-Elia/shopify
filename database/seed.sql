@@ -4,11 +4,20 @@ INSERT INTO user_role (id, label) VALUES
     (2, 'Gestionnaire'),
     (3, 'Admin');
 
+INSERT INTO audit_action (code, label, description) VALUES
+    ('login_failed', 'Échec de connexion', 'Tentative de connexion refusée. Aucun mot de passe n’est enregistré.'),
+    ('client_soft_deleted', 'Suppression logique d’un client', 'Client placé dans la corbeille.'),
+    ('client_force_deleted', 'Suppression définitive d’un client', 'Client supprimé définitivement depuis la corbeille.'),
+    ('client_trash_emptied', 'Vidage de la corbeille clients', 'Suppression définitive de clients depuis la corbeille.'),
+    ('client_restored', 'Restauration d’un client', 'Client restauré depuis la corbeille.'),
+    ('user_role_changed', 'Changement de rôle', 'Rôle d’un compte modifié par un administrateur.'),
+    ('account_status_changed', 'Changement de statut d’un compte', 'Compte activé ou désactivé par un administrateur.');
+
 -- 2. Comptes de démonstration actifs (mots de passe réservés au développement local)
-INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, actif) VALUES
-    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$pWB1iWUwH3hOMrAbYB7PeujQR3Kc0vo2Q3M9j/hnES2YDyotvC42y', 1, '2026-12-01 08:00:00', 1),
-    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$O35zWUArUUj2Cy4eRrwx5uT98Jb0GLUTjF9zT1YxWn4iuDauXPFBy', 2, '2026-12-01 08:15:00', 1),
-    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$EyAO4uBQVMkG1mjo6XuJbOVrYBLuK1dVGEmhukAZ69dQsdmyOCWVi', 3, '2026-12-01 08:30:00', 1);
+INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, email_verified_at, actif) VALUES
+    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$pWB1iWUwH3hOMrAbYB7PeujQR3Kc0vo2Q3M9j/hnES2YDyotvC42y', 1, '2026-12-01 08:00:00', '2026-12-01 08:00:00', 1),
+    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$O35zWUArUUj2Cy4eRrwx5uT98Jb0GLUTjF9zT1YxWn4iuDauXPFBy', 2, '2026-12-01 08:15:00', '2026-12-01 08:15:00', 1),
+    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$EyAO4uBQVMkG1mjo6XuJbOVrYBLuK1dVGEmhukAZ69dQsdmyOCWVi', 3, '2026-12-01 08:30:00', '2026-12-01 08:30:00', 1);
 
 -- 2.1 Statuts de commande
 INSERT OR IGNORE INTO statut (id, code, label) VALUES
@@ -151,3 +160,8 @@ INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
     (13, 'Compte', '/admin/comptes', 5, 1, null);
 INSERT INTO menu_role (menu_id, role_id) 
     VALUES (13, 3);
+
+    INSERT INTO menu (id, label, href, rang, niveau, parent_id) VALUES
+    (14, 'Journal', '/admin/journal', 5, 1, null);
+INSERT INTO menu_role (menu_id, role_id) 
+    VALUES (14, 3);

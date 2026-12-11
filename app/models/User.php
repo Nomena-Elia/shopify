@@ -25,8 +25,9 @@ class User extends BaseModel {
     }
 
     public function findByEmail(string $email): ?array {
+        $email = mb_strtolower(trim($email));
         $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.password_hash, u.role_id,
-                   u.validated_at, u.actif, r.label AS role_label
+               u.validated_at, u.email_verified_at, u.pending_email, u.actif, r.label AS role_label
                 FROM user u
                 LEFT JOIN user_role r ON r.id = u.role_id
                 WHERE u.email = :email';
@@ -37,7 +38,8 @@ class User extends BaseModel {
 
     public function findProfile(int $id): ?array {
         $row = $this->query(
-            'SELECT id, nom, prenom, email, password_hash, avatar_path FROM user WHERE id = :id',
+            'SELECT id, nom, prenom, email, email_verified_at, pending_email, password_hash, avatar_path
+             FROM user WHERE id = :id',
             ['id' => $id]
         )->fetch(\PDO::FETCH_ASSOC);
 
@@ -45,9 +47,22 @@ class User extends BaseModel {
     }
 
     public function emailExistsForAnotherUser(string $email, int $userId): bool {
+        $email = mb_strtolower(trim($email));
         return (bool) $this->query(
-            'SELECT 1 FROM user WHERE email = :email AND id != :id LIMIT 1',
+            'SELECT 1 FROM user
+             WHERE id != :id AND (email = :email OR pending_email = :email)
+             LIMIT 1',
             ['email' => $email, 'id' => $userId]
+        )->fetchColumn();
+    }
+
+    public function emailIsInUse(string $email): bool {
+        $email = mb_strtolower(trim($email));
+        return (bool) $this->query(
+            'SELECT 1 FROM user
+             WHERE email = :email OR pending_email = :email
+             LIMIT 1',
+            ['email' => $email]
         )->fetchColumn();
     }
 
@@ -55,6 +70,25 @@ class User extends BaseModel {
         return $this->query(
             'UPDATE user SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id',
             ['nom' => $nom, 'prenom' => $prenom, 'email' => $email, 'id' => $id]
+        )->rowCount() > 0;
+    }
+
+    public function findByPendingEmail(string $email): ?array {
+        $email = mb_strtolower(trim($email));
+        $row = $this->query(
+            'SELECT id, nom, prenom, email, email_verified_at, pending_email
+             FROM user WHERE pending_email = :email LIMIT 1',
+            ['email' => $email]
+        )->fetch(\PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    public function setPendingEmail(int $id, string $email): bool {
+        $email = mb_strtolower(trim($email));
+        return $this->query(
+            'UPDATE user SET pending_email = :pending_email WHERE id = :id',
+            ['pending_email' => $email, 'id' => $id]
         )->rowCount() > 0;
     }
 
@@ -165,6 +199,51 @@ class User extends BaseModel {
         return $stmt->rowCount() > 0 ? 'updated' : 'unchanged';
     }
 
+    public function setRole(int $id, int $roleId): array {
+        $user = $this->find($id);
+        $role = (new UserRole($this->db))->find($roleId);
+        if ($user === null) {
+            return ['status' => 'not_found'];
+        }
+        if ($role === null) {
+            return ['status' => 'invalid_role'];
+        }
+        if ((int) $user['role_id'] === $roleId) {
+            return ['status' => 'unchanged'];
+        }
+
+        if (
+            (int) $user['actif'] === 1
+            && ($user['role_label'] ?? '') === 'Admin'
+            && $role['label'] !== 'Admin'
+        ) {
+            $activeAdmins = (int) $this->query(
+                "SELECT COUNT(*)
+                 FROM user u
+                 INNER JOIN user_role r ON r.id = u.role_id
+                 WHERE r.label = 'Admin' AND u.actif = 1 AND u.id != :id",
+                ['id' => $id]
+            )->fetchColumn();
+            if ($activeAdmins === 0) {
+                return ['status' => 'last_admin'];
+            }
+        }
+
+        $updated = $this->query(
+            'UPDATE user SET role_id = :role_id WHERE id = :id AND role_id != :role_id',
+            ['role_id' => $roleId, 'id' => $id]
+        )->rowCount();
+        if ($updated !== 1) {
+            return ['status' => 'unchanged'];
+        }
+
+        return [
+            'status' => 'updated',
+            'old_role' => (string) $user['role_label'],
+            'new_role' => (string) $role['label'],
+        ];
+    }
+
     protected function resolveOrderBy(array $payload): string {
         $sortKey = (string) ($payload['sort'] ?? 'id');
         $column = $this->allowedSorts[$sortKey] ?? 'u.id';
@@ -178,8 +257,8 @@ class User extends BaseModel {
     }
 
     public function create(array $payload): int {
-        $sql = 'INSERT INTO user (nom, prenom, email, password_hash, role_id, validated_at, actif)
-            VALUES (:nom, :prenom, :email, :password_hash, :role_id, :validated_at, :actif)';
+        $sql = 'INSERT INTO user (nom, prenom, email, password_hash, role_id, validated_at, email_verified_at, actif)
+            VALUES (:nom, :prenom, :email, :password_hash, :role_id, :validated_at, :email_verified_at, :actif)';
         $this->query($sql, [
             'nom'           => $payload['nom'],
             'prenom'        => $payload['prenom'],
@@ -187,6 +266,7 @@ class User extends BaseModel {
             'password_hash' => $payload['password_hash'],
             'role_id'       => $payload['role_id'] ?? 1,
             'validated_at'  => $payload['validated_at'] ?? null,
+            'email_verified_at' => $payload['email_verified_at'] ?? null,
             'actif'         => $payload['actif'] ?? 0,
         ]);
 
@@ -204,6 +284,7 @@ class User extends BaseModel {
             INNER JOIN user_role ur ON ur.id = u.role_id
             WHERE u.id = :id
               AND u.actif = 1
+              AND u.email_verified_at IS NOT NULL
             LIMIT 1';
 
         $stmt = $this->query($sql, ['id' => $id]);

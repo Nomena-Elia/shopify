@@ -14,6 +14,8 @@ CREATE TABLE user (
     password_hash VARCHAR(255) NOT NULL,
     role_id INTEGER DEFAULT 1, -- Employe
     validated_at TEXT DEFAULT NULL,
+    email_verified_at TEXT DEFAULT NULL,
+    pending_email TEXT DEFAULT NULL,
     actif INTEGER DEFAULT 0,
     avatar_path TEXT DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES user_role(id)
@@ -172,3 +174,46 @@ CREATE TABLE jeton (
 );
 
 CREATE INDEX idx_jeton_user_active ON jeton(user_id, expires_at, used_at);
+
+CREATE TABLE email_verification_token (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    target_email VARCHAR(255) NOT NULL,
+    token_hash VARCHAR(64) NOT NULL UNIQUE,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    used_at TEXT,
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX idx_user_pending_email
+    ON user(pending_email)
+    WHERE pending_email IS NOT NULL;
+
+CREATE INDEX idx_email_verification_token_user
+    ON email_verification_token(user_id, expires_at, used_at);
+
+CREATE TABLE audit_action (
+    id INTEGER PRIMARY KEY,
+    code VARCHAR(100) NOT NULL UNIQUE,
+    label VARCHAR(255) NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE audit_log (
+    id INTEGER PRIMARY KEY,
+    action_id INTEGER NOT NULL,
+    action_description TEXT NOT NULL,
+    user_id INTEGER,
+    user_email VARCHAR(255),
+    user_role VARCHAR(255),
+    success INTEGER NOT NULL CHECK (success IN (0, 1)),
+    object_type VARCHAR(100),
+    object_id VARCHAR(100),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (action_id) REFERENCES audit_action(id)
+);
+
+CREATE INDEX idx_audit_log_created_at ON audit_log(created_at DESC);
+CREATE INDEX idx_audit_log_action ON audit_log(action_id, created_at DESC);
+CREATE INDEX idx_audit_log_user ON audit_log(user_id, created_at DESC);

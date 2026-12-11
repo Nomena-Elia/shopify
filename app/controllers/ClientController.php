@@ -8,6 +8,7 @@ use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Client;
 use app\models\Commande;
+use app\models\AuditLog;
 use DateTimeImmutable;
 use flight\Engine;
 use flight\util\Collection;
@@ -271,6 +272,14 @@ class ClientController {
             ]);
             return;
         }
+        (new AuditLog())->record(
+            'client_soft_deleted',
+            $currentUser,
+            true,
+            'client',
+            $id,
+            'Client placé dans la corbeille.'
+        );
 
         $query = [
             'page' => max(1, (int) ($data['page'] ?? 1)),
@@ -298,6 +307,16 @@ class ClientController {
 
         try {
             $restored = (new Client())->restore($id);
+            if ($restored) {
+                (new AuditLog())->record(
+                    'client_restored',
+                    $user,
+                    true,
+                    'client',
+                    $id,
+                    'Client restauré depuis la corbeille.'
+                );
+            }
             $message = $restored ? 'Le client a été restauré.' : 'Ce client n’est pas dans la corbeille.';
             $type = $restored ? 'success' : 'error';
         } catch (\PDOException $exception) {
@@ -324,7 +343,23 @@ class ClientController {
             $deleted = (new Client())->forceDelete($id);
             $message = $deleted ? 'Le client a été supprimé définitivement.' : 'Ce client n’est pas dans la corbeille.';
             $type = $deleted ? 'success' : 'error';
+            (new AuditLog())->record(
+                'client_force_deleted',
+                $user,
+                $deleted,
+                'client',
+                $id,
+                $deleted ? 'Client supprimé définitivement.' : 'Suppression refusée : client non éligible.'
+            );
         } catch (\PDOException|\RuntimeException $exception) {
+            (new AuditLog())->record(
+                'client_force_deleted',
+                $user,
+                false,
+                'client',
+                $id,
+                'Suppression définitive refusée : client lié à une commande.'
+            );
             $message = 'Suppression définitive impossible : ce client est lié à une ou plusieurs commandes.';
             $type = 'error';
         }
@@ -346,9 +381,27 @@ class ClientController {
 
         try {
             $count = (new Client())->emptyTrash();
+            if ($count > 0) {
+                (new AuditLog())->record(
+                    'client_trash_emptied',
+                    $user,
+                    true,
+                    'client_trash',
+                    null,
+                    'Corbeille vidée : ' . $count . ' client(s) supprimé(s) définitivement.'
+                );
+            }
             $message = $count > 0 ? "La corbeille a été vidée ({$count} client(s))." : 'La corbeille est déjà vide.';
             $type = 'success';
         } catch (\PDOException|\RuntimeException $exception) {
+            (new AuditLog())->record(
+                'client_trash_emptied',
+                $user,
+                false,
+                'client_trash',
+                null,
+                'Vidage de la corbeille refusé : au moins un client est lié à une commande.'
+            );
             $message = 'Impossible de vider la corbeille : certains clients sont liés à des commandes.';
             $type = 'error';
         }
