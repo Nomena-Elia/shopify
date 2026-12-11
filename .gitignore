@@ -3,3 +3,4 @@
 /app/config/cache
 /public/uploads/products/*
 !/public/uploads/products/.gitkeep
+shopit.properties

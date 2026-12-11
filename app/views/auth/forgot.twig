@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Mot de passe oublié — SHOP IT</title>
+        <link rel="stylesheet" href="/assets/css/style.css">
+    </head>
+    <body class="bo-login-page">
+        <div class="bo-bg" aria-hidden="true"></div>
+        <main class="bo-modal-wrap">
+            <section class="bo-card" aria-label="Mot de passe oublié Backoffice">
+                <div class="bo-brand-mark" aria-label="SHOP IT Backoffice">
+                    <span class="bo-brand-text">SHOP <span class="bo-brand-accent">IT</span></span>
+                    <span class="bo-env-pill">BACKOFFICE</span>
+                </div>
+
+                <h1 class="bo-title">Mot de passe oublié</h1>
+                <p class="bo-subtitle">Réinitialisez l'accès à SHOP IT</p>
+
+                {% if message %}
+                    <div class="bo-alert bo-alert-success" role="status">
+                        {{ message }}
+                    </div>
+                {% endif %}
+
+                {% if error %}
+                    <div class="bo-alert" role="alert">
+                        {{ error }}
+                    </div>
+                {% endif %}
+
+                <form class="bo-form" method="POST" action="/forgot" novalidate>
+                    <div class="bo-field">
+                        <label for="email">Adresse e-mail</label>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ input['email']|default('') }}"
+                            placeholder="prenom.nom@shopit.local"
+                            required
+                            autocomplete="email"
+                            autofocus
+                        >
+                    </div>
+
+                    <button type="submit" class="btn-bo-submit">Recevoir le code par email</button>
+                    <a href="/login"><button type="button" class="btn-secondary">Retour à la connexion</button></a>
+                </form>
+
+                <p class="bo-footer-note">Espace interne uniquement.</p>
+            </section>
+        </main>
+    </body>
+</html>
