@@ -236,16 +236,18 @@ class User extends BaseModel {
         )->rowCount() > 0;
     }
 
-    public function validateInput(array $payload) {
+    public function validateInput(array $payload, $password_only = false) {
         $errors = null;
-        if (empty($payload['nom'])) {
-            $errors['nom'] = 'Nom obligatoire.';
-        }
-        if (empty($payload['prenom'])) {
-            $errors['prenom'] = 'Prenom obligatoire';
-        }
-        if (!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = 'Email invalide';
+        if ($password_only === false) {
+            if (empty($payload['nom'])) {
+                $errors['nom'] = 'Nom obligatoire.';
+            }
+            if (empty($payload['prenom'])) {
+                $errors['prenom'] = 'Prenom obligatoire';
+            }
+            if (!filter_var($payload['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = 'Email invalide';
+            }
         }
         if (empty($payload['password']) || strlen($payload['password']) < 4) {
             $errors['password'] = 'Le mot de passe doit contenir 4 caracteres au moins';
