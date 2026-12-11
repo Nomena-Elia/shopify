@@ -294,7 +294,6 @@ class Produit extends BaseModel {
         return $errors;
     }
 
-    /** Build the same criteria structure used by Client::buildCriteria(). */
     protected function buildCriteria(array $payload): array {
         $whereParts = ['p.deleted_at IS NULL'];
         $params = [];
