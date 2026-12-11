@@ -44,13 +44,13 @@ INSERT INTO categorie (id, label) VALUES
     (4, 'Audio');
 
 -- 5. Produits
-INSERT INTO produit (id, label, prix, stock) VALUES
-    (1, 'Clavier mécanique sans fil', 89.90, 12),
-    (2, 'Souris ergonomique USB-C', 49.50, 4),
-    (3, 'Casque audio circum-aural', 129.00, 3),
-    (4, 'Lampe de bureau LED', 34.90, 15),
-    (5, 'Hub USB-C 7 ports', 59.00, 9),
-    (6, 'Support ordinateur portable', 42.00, 2);
+INSERT INTO produit (id, label, prix) VALUES
+    (1, 'Clavier mécanique sans fil', 89.90),
+    (2, 'Souris ergonomique USB-C', 49.50),
+    (3, 'Casque audio circum-aural', 129.00),
+    (4, 'Lampe de bureau LED', 34.90),
+    (5, 'Hub USB-C 7 ports', 59.00),
+    (6, 'Support ordinateur portable', 42.00);
 
 INSERT INTO mouvement_stock (produit_id, user_id, type, quantite, motif) VALUES
     (1, 3, 'entree', 12, 'Stock initial de démonstration'),

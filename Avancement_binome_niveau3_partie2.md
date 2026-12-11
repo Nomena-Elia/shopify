@@ -77,7 +77,7 @@
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : Valeur fixe
 - Critère d'une commande en retard : …
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
