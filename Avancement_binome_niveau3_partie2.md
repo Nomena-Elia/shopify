@@ -22,10 +22,10 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
 - [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
+- [x] Historique des changements de statut visible dans le détail d'une commande
 - [ ] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
@@ -49,9 +49,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 2026-12-11 | ETU004086 |
+| Restauration d'un élément | [x] | 2026-12-11 | ETU004086 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 2026-12-11 | ETU004086 |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
 | Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
 

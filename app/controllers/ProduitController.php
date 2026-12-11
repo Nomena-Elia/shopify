@@ -8,6 +8,7 @@ use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Categorie;
 use app\models\Produit;
+use DateTimeImmutable;
 use flight\Engine;
 use PDOException;
 use RuntimeException;
@@ -163,8 +164,44 @@ class ProduitController {
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
             'message' => $_SESSION['produit_message'] ?? null,
             'error' => $_SESSION['produit_error'] ?? null,
+            'csrf_token' => $this->trashCsrfToken(),
         ]);
         unset($_SESSION['produit_message'], $_SESSION['produit_error']);
+    }
+
+    public function trash(): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        $params = ListHelper::parse($_GET, [], 'deleted_at', 'desc', 15, 100);
+        $model = new Produit();
+        $result = $model->listTrashPaginated($params);
+        $total = (int) $result['total'];
+        $pageCount = max(1, (int) ceil($total / $params['per_page']));
+        if ($params['page'] > $pageCount) {
+            $params['page'] = $pageCount;
+            $params['offset'] = ($pageCount - 1) * $params['per_page'];
+            $result = $model->listTrashPaginated($params);
+        }
+        foreach ($result['items'] as &$produit) {
+            $purgeAt = (new DateTimeImmutable((string) $produit['deleted_at']))->modify('+30 days');
+            $produit['days_remaining'] = (int) ceil(max(0, $purgeAt->getTimestamp() - time()) / 86400);
+        }
+        unset($produit);
+        $this->app->render('produit/trash.twig', [
+            'user' => $user,
+            'produits' => $result['items'],
+            'q' => $params['q'],
+            'page' => $params['page'],
+            'per_page' => $params['per_page'],
+            'total' => $total,
+            'page_count' => $pageCount,
+            'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
+            'last_item' => min($params['offset'] + $params['per_page'], $total),
+            'message' => $_SESSION['produit_trash_message'] ?? null,
+            'message_type' => $_SESSION['produit_trash_message_type'] ?? 'success',
+            'csrf_token' => $this->trashCsrfToken(),
+        ]);
+        unset($_SESSION['produit_trash_message'], $_SESSION['produit_trash_message_type']);
     }
 
     public function show(int $id): void {
@@ -184,6 +221,7 @@ class ProduitController {
             'suggestions' => $produitModel->suggestionsByCategory($id),
             'historique' => $produitModel->getPriceHistory($id),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
+            'csrf_token' => $this->trashCsrfToken(),
         ]);
     }
 
@@ -273,17 +311,84 @@ class ProduitController {
     public function delete(int $id): void {
         $user = $this->currentUser();
         if (!$this->requireManager($user)) return;
-        $produit = (new Produit())->find($id);
-        try {
-            if ($produit === null || !(new Produit())->delete($id)) {
-                $_SESSION['produit_error'] = 'Ce produit est introuvable.';
-            } else {
-                $_SESSION['produit_message'] = 'Le produit a été supprimé.';
-                $this->removeUploadedImage($produit['image_path'] ?? null);
-            }
-        } catch (PDOException | RuntimeException $exception) {
-            $_SESSION['produit_error'] = 'Ce produit est utilisé dans une commande et ne peut pas être supprimé.';
+        if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
+            $_SESSION['produit_error'] = 'La requête a expiré. Rechargez la page et réessayez.';
+        } elseif (!(new Produit())->softDelete($id, (int) $user['id'])) {
+            $_SESSION['produit_error'] = 'Ce produit est introuvable ou déjà dans la corbeille.';
+        } else {
+            $_SESSION['produit_message'] = 'Le produit a été déplacé dans la corbeille.';
         }
         $this->app->redirect('/produits');
+    }
+
+    public function restore(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
+            $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
+        } else {
+            $ok = (new Produit())->restore($id);
+            $this->setTrashMessage($ok ? 'Le produit a été restauré.' : 'Ce produit n’est pas dans la corbeille.', $ok ? 'success' : 'error');
+        }
+        $this->app->redirect('/produits/corbeille');
+    }
+
+    public function forceDelete(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
+            $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
+            $this->app->redirect('/produits/corbeille');
+            return;
+        }
+        $model = new Produit();
+        $deletedProduct = $model->findDeleted($id);
+        try {
+            $deleted = $model->forceDelete($id);
+            if ($deleted) $this->removeUploadedImage($deletedProduct['image_path'] ?? null);
+            $this->setTrashMessage($deleted ? 'Le produit a été supprimé définitivement.' : 'Ce produit n’est pas dans la corbeille.', $deleted ? 'success' : 'error');
+        } catch (PDOException | RuntimeException $exception) {
+            $this->setTrashMessage('Suppression définitive impossible : ce produit est lié à une ou plusieurs commandes.', 'error');
+        }
+        $this->app->redirect('/produits/corbeille');
+    }
+
+    public function emptyTrash(): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        if (!$this->validTrashCsrfToken((string) ($this->app->request()->data->csrf_token ?? ''))) {
+            $this->setTrashMessage('La requête a expiré. Rechargez la page et réessayez.', 'error');
+            $this->app->redirect('/produits/corbeille');
+            return;
+        }
+        try {
+            $result = (new Produit())->emptyTrash();
+            foreach ($result['images'] as $image) $this->removeUploadedImage($image);
+            $message = $result['deleted'] > 0
+                ? 'La corbeille a été vidée (' . $result['deleted'] . ' produit(s)).'
+                : 'Aucun produit ne pouvait être supprimé définitivement.';
+            if ($result['linked'] > 0) $message .= ' ' . $result['linked'] . ' produit(s) liés à des commandes sont conservés.';
+            $this->setTrashMessage($message, $result['linked'] > 0 ? 'error' : 'success');
+        } catch (PDOException | RuntimeException $exception) {
+            $this->setTrashMessage('Impossible de vider la corbeille pour le moment.', 'error');
+        }
+        $this->app->redirect('/produits/corbeille');
+    }
+
+    private function trashCsrfToken(): string {
+        if (empty($_SESSION['produit_trash_csrf_token'])) {
+            $_SESSION['produit_trash_csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['produit_trash_csrf_token'];
+    }
+
+    private function validTrashCsrfToken(string $token): bool {
+        $stored = (string) ($_SESSION['produit_trash_csrf_token'] ?? '');
+        return $stored !== '' && $token !== '' && hash_equals($stored, $token);
+    }
+
+    private function setTrashMessage(string $message, string $type): void {
+        $_SESSION['produit_trash_message'] = $message;
+        $_SESSION['produit_trash_message_type'] = $type;
     }
 }

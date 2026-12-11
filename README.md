@@ -41,6 +41,7 @@ L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fich
 ```bash
 sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
 sqlite3 storage/shopify.db < database/migrations/20261211_add_commande_statut_user.sql
+sqlite3 storage/shopify.db < database/migrations/20261211_add_product_trash.sql
 ```
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
@@ -63,6 +64,12 @@ La tâche de purge supprime les clients de la corbeille depuis plus de 30 jours 
 
 ```cron
 0 3 * * * cd /chemin/vers/shopify && /usr/bin/php database/purge_client_trash.php
+```
+
+La même fréquence peut être utilisée pour purger les produits conservés depuis plus de 30 jours. Les produits encore liés à une commande sont préservés :
+
+```cron
+0 3 * * * cd /chemin/vers/shopify && /usr/bin/php database/purge_product_trash.php
 ```
 
 ## Lancer le projet

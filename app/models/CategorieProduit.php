@@ -31,7 +31,7 @@ class CategorieProduit extends BaseModel {
         $sql = 'SELECT p.id, p.label, p.prix
                 FROM produit p
                 INNER JOIN categorie_produit cp ON cp.produit_id = p.id
-                WHERE cp.categorie_id = :categorie_id
+                WHERE cp.categorie_id = :categorie_id AND p.deleted_at IS NULL
                 ORDER BY p.label ASC';
 
         return $this->query($sql, ['categorie_id' => $categorieId])->fetchAll();

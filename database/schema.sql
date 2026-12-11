@@ -47,8 +47,13 @@ CREATE TABLE produit (
     id INTEGER PRIMARY KEY,
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
-    image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg'
+    image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg',
+    deleted_at TEXT DEFAULT NULL,
+    deleted_by INTEGER DEFAULT NULL,
+    FOREIGN KEY (deleted_by) REFERENCES user(id)
 );
+
+CREATE INDEX idx_produit_deleted_at ON produit(deleted_at);
 
 CREATE TABLE statut (
     id INTEGER PRIMARY KEY,
