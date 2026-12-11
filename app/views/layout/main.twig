@@ -22,6 +22,58 @@
                 </div>
             </header>
 
+            {% set path_segments = current_path|default('/')|trim('/') ? current_path|default('/')|trim('/')|split('/') : [] %}
+            {% set section = path_segments[0]|default('') %}
+            {% set breadcrumbs = [{'label': 'Accueil', 'href': '/home'}] %}
+
+            {% if section == 'home' or section == '' %}
+                {% set breadcrumbs = breadcrumbs|merge([{'label': 'Tableau de bord'}]) %}
+            {% elseif section in ['clients', 'produits', 'commandes'] %}
+                {% set section_labels = {'clients': 'Clients', 'produits': 'Produits', 'commandes': 'Commandes'} %}
+                {% set breadcrumbs = breadcrumbs|merge([{'label': section_labels[section], 'href': '/' ~ section}]) %}
+                {% set item = path_segments[1]|default('') %}
+                {% if item in ['corbeille', 'trash'] %}
+                    {% set breadcrumbs = breadcrumbs|merge([{'label': 'Corbeille'}]) %}
+                {% elseif item in ['nouveau', 'nouvelle'] %}
+                    {% set item_labels = {'clients': 'Nouveau client', 'produits': 'Nouveau produit', 'commandes': 'Nouvelle commande'} %}
+                    {% set breadcrumbs = breadcrumbs|merge([{'label': item_labels[section]}]) %}
+                {% elseif item matches '/^[0-9]+$/' %}
+                    {% set detail_labels = {'clients': 'Fiche client', 'produits': 'Fiche produit', 'commandes': 'Détail de la commande'} %}
+                    {% set breadcrumbs = breadcrumbs|merge([{'label': detail_labels[section], 'href': '/' ~ section ~ '/' ~ item}]) %}
+                    {% if path_segments[2]|default('') in ['modifier', 'edit'] %}
+                        {% set breadcrumbs = breadcrumbs|merge([{'label': 'Modifier'}]) %}
+                    {% endif %}
+                {% endif %}
+            {% elseif section == 'admin' %}
+                {% set breadcrumbs = breadcrumbs|merge([{'label': 'Administration'}]) %}
+                {% set admin_page = path_segments[1]|default('') %}
+                {% set admin_labels = {'dashboard': 'Tableau de bord', 'comptes': 'Comptes', 'journal': 'Journal des actions'} %}
+                {% if admin_page in admin_labels|keys %}
+                    {% set breadcrumbs = breadcrumbs|merge([{'label': admin_labels[admin_page]}]) %}
+                {% endif %}
+            {% elseif section == 'profil' %}
+                {% set breadcrumbs = breadcrumbs|merge([{'label': 'Mon profil', 'href': '/profil'}]) %}
+                {% set profile_page = path_segments[1]|default('') %}
+                {% set profile_labels = {'modifier-identite': 'Modifier mon identité', 'modifier-email': 'Modifier mon e-mail', 'modifier-mot-de-passe': 'Modifier mon mot de passe'} %}
+                {% if profile_page in profile_labels|keys %}
+                    {% set breadcrumbs = breadcrumbs|merge([{'label': profile_labels[profile_page]}]) %}
+                {% endif %}
+            {% endif %}
+
+            <nav class="app-breadcrumbs" aria-label="Fil d’Ariane">
+                <ol>
+                    {% for breadcrumb in breadcrumbs %}
+                        <li>
+                            {% if not loop.last and breadcrumb.href is defined %}
+                                <a href="{{ breadcrumb.href }}">{{ breadcrumb.label }}</a>
+                            {% else %}
+                                <span{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.label }}</span>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+
             {% block content %}
                 <section class="app-content" aria-labelledby="page-title">
                     <p class="app-eyebrow">SHOP IT / APERÇU</p>

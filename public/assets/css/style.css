@@ -558,6 +558,50 @@ body.app-page {
     font-size: 11px;
 }
 
+.app-breadcrumbs {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 18px 40px 0;
+}
+
+.app-breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #718388;
+    font-size: 12px;
+}
+
+.app-breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-breadcrumbs li + li::before {
+    content: "/";
+    color: #a4b0b2;
+}
+
+.app-breadcrumbs a {
+    color: #58716f;
+    text-decoration: none;
+}
+
+.app-breadcrumbs a:hover {
+    color: #182d35;
+    text-decoration: underline;
+}
+
+.app-breadcrumbs [aria-current="page"] {
+    color: #334a50;
+    font-weight: 600;
+}
+
 .app-content {
     max-width: 1100px;
     margin: 0 auto;
@@ -987,6 +1031,10 @@ body.app-page {
 
     .app-content {
         padding: 34px 20px;
+    }
+
+    .app-breadcrumbs {
+        padding: 16px 20px 0;
     }
 
     .app-main {

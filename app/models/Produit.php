@@ -357,7 +357,9 @@ class Produit extends BaseModel {
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
         $sqlMostSold = $this->getMostSoldQuery();
-        $sql = "SELECT p.id, p.label, p.prix, p.image_path, {$this->stockBalanceSql()} AS stock,
+        $stockBalanceSql = $this->stockBalanceSql();
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path, {$stockBalanceSql} AS stock,
+                       CASE WHEN {$stockBalanceSql} <= :stock_threshold THEN 1 ELSE 0 END AS is_low,
                        (SELECT GROUP_CONCAT(c.label, ', ')
                         FROM categorie_produit cp
                         INNER JOIN categorie c ON c.id = cp.categorie_id
@@ -375,6 +377,10 @@ class Produit extends BaseModel {
         foreach ($params as $key => $value) {
             $stmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
         }
+        $stockThreshold = filter_var($payload['stock_threshold'] ?? 5, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 1000000000],
+        ]);
+        $stmt->bindValue(':stock_threshold', $stockThreshold === false ? 5 : $stockThreshold, \PDO::PARAM_INT);
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
         $stmt->bindValue(':lim', $lim, \PDO::PARAM_INT);

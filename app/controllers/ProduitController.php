@@ -134,6 +134,7 @@ class ProduitController {
         } else {
             unset($filters['stock_bas'], $filters['seuil']);
         }
+        $stockThreshold = (new Parametre())->getInt('seuil_stock_bas', 5);
         $categoryIds = array_map(static function (array $category): int {
             return (int) $category['id'];
         }, $categories);
@@ -156,6 +157,7 @@ class ProduitController {
             [$filters['prix_min'], $filters['prix_max']] = [$filters['prix_max'], $filters['prix_min']];
         }
         $params['filters'] = $filters;
+        $params['stock_threshold'] = $stockThreshold;
         if (!in_array($params['sort'], ['id', 'label', 'prix'], true)) {
             $params['sort'] = 'id';
         }
@@ -185,7 +187,7 @@ class ProduitController {
             'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
-            'stock_threshold' => (new Parametre())->getInt('seuil_stock_bas', 5),
+            'stock_threshold' => $stockThreshold,
             'message' => $_SESSION['produit_message'] ?? null,
             'error' => $_SESSION['produit_error'] ?? null,
             'csrf_token' => $this->trashCsrfToken(),

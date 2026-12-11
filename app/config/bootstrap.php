@@ -66,6 +66,8 @@ Flight::set('app_url', $config['app_url']);
 Flight::set('flight.views.path', __DIR__. '/../views');
 
 Flight::map('render', function (string $template, array $data = []): void {
+    $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $data['current_path'] = is_string($requestPath) ? $requestPath : '/';
     $loader = new \Twig\Loader\FilesystemLoader(Flight::get('flight.views.path'));
     $twig = new \Twig\Environment($loader, [
         'cache' => __DIR__ . '/cache/twig',

@@ -6,6 +6,7 @@ use app\helpers\ListHelper;
 use App\Middlewares\AuthMiddleware;
 use app\models\Categorie;
 use app\models\MenuRole;
+use app\models\Parametre;
 use app\models\Produit;
 use app\models\User;
 use flight\Engine;
@@ -65,6 +66,7 @@ class HomeController {
             [$filters['prix_min'], $filters['prix_max']] = [$filters['prix_max'], $filters['prix_min']];
         }
         $params['filters'] = $filters;
+        $params['stock_threshold'] = (new Parametre())->getInt('seuil_stock_bas', 5);
         if (!in_array($params['sort'], ['id', 'label', 'prix'], true)) {
             $params['sort'] = 'id';
         }

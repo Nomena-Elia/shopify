@@ -96,7 +96,7 @@
                             <span class="shrink-0 text-sm font-semibold text-slate-700">{{ produit.prix|number_format(2, ',', ' ') }} MGA</span>
                         </div>
                         {% if produit.categories %}<p class="text-sm text-slate-500">{{ produit.categories }}</p>{% endif %}
-                        <p class="text-sm {{ produit.stock <= stock_threshold ? 'font-semibold text-amber-800' : 'text-slate-500' }}">Stock : {{ produit.stock }}{% if produit.stock <= stock_threshold %} · Stock bas{% endif %}</p>
+                        <p class="text-sm {{ produit.is_low == 1 ? 'font-semibold text-amber-800' : 'text-slate-500' }}">Stock : {{ produit.stock }}{% if produit.is_low == 1 %} · Stock bas{% endif %}</p>
                         <p class="text-xs text-slate-500">Référence #{{ produit.id }}</p>
                         <a href="/produits/{{ produit.id }}" class="inline-flex px-3 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50">Voir le produit</a>
                     </div>
