@@ -2,20 +2,18 @@
 
 namespace app\utils;
 
-use app\services\MailService;
-
 class MailWrapper {
     public string $toEmail;
     public string $toName;
-    public string $subject = 'Code de reinitialisation de mot de passe';
+    public string $subject = 'Lien de réinitialisation de mot de passe';
     public string $html;
     public string $alt = '';
     public array $attachements = [];
 
-    public function buildBody($otp, int $expiresInMinutes = 10): string {
+    public function buildPasswordResetBody(string $resetUrl, int $expiresInMinutes = 10): string {
 
         $safeName = htmlspecialchars($this->toName, ENT_QUOTES, 'UTF-8');
-        $safeOtp = htmlspecialchars((string) $otp, ENT_QUOTES, 'UTF-8');
+        $safeResetUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
         $safeMinutes = (int) $expiresInMinutes;
         $year = date('Y');
 
@@ -23,8 +21,8 @@ class MailWrapper {
         $greetingText = $this->toName !== '' ? "Bonjour {$this->toName}," : 'Bonjour,';
 
         $this->alt = "{$greetingText}\n\n"
-            . "Votre code de vérification (OTP) : {$otp}\n"
-            . "Ce code expire dans {$safeMinutes} minutes.";
+            . "Pour choisir un nouveau mot de passe, ouvrez ce lien : {$resetUrl}\n"
+            . "Ce lien expire dans {$safeMinutes} minutes.";
 
         $this->html = <<<HTML
 <!DOCTYPE html>
@@ -32,7 +30,7 @@ class MailWrapper {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Code de vérification — SHOP IT</title>
+  <title>Réinitialisation du mot de passe — SHOP IT</title>
 </head>
 <body style="margin:0; padding:0; background-color:#F1F5F9; font-family:Arial, Helvetica, sans-serif; color:#0F172A;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#F1F5F9; padding:32px 16px;">
@@ -53,17 +51,17 @@ class MailWrapper {
                 {$greetingHtml}
               </p>
               <p style="margin:0 0 20px; font-size:14px; line-height:1.6; color:#38485D;">
-                Voici votre code de vérification à usage unique (OTP) :
+                Cliquez sur le lien ci-dessous pour choisir un nouveau mot de passe :
               </p>
 
-              <div style="margin:0 0 22px; padding:16px; text-align:center; background-color:#F1F5F9; border:1px solid #CBD5E1; border-radius:8px;">
-                <span style="font-family:'Courier New', Courier, monospace; font-size:28px; font-weight:700; letter-spacing:6px; color:#0F172A;">
-                  {$safeOtp}
-                </span>
-              </div>
+              <p style="margin:0 0 22px; text-align:center;">
+                <a href="{$safeResetUrl}" style="display:inline-block; padding:14px 22px; background-color:#0B1221; color:#FFFFFF; text-decoration:none; border-radius:8px; font-weight:700;">
+                  Réinitialiser mon mot de passe
+                </a>
+              </p>
 
               <p style="margin:0 0 10px; font-size:13px; line-height:1.5; color:#64748B;">
-                Ce code expire dans <strong>{$safeMinutes} minutes</strong>. Ne le partagez avec personne.
+                Ce lien expire dans <strong>{$safeMinutes} minutes</strong>. Ne le partagez avec personne.
               </p>
               <p style="margin:0; font-size:13px; line-height:1.5; color:#64748B;">
                 Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.

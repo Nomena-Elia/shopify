@@ -7,7 +7,6 @@ use app\models\User;
 use app\models\UserRole;
 use app\middlewares\AuthMiddleware;
 use app\models\Jeton;
-use app\services\MailService;
 use app\utils\MailWrapper;
 use DateTimeImmutable;
 use Flight;
@@ -111,103 +110,109 @@ class AuthController {
         ]);
     }
 
-    public function afterCodeForm() {
-        $otp = $this->app->request()->data->otp;
-        $email = $_SESSION['reset_email'];
-        $userModel = new User();
-        $user = $userModel->findByEmail($email);
-        $userId = (int) $user['id'];
-        if ($user === null) {
-            $this->app->render('auth/otp.twig', [
-                'email' => $email,
-                'error' => "Une erreur s'est produite."
-            ]);
-            return;
-        }
+    public function resetPasswordForm(): void {
+        $token = trim((string) ($this->app->request()->query->token ?? ''));
         $jetonModel = new Jeton();
-        $valid = $jetonModel->validCode($userId, $otp);
-        if ($valid === null) {
-            $this->app->render('auth/otp.twig', [
-                'email' => $user['email'],
-                'error' => "Jeton invalide."
-            ]);
-            return;
-        }
-        $jetonModel->use($valid);
-        // $_SESSION['reset_id'] = $userId;
-        $this->app->render('auth/newpassword.twig');
+        $valid = $token !== '' && $jetonModel->findValidToken($token) !== null;
+
+        $this->app->render('auth/newpassword.twig', [
+            'token' => $token,
+            'valid_token' => $valid,
+            'error' => $valid ? null : 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.',
+            'errors' => [],
+        ]);
     }
 
-    public function resetPassword() {
-        $payload = [];
-        $email = $_SESSION['reset_email'];
-        if (!isset($email)) {
-            $_SESSION['forgot_message'] = 'Une erreur est survenue, veuillez reessayer';
-            $this->app->redirect('/forgot');
+    public function resetPassword(): void {
+        $requestData = $this->app->request()->data;
+        $token = trim((string) ($requestData->token ?? ''));
+        $payload = [
+            'password' => (string) ($requestData->password ?? ''),
+            'confirm' => (string) ($requestData->confirm ?? ''),
+        ];
+        $userModel = new User();
+        $jetonModel = new Jeton();
+
+        if ($token === '' || $jetonModel->findValidToken($token) === null) {
+            $this->renderResetPasswordForm($token, $payload, [], false);
             return;
         }
 
-        $payload['password'] = $this->app->request()->data->password;
-        $payload['confirm'] = $this->app->request()->data->confirm;
-        $userModel = new User();
-        $user = $userModel->findByEmail($email);
-        if ($user === null) {
-            $_SESSION['forgot_message'] = 'Une erreur est survenue, veuillez reessayer';
-            $this->app->redirect('/forgot');
-            return;
-        }
         $errors = $userModel->validateInput($payload, true);
         if ($errors !== null) {
-            $this->app->render('auth/newpassword.twig', [
-                'input' => $payload,
-                'errors' => $errors
-            ]);
+            $this->renderResetPasswordForm($token, $payload, $errors, true);
             return;
         }
-        $data = [];
-        $data['id'] = $user['id'];
-        $data['password_hash'] = password_hash($payload['password'], PASSWORD_DEFAULT);
-        $userModel->updatePassword($data);
+
+        $passwordHash = password_hash($payload['password'], PASSWORD_DEFAULT);
+        if (!$jetonModel->resetPassword($token, $passwordHash)) {
+            $this->renderResetPasswordForm(
+                $token,
+                [],
+                [],
+                false,
+                'Ce lien est invalide, a expiré ou a déjà été utilisé. Demandez-en un nouveau.'
+            );
+            return;
+        }
+
         $_SESSION['auth_message'] = 'Votre mot de passe a ete reinitialise';
         $this->app->redirect('/login');
     }
 
-    public function forgotPasswordSendEmail() {
-        $email = $this->app->request()->data->email;
+    private function renderResetPasswordForm(
+        string $token,
+        array $input,
+        array $errors,
+        bool $validToken,
+        ?string $error = null
+    ): void {
+        $this->app->render('auth/newpassword.twig', [
+            'token' => $token,
+            'valid_token' => $validToken,
+            'input' => $input,
+            'errors' => $errors,
+            'error' => $error ?? ($validToken ? null : 'Ce lien est invalide ou a expiré. Demandez-en un nouveau.'),
+        ]);
+    }
+
+    public function forgotPasswordSendEmail(): void {
+        $email = trim((string) ($this->app->request()->data->email ?? ''));
         $model = new User();
         $user = $model->findByEmail($email);
-        if ($user === null) {
-            $this->app->render('auth/forgot.twig', [
-                'input' => ['email' => $email],
-                'error' => "On n'a pas pu trouve un compte avec cet email"
-            ]);
-            return;
+
+        if ($user !== null) {
+            $jetonModel = new Jeton();
+            $jetonModel->invalidateAll((int) $user['id']);
+            $token = bin2hex(random_bytes(32));
+            $expiresAt = (new DateTimeImmutable())
+                ->modify('+' . Jeton::$EXPIRATION_DURATION . ' minutes')
+                ->format('Y-m-d H:i:s');
+
+            if (!$jetonModel->create([
+                'token_hash' => hash('sha256', $token),
+                'expires_at' => $expiresAt,
+                'user_id' => (int) $user['id'],
+            ])) {
+                throw new \RuntimeException('Impossible d’enregistrer le jeton de réinitialisation.');
+            }
+
+            $baseUrl = rtrim((string) Flight::get('app_url'), '/');
+            $resetUrl = $baseUrl . '/reset-password?token=' . rawurlencode($token);
+            $mail = new MailWrapper();
+            $mail->toEmail = $user['email'];
+            $mail->toName = trim($user['prenom'] . ' ' . $user['nom']);
+            $mail->buildPasswordResetBody($resetUrl, Jeton::$EXPIRATION_DURATION);
+
+            if (!Flight::mailer()->send($mail)) {
+                $jetonModel->invalidateAll((int) $user['id']);
+                error_log('Password reset email could not be sent for user ID ' . (int) $user['id']);
+            }
         }
-        $mail = new MailWrapper();
-        $mail->toEmail = $user['email'];
-        $mail->toName = $user['nom'] . $user['prenom'];
-        $otp = MailService::generateOTP();
-        $mail->buildBody($otp, Jeton::$EXPIRATION_DURATION);
-        $sent = Flight::mailer()->send($mail);
-        if (!$sent) {
-            $this->app->render('auth/forgot.twig', [
-                'input' => ['email' => $email],
-                'error' => "L'email n'a pas pu etre envoye"
-            ]);
-            return;
-        }
-        $jeton = new Jeton();
-        $jeton->invalidateAll($user['id']);
-        $payload = [
-            'code_hash' => hash_hmac('sha256', $otp, Flight::get('secret')),
-            'expires_at' => new DateTimeImmutable()->modify("+" . Jeton::$EXPIRATION_DURATION . " minutes")->format('Y-m-d H:i:s'),
-            'user_id' => $user['id']
-        ];
-        $jeton->create($payload);
-        $_SESSION['reset_email'] = $email;
-        $this->app->render('auth/otp.twig', [
-            'message' => 'Code a 6 chiffres envoye a ' . $user['email'],
-            'email' => $user['email']
+
+        $this->app->render('auth/forgot.twig', [
+            'input' => [],
+            'message' => 'Si un compte correspond à cette adresse, un lien de réinitialisation vous sera envoyé.',
         ]);
     }
 

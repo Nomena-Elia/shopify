@@ -76,6 +76,11 @@ return [
 		'file_path' => __DIR__ . $ds . '..' . $ds . '..' . $ds . 'storage' . $ds . 'shopify.db',
 	],
 
+		'upload' => '/uploads/products',
+
+		// Public application URL used to build absolute password-reset links.
+		'app_url' => 'http://localhost:8000',
+
 	// Google OAuth Credentials
 	// 'google_oauth' => [
 	//     'client_id'     => 'your_client_id',     // Google API client ID

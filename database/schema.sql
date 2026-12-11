@@ -151,9 +151,11 @@ ORDER BY qte DESC;
 
 CREATE TABLE jeton (
     id INTEGER PRIMARY KEY,
-    code_hash VARCHAR(255) NOT NULL,
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
     expires_at TEXT NOT NULL,
     user_id INT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     used_at TEXT
 );
+
+CREATE INDEX idx_jeton_user_active ON jeton(user_id, expires_at, used_at);

@@ -28,6 +28,8 @@ Le projet utilise SQLite. La configuration par défaut se trouve dans `app/confi
 cp app/config/config_sample.php app/config/config.php
 ```
 
+La clé `app_url` de cette configuration doit contenir l'URL publique de l'application (par exemple `http://localhost:8000` en développement). Elle sert à construire les liens de réinitialisation de mot de passe.
+
 Créez ensuite la base et chargez les données de démonstration :
 
 ```bash
