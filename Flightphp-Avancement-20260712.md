@@ -30,8 +30,8 @@
 | 5 | Modèle de données et base SQLite | En cours | … |
 | 6 | Première entité de bout en bout (clients) | Termine | 2026-12-08 |
 | 7 | Authentification et rôles | Termine | 2026-12-08 |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 8 | Maquettes et retours visuels | En cours | … |
+| 9 | Jalon de fin de séance | En cours | … |
 
 ---
 
@@ -155,9 +155,9 @@
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
 **Décisions de design prises (couleurs, polices, composants) :** …
 
@@ -165,10 +165,10 @@
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -180,7 +180,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-07 | 4h | 4h | 0h | Maquette interface, schema visuel de la base |
 
 ---
 
@@ -188,17 +188,21 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | conception, gestion des clients, espace gestionnaire |
+| Membre 2 | conception, creation des modeles, authentification, methode pour les listes, espace admin et employe |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** 1, 2, 3, 6, 7, 9
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+- routes
+- acces a la base
+- donnees envoyees 
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** 
+- La repartition des taches entre controller et services

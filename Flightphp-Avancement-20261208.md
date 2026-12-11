@@ -255,11 +255,13 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Generation de code | Github copilot | Design des pages, generation des modeles, generation de quelques requetes SQL, generation de quelques methodes du controller | Test des requetes dans le terminal d'abord puis test des fonctions | Le nom des colonnes dans les requetes |
+| Explication de fonctions generees par l'IA meme | Google gemini | Expliquer ce que fait cette fonction... | | |
+| Evaluation de notre conception de depart | Google gemini | Demande d'evaluation de notre conception de base de donnees initiale, demande d'idee d'amelioration | Google gemini | | |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Lors de la verification de la conception, l'IA a mis user_id dans la table commande au lieu de client_id.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
