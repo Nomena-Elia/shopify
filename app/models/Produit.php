@@ -68,12 +68,13 @@ class Produit extends BaseModel {
 
     public function update(array $payload): bool {
         return $this->query(
-            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path WHERE id = :id',
+            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path, stock = :stock WHERE id = :id',
             [
                 'id'    => (int) $payload['id'],
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
                 'image_path' => $payload['image_path'],
+                'stock' => (int) $payload['stock'],
             ]
         )->rowCount() > 0;
     }
