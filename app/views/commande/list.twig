@@ -54,6 +54,10 @@
                 <span class="mb-1 block text-sm font-medium text-slate-700">Au</span>
                 <input type="date" name="date_max" value="{{ filters.date_max|default('') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             </label>
+            <label class="flex items-center gap-2 self-end rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700">
+                <input type="checkbox" name="retard" value="1" {{ filters.retard|default('') == '1' ? 'checked' : '' }}>
+                Commandes en retard (7 jours)
+            </label>
             <label>
                 <span class="mb-1 block text-sm font-medium text-slate-700">Trier par</span>
                 <select name="sort" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
@@ -112,9 +116,9 @@
             <p class="text-sm text-slate-500">{% if total %}Commandes {{ first_item }} à {{ last_item }} sur {{ total }}{% else %}Aucun résultat{% endif %}</p>
             {% if page_count > 1 %}
                 <nav class="flex items-center gap-3 text-sm" aria-label="Pagination des commandes">
-                    {% if page > 1 %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}">Précédent</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>{% endif %}
+                    {% if page > 1 %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page - 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}&retard={{ filters.retard|default('') }}">Précédent</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Précédent</span>{% endif %}
                     <span class="font-medium text-slate-700">Page {{ page }} sur {{ page_count }}</span>
-                    {% if page < page_count %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}">Suivant</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>{% endif %}
+                    {% if page < page_count %}<a class="rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-white" href="/commandes/?page={{ page + 1 }}&sort={{ sort }}&dir={{ dir }}&per_page={{ per_page }}&q={{ q|url_encode }}&client_id={{ filters.client_id|default('')|url_encode }}&date_min={{ filters.date_min|default('')|url_encode }}&date_max={{ filters.date_max|default('')|url_encode }}&statut={{ filters.statut|default('')|url_encode }}&retard={{ filters.retard|default('') }}">Suivant</a>{% else %}<span class="px-3 py-2 text-slate-400" aria-disabled="true">Suivant</span>{% endif %}
                 </nav>
             {% endif %}
         </div>

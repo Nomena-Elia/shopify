@@ -54,6 +54,10 @@ class Commande extends BaseModel {
                 $params[':' . $key] = $date;
             }
         }
+        if ((string) ($filters['retard'] ?? '') === '1') {
+            $whereParts[] = "EXISTS (SELECT 1 FROM statut s WHERE s.id = c.statut_id AND s.code IN ('draft', 'validated'))
+                             AND date(c.date_commande) <= date('now', '-7 days')";
+        }
         $status = (int) ($filters['statut'] ?? -1);
         if($status !== -1) {
             $whereParts[] = 'c.statut_id = :statut_id';
@@ -268,6 +272,18 @@ class Commande extends BaseModel {
             'revenue' => (float) ($row['revenue'] ?? 0),
             'pending_count' => (int) ($row['pending_count'] ?? 0),
         ];
+    }
+
+    public function overdueCount(int $days = 7): int {
+        $days = max(1, min(365, $days));
+        return (int) $this->query(
+            "SELECT COUNT(*)
+             FROM commande c
+             INNER JOIN statut s ON s.id = c.statut_id
+             WHERE s.code IN ('draft', 'validated')
+               AND date(c.date_commande) <= date('now', :interval)",
+            ['interval' => '-' . $days . ' days']
+        )->fetchColumn();
     }
 
     public function dashboardOrderEvolution(string $date1, string $date2): array {

@@ -54,6 +54,7 @@ $router->group('', function(Router $router) use ($app) {
 	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/admin/dashboard', function(Router $router) {
 		$router->get('/', [AdminController::class, 'dashboard']);
+		$router->post('/seuil-stock', [AdminController::class, 'updateStockThreshold']);
 	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/clients', function(Router $router) {
 		$router->get('/', [ClientController::class, 'list']);
