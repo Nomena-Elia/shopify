@@ -7,6 +7,8 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Commande;
+use app\models\Parametre;
+use app\models\Produit;
 use app\models\User;
 use app\models\UserRole;
 use flight\Engine;
@@ -122,6 +124,7 @@ class AdminController {
             $this->app->response()->status(400);
         }
 
+        $threshold = (new Parametre())->getInt('seuil_stock_bas', 5);
         $this->app->render('admin/dashboard.twig', [
             'user' => $user,
             'title' => 'Tableau de bord | SHOP IT',
@@ -132,7 +135,54 @@ class AdminController {
             'date2' => $date2,
             'chart' => $chart,
             'period_error' => $periodError,
+            'stock_threshold' => $threshold,
+            'low_stock_count' => (new Produit())->lowStockCount($threshold),
+            'overdue_count' => (new Commande())->overdueCount(7),
+            'alert_csrf_token' => $this->alertCsrfToken(),
+            'alert_message' => $_SESSION['dashboard_alert_message'] ?? null,
+            'alert_message_type' => $_SESSION['dashboard_alert_message_type'] ?? 'success',
         ]);
+        unset($_SESSION['dashboard_alert_message'], $_SESSION['dashboard_alert_message_type']);
+    }
+
+    public function updateStockThreshold(): void {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+        $data = $this->app->request()->data;
+        $token = (string) ($data->csrf_token ?? '');
+        if (!$this->validAlertCsrfToken($token)) {
+            $_SESSION['dashboard_alert_message'] = 'La requête a expiré. Rechargez la page puis réessayez.';
+            $_SESSION['dashboard_alert_message_type'] = 'error';
+            $this->app->redirect('/admin/dashboard');
+            return;
+        }
+        $threshold = filter_var($data->seuil_stock_bas ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 1000000000],
+        ]);
+        if ($threshold === false || $threshold === null) {
+            $_SESSION['dashboard_alert_message'] = 'Le seuil doit être un entier entre 0 et 1 000 000 000.';
+            $_SESSION['dashboard_alert_message_type'] = 'error';
+        } else {
+            (new Parametre())->setInt('seuil_stock_bas', $threshold);
+            $_SESSION['dashboard_alert_message'] = 'Le seuil de stock bas a été mis à jour.';
+            $_SESSION['dashboard_alert_message_type'] = 'success';
+        }
+        $this->app->redirect('/admin/dashboard');
+    }
+
+    private function alertCsrfToken(): string {
+        if (empty($_SESSION['dashboard_alert_csrf_token'])) {
+            $_SESSION['dashboard_alert_csrf_token'] = bin2hex(random_bytes(32));
+        }
+        return $_SESSION['dashboard_alert_csrf_token'];
+    }
+
+    private function validAlertCsrfToken(string $token): bool {
+        $stored = (string) ($_SESSION['dashboard_alert_csrf_token'] ?? '');
+        return $stored !== '' && $token !== '' && hash_equals($stored, $token);
     }
 
     private function parseDate(string $date): ?\DateTimeImmutable {

@@ -12,22 +12,23 @@ class Produit extends BaseModel {
     ];
 
     public function all(): array {
-        return $this->query('SELECT id, label, prix, image_path FROM produit WHERE deleted_at IS NULL ORDER BY id DESC')->fetchAll();
+        return $this->query('SELECT id, label, prix, image_path, stock FROM produit WHERE deleted_at IS NULL ORDER BY id DESC')->fetchAll();
     }
 
     public function find(int $id): ?array {
-        $row = $this->query('SELECT id, label, prix, image_path FROM produit WHERE id = :id AND deleted_at IS NULL', ['id' => $id])->fetch();
+        $row = $this->query('SELECT id, label, prix, image_path, stock FROM produit WHERE id = :id AND deleted_at IS NULL', ['id' => $id])->fetch();
 
         return $row ?: null;
     }
 
     public function create(array $payload): int {
         $this->query(
-            'INSERT INTO produit (label, prix, image_path) VALUES (:label, :prix, :image_path)',
+            'INSERT INTO produit (label, prix, image_path, stock) VALUES (:label, :prix, :image_path, :stock)',
             [
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
                 'image_path' => $payload['image_path'],
+                'stock' => (int) $payload['stock'],
             ]
         );
 
@@ -36,12 +37,13 @@ class Produit extends BaseModel {
 
     public function update(array $payload): bool {
         return $this->query(
-            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path WHERE id = :id',
+            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path, stock = :stock WHERE id = :id',
             [
                 'id'    => (int) $payload['id'],
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
                 'image_path' => $payload['image_path'],
+                'stock' => (int) $payload['stock'],
             ]
         )->rowCount() > 0;
     }
@@ -63,6 +65,13 @@ class Produit extends BaseModel {
             'date_off' => $date_offset,
             'lim' => $limit
         ])->fetchAll();
+    }
+
+    public function lowStockCount(int $threshold): int {
+        return (int) $this->query(
+            'SELECT COUNT(*) FROM produit WHERE deleted_at IS NULL AND stock <= :seuil',
+            ['seuil' => max(0, $threshold)]
+        )->fetchColumn();
     }
 
     public function softDelete(int $id, int $deletedBy): bool {
@@ -160,7 +169,8 @@ class Produit extends BaseModel {
     public static function normalizeInput($data): array {
         $label = is_array($data) ? ($data['label'] ?? '') : ($data->label ?? '');
         $prix = is_array($data) ? ($data['prix'] ?? '') : ($data->prix ?? '');
-        return ['label' => trim((string) $label), 'prix' => trim((string) $prix)];
+        $stock = is_array($data) ? ($data['stock'] ?? 0) : ($data->stock ?? 0);
+        return ['label' => trim((string) $label), 'prix' => trim((string) $prix), 'stock' => trim((string) $stock)];
     }
 
     public function validateInput(array $payload): array {
@@ -174,6 +184,10 @@ class Produit extends BaseModel {
         }
         if ($prix === '' || !is_numeric($prix) || !is_finite((float) $prix) || (float) $prix < 0) {
             $errors['prix'] = 'Saisissez un prix valide supérieur ou égal à 0.';
+        }
+        $stock = filter_var($payload['stock'] ?? null, FILTER_VALIDATE_INT);
+        if ($stock === false || $stock === null || $stock < 0 || $stock > 1000000000) {
+            $errors['stock'] = 'Saisissez une quantité entière comprise entre 0 et 1 000 000 000.';
         }
         return $errors;
     }
@@ -190,6 +204,15 @@ class Produit extends BaseModel {
         }
 
         $filters = is_array($payload['filters'] ?? null) ? $payload['filters'] : [];
+        if ((string) ($filters['stock_bas'] ?? '') === '1') {
+            $threshold = filter_var($filters['seuil'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0, 'max_range' => 1000000000],
+            ]);
+            if ($threshold !== false && $threshold !== null) {
+                $whereParts[] = 'p.stock <= :seuil_stock';
+                $params[':seuil_stock'] = $threshold;
+            }
+        }
         $categoryId = filter_var($filters['categorie_id'] ?? null, FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1],
         ]);
@@ -232,7 +255,7 @@ class Produit extends BaseModel {
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
         $sqlMostSold = $this->getMostSoldQuery();
-        $sql = "SELECT p.id, p.label, p.prix, p.image_path,
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path, p.stock,
                        (SELECT GROUP_CONCAT(c.label, ', ')
                         FROM categorie_produit cp
                         INNER JOIN categorie c ON c.id = cp.categorie_id

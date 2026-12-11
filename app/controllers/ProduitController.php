@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Categorie;
+use app\models\Parametre;
 use app\models\Produit;
 use DateTimeImmutable;
 use flight\Engine;
@@ -109,8 +110,19 @@ class ProduitController {
         if ($user === null) return;
 
         $categories = (new Categorie())->all();
-        $params = ListHelper::parse($_GET, ['categorie_id', 'prix_min', 'prix_max'], 'id', 'desc', 9, 45);
+        $params = ListHelper::parse($_GET, ['categorie_id', 'prix_min', 'prix_max', 'stock_bas', 'seuil'], 'id', 'desc', 9, 45);
         $filters = $params['filters'];
+        if ((string) ($filters['stock_bas'] ?? '') === '1') {
+            $threshold = filter_var($filters['seuil'] ?? null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0, 'max_range' => 1000000000],
+            ]);
+            $filters['stock_bas'] = '1';
+            $filters['seuil'] = $threshold === false || $threshold === null
+                ? (new Parametre())->getInt('seuil_stock_bas', 5)
+                : $threshold;
+        } else {
+            unset($filters['stock_bas'], $filters['seuil']);
+        }
         $categoryIds = array_map(static function (array $category): int {
             return (int) $category['id'];
         }, $categories);
@@ -162,6 +174,7 @@ class ProduitController {
             'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
+            'stock_threshold' => (new Parametre())->getInt('seuil_stock_bas', 5),
             'message' => $_SESSION['produit_message'] ?? null,
             'error' => $_SESSION['produit_error'] ?? null,
             'csrf_token' => $this->trashCsrfToken(),

@@ -162,9 +162,14 @@ class CommandeController {
         if ($user === null) return;
 
         $clients = (new Client())->all();
-        $params = ListHelper::parse($this->app->request()->query->getData(), ['client_id', 'date_min', 'date_max', 'statut'], 'date_commande', 'desc', 15, 100);
+        $params = ListHelper::parse($this->app->request()->query->getData(), ['client_id', 'date_min', 'date_max', 'statut', 'retard'], 'date_commande', 'desc', 15, 100);
         // var_dump($params);
         $filters = $params['filters'];
+        if ((string) ($filters['retard'] ?? '') === '1') {
+            $filters['retard'] = '1';
+        } else {
+            unset($filters['retard']);
+        }
         $clientIds = array_map(static function (array $client): int {
             return (int) $client['id'];
         }, $clients);

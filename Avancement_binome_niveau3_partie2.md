@@ -69,11 +69,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Aseuil déflerte de stock bas, avec un ini | [x] | 2026-12-11 | ETU004086 |
+| Alerte de commandes en retard | [x] | 2026-12-11 | ETU004086 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 2026-12-11 | ETU004086 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 2026-12-11 | ETU004086 |
+| Calcul des alertes réalisé côté base de données | [x] | 2026-12-11 | ETU004086 |
 
 **Définitions retenues :**
 
@@ -183,7 +183,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2026-12-11 | 4h | 1h | 3h | … |
 
 ---
 
@@ -191,8 +191,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Journal |
+| Membre 2 (ETU 2) | Corbeille |
 
 ---
 

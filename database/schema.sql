@@ -48,12 +48,18 @@ CREATE TABLE produit (
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
     image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg',
+    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     deleted_at TEXT DEFAULT NULL,
     deleted_by INTEGER DEFAULT NULL,
     FOREIGN KEY (deleted_by) REFERENCES user(id)
 );
 
 CREATE INDEX idx_produit_deleted_at ON produit(deleted_at);
+
+CREATE TABLE parametre (
+    cle TEXT PRIMARY KEY,
+    valeur TEXT NOT NULL
+);
 
 CREATE TABLE statut (
     id INTEGER PRIMARY KEY,
