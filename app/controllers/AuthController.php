@@ -7,6 +7,8 @@ use app\models\User;
 use app\models\UserRole;
 use app\middlewares\AuthMiddleware;
 use app\models\Jeton;
+use app\models\EmailVerificationToken;
+use app\services\EmailVerificationService;
 use app\utils\MailWrapper;
 use DateTimeImmutable;
 use Flight;
@@ -87,6 +89,14 @@ class AuthController {
             ]);
             return;
         }
+        if ($user['email_verified_at'] === null) {
+            $this->app->render('auth/login.twig', [
+                'input' => $input,
+                'error' => 'Vérifiez votre adresse e-mail avant de vous connecter.',
+                'email_verification_required' => true,
+            ]);
+            return;
+        }
         if ($user['actif'] == 0) {
             $this->app->render('auth/login.twig', [
                 'input' => $input,
@@ -107,6 +117,68 @@ class AuthController {
         $this->app->render('auth/forgot.twig', [
             'input' => [],
             'error' => $message
+        ]);
+    }
+
+    public function verifyEmailForm(): void {
+        $message = $_SESSION['verification_message'] ?? null;
+        unset($_SESSION['verification_message']);
+        $email = $_SESSION['verification_email'] ?? '';
+        unset($_SESSION['verification_email']);
+
+        $token = trim((string) ($this->app->request()->query->token ?? ''));
+        $tokenModel = new EmailVerificationToken();
+        $valid = $token !== '' && $tokenModel->findValid($token) !== null;
+
+        $this->app->render('auth/verify_email.twig', [
+            'token' => $token,
+            'valid_token' => $valid,
+            'resend_form' => !$valid,
+            'input' => ['email' => $email],
+            'message' => $message,
+            'error' => $token !== '' && !$valid
+                ? 'Ce lien est invalide ou a expiré. Vous pouvez en demander un nouveau.'
+                : null,
+        ]);
+    }
+
+    public function confirmEmail(): void {
+        $token = trim((string) ($this->app->request()->data->token ?? ''));
+        if ($token !== '' && (new EmailVerificationToken())->confirm($token)) {
+            $_SESSION['auth_message'] = 'Votre adresse e-mail est vérifiée. Votre compte restera en attente d’activation par un administrateur.';
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $this->app->render('auth/verify_email.twig', [
+            'token' => '',
+            'valid_token' => false,
+            'resend_form' => true,
+            'input' => [],
+            'error' => 'Ce lien est invalide, a expiré ou a déjà été utilisé. Demandez-en un nouveau.',
+        ]);
+    }
+
+    public function resendEmailVerification(): void {
+        $email = mb_strtolower(trim((string) ($this->app->request()->data->email ?? '')));
+        $userModel = new User();
+        $user = $userModel->findByEmail($email) ?? $userModel->findByPendingEmail($email);
+
+        if ($user !== null && ($user['email_verified_at'] === null || $user['pending_email'] !== null)) {
+            $destination = $user['pending_email'] ?? $user['email'];
+            (new EmailVerificationService())->send(
+                (int) $user['id'],
+                (string) $destination,
+                trim($user['prenom'] . ' ' . $user['nom'])
+            );
+        }
+
+        $this->app->render('auth/verify_email.twig', [
+            'token' => '',
+            'valid_token' => false,
+            'resend_form' => true,
+            'input' => [],
+            'message' => 'Si une vérification est nécessaire pour cette adresse, un lien sera envoyé.',
         ]);
     }
 
@@ -222,11 +294,14 @@ class AuthController {
         $input = [
             'nom' => trim((string) ($requestData->nom ?? '')),
             'prenom' => trim((string) ($requestData->prenom ?? '')),
-            'email' => trim((string) ($requestData->email ?? '')),
+            'email' => mb_strtolower(trim((string) ($requestData->email ?? ''))),
             'password' => (string) ($requestData->password ?? ''),
             'confirm' => (string) ($requestData->confirm ?? ''),
         ];
         $errors = $userModel->validateInput($input);
+        if ($errors === null && $userModel->emailIsInUse($input['email'])) {
+            $errors = ['email' => 'Cette adresse e-mail est déjà utilisée.'];
+        }
 
         if ($errors !== null) {
             $this->app->render('auth/signup.twig', [
@@ -239,10 +314,17 @@ class AuthController {
         }
         unset($input['confirm']);
         $input['password_hash'] = password_hash($input['password'], PASSWORD_DEFAULT);
-        $userModel->create($input);
-
-        $_SESSION['auth_message'] = 'Votre inscription a bien été prise en compte. Attendez l’activation de votre compte par un administrateur avant de vous connecter.';
-        $this->app->redirect('/login');
+        $userId = $userModel->create($input);
+        $_SESSION['verification_email'] = $input['email'];
+        $sent = (new EmailVerificationService())->send(
+            $userId,
+            $input['email'],
+            trim($input['prenom'] . ' ' . $input['nom'])
+        );
+        $_SESSION['verification_message'] = $sent
+            ? 'Un lien de vérification a été envoyé à votre adresse e-mail.'
+            : 'Votre compte est créé, mais le lien n’a pas pu être envoyé. Vous pouvez demander un nouvel envoi ci-dessous.';
+        $this->app->redirect('/verify-email');
     }
 
     private function createSession(int $userId) {

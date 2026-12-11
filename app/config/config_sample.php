@@ -78,7 +78,7 @@ return [
 
 		'upload' => '/uploads/products',
 
-		// Public application URL used to build absolute password-reset links.
+		// Public application URL used to build absolute account verification and password-reset links.
 		'app_url' => 'http://localhost:8000',
 
 	// Google OAuth Credentials

@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\middlewares\AuthMiddleware;
 use app\models\Session;
 use app\models\User;
+use app\services\EmailVerificationService;
 use flight\Engine;
 use flight\util\Collection;
 
@@ -216,6 +217,26 @@ class ProfileController {
         }
         if ($emailOnly && $userModel->emailExistsForAnotherUser($email, (int) $user['id'])) {
             $this->finish(['email_error' => 'Cette adresse e-mail est déjà utilisée.'], $section);
+            return;
+        }
+
+        if ($emailOnly && $email === $account['email']) {
+            $this->finish(['email_error' => 'Saisissez une adresse différente de votre adresse actuelle.'], $section);
+            return;
+        }
+
+        if ($emailOnly) {
+            $userModel->setPendingEmail((int) $user['id'], $email);
+            $sent = (new EmailVerificationService())->send(
+                (int) $user['id'],
+                $email,
+                trim($account['prenom'] . ' ' . $account['nom'])
+            );
+
+            $message = $sent
+                ? 'Un lien de confirmation a été envoyé à la nouvelle adresse. Votre adresse actuelle reste utilisée jusqu’à sa confirmation.'
+                : 'La nouvelle adresse reste en attente. L’envoi a échoué ; vous pouvez demander un nouvel envoi depuis la page de vérification.';
+            $this->finish(['email_success' => $message], $section);
             return;
         }
 

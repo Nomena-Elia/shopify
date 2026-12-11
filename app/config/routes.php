@@ -31,6 +31,9 @@ $router->group('', function(Router $router) use ($app) {
 	});
 	$router->get('/reset-password', [AuthController::class, 'resetPasswordForm']);
 	$router->post('/reset-password', [AuthController::class, 'resetPassword']);
+	$router->get('/verify-email', [AuthController::class, 'verifyEmailForm']);
+	$router->post('/verify-email', [AuthController::class, 'confirmEmail']);
+	$router->post('/verify-email/resend', [AuthController::class, 'resendEmailVerification']);
 	$router->get('/forgot', [AuthController::class, 'forgotPasswordForm']);
 	$router->post('/forgot', [AuthController::class, 'forgotPasswordSendEmail']);
 	$router->get('/', [HomeController::class, 'homeNotAuth']);

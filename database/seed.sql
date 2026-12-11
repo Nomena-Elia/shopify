@@ -5,10 +5,10 @@ INSERT INTO user_role (id, label) VALUES
     (3, 'Admin');
 
 -- 2. Comptes de démonstration actifs (mots de passe réservés au développement local)
-INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, actif) VALUES
-    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$pWB1iWUwH3hOMrAbYB7PeujQR3Kc0vo2Q3M9j/hnES2YDyotvC42y', 1, '2026-12-01 08:00:00', 1),
-    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$O35zWUArUUj2Cy4eRrwx5uT98Jb0GLUTjF9zT1YxWn4iuDauXPFBy', 2, '2026-12-01 08:15:00', 1),
-    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$EyAO4uBQVMkG1mjo6XuJbOVrYBLuK1dVGEmhukAZ69dQsdmyOCWVi', 3, '2026-12-01 08:30:00', 1);
+INSERT INTO user (id, nom, prenom, email, password_hash, role_id, validated_at, email_verified_at, actif) VALUES
+    (1, 'Rakoto', 'Nantenaina', 'employe@shopit.local', '$2y$12$pWB1iWUwH3hOMrAbYB7PeujQR3Kc0vo2Q3M9j/hnES2YDyotvC42y', 1, '2026-12-01 08:00:00', '2026-12-01 08:00:00', 1),
+    (2, 'Andria', 'Miora', 'gestionnaire@shopit.local', '$2y$12$O35zWUArUUj2Cy4eRrwx5uT98Jb0GLUTjF9zT1YxWn4iuDauXPFBy', 2, '2026-12-01 08:15:00', '2026-12-01 08:15:00', 1),
+    (3, 'Rabe', 'Hery', 'admin@shopit.local', '$2y$12$EyAO4uBQVMkG1mjo6XuJbOVrYBLuK1dVGEmhukAZ69dQsdmyOCWVi', 3, '2026-12-01 08:30:00', '2026-12-01 08:30:00', 1);
 
 -- 2.1 Statuts de commande
 INSERT OR IGNORE INTO statut (id, code, label) VALUES

@@ -30,6 +30,11 @@
                     {{ error }}
                 </div>
             {% endif %}
+            {% if email_verification_required %}
+                <p class="bo-footer-note">
+                    <a href="/verify-email">Renvoyer le lien de vérification</a>
+                </p>
+            {% endif %}
 
             <form class="bo-form" method="POST" action="/login" novalidate>
                 <div class="bo-field">
