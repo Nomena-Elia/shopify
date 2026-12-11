@@ -8,6 +8,7 @@ use app\models\UserRole;
 use app\middlewares\AuthMiddleware;
 use app\models\Jeton;
 use app\models\EmailVerificationToken;
+use app\models\AuditLog;
 use app\services\EmailVerificationService;
 use app\utils\MailWrapper;
 use DateTimeImmutable;
@@ -76,13 +77,22 @@ class AuthController {
     }
 
     public function login() {
-        $email = $this->app->request()->data->email;
-        $password = $this->app->request()->data->password;
+        $email = mb_strtolower(trim((string) ($this->app->request()->data->email ?? '')));
+        $password = (string) ($this->app->request()->data->password ?? '');
         $input['email'] = $email;
         $input['password'] = $password;
         $userModel = new User();
         $user = $userModel->findByEmail($email);
         if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+            (new AuditLog())->record(
+                'login_failed',
+                null,
+                false,
+                'user',
+                $user['id'] ?? null,
+                'Identifiants invalides.',
+                mb_substr(mb_strtolower(trim((string) $email)), 0, 255)
+            );
             $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Email ou mot de passe invalide'
@@ -90,6 +100,15 @@ class AuthController {
             return;
         }
         if ($user['email_verified_at'] === null) {
+            (new AuditLog())->record(
+                'login_failed',
+                null,
+                false,
+                'user',
+                (int) $user['id'],
+                'Adresse e-mail non vérifiée.',
+                (string) $user['email']
+            );
             $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Vérifiez votre adresse e-mail avant de vous connecter.',
@@ -98,6 +117,15 @@ class AuthController {
             return;
         }
         if ($user['actif'] == 0) {
+            (new AuditLog())->record(
+                'login_failed',
+                null,
+                false,
+                'user',
+                (int) $user['id'],
+                'Compte inactif.',
+                (string) $user['email']
+            );
             $this->app->render('auth/login.twig', [
                 'input' => $input,
                 'error' => 'Compte inactif'

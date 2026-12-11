@@ -7,6 +7,7 @@
 	<nav id="menu" data-user-id="{{ user.id }}" aria-label="Menu principal"></nav>
 	{% if user.role_label == 'Admin' %}
 		<a class="sidebar-link sidebar-admin-link" href="/admin/dashboard">Tableau de bord</a>
+		<a class="sidebar-link sidebar-admin-link" href="/admin/journal">Journal des actions</a>
 	{% endif %}
 
 	<div class="sidebar-account">

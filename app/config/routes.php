@@ -2,6 +2,7 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AdminController;
+use app\controllers\AuditLogController;
 use app\controllers\AuthController;
 use app\controllers\CommandeController;
 use app\controllers\ClientController;
@@ -54,6 +55,10 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('/admin/comptes', function(Router $router) {
 		$router->get('/', [AdminController::class, 'comptes']);
 		$router->post('/@id:[0-9]+/statut', [AdminController::class, 'updateAccountState']);
+		$router->post('/@id:[0-9]+/role', [AdminController::class, 'updateAccountRole']);
+	}, [AuthMiddleware::handle(['Admin'])]);
+	$router->group('/admin/journal', function(Router $router) {
+		$router->get('/', [AuditLogController::class, 'index']);
 	}, [AuthMiddleware::handle(['Admin'])]);
 	$router->group('/admin/dashboard', function(Router $router) {
 		$router->get('/', [AdminController::class, 'dashboard']);

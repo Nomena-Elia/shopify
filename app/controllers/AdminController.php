@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Commande;
+use app\models\AuditLog;
 use app\models\User;
 use app\models\UserRole;
 use flight\Engine;
@@ -56,6 +57,9 @@ class AdminController {
 
         $flash = $_SESSION['admin_account_flash'] ?? null;
         unset($_SESSION['admin_account_flash']);
+        if (empty($_SESSION['admin_csrf_token'])) {
+            $_SESSION['admin_csrf_token'] = bin2hex(random_bytes(32));
+        }
 
         $this->app->render('admin/compte.twig', [
             'user' => $user,
@@ -75,6 +79,7 @@ class AdminController {
             'last_item' => min($params['offset'] + $params['per_page'], $total),
             'message' => $flash['message'] ?? null,
             'message_type' => $flash['type'] ?? 'success',
+            'csrf_token' => $_SESSION['admin_csrf_token'],
         ]);
     }
 
@@ -190,6 +195,14 @@ class AdminController {
         }
 
         $data = $this->app->request()->data;
+        if (!$this->validAdminCsrf((string) ($data->csrf_token ?? ''))) {
+            $_SESSION['admin_account_flash'] = [
+                'message' => 'La requête a expiré. Rechargez la page et réessayez.',
+                'type' => 'error',
+            ];
+            $this->app->redirect('/admin/comptes/');
+            return;
+        }
         $activeValue = (string) ($data->active ?? '');
         if (!in_array($activeValue, ['0', '1'], true)) {
             $_SESSION['admin_account_flash'] = [
@@ -203,6 +216,16 @@ class AdminController {
             ];
         } else {
             $result = (new User())->setActiveState($id, $activeValue === '1');
+            if ($result === 'updated') {
+                (new AuditLog())->record(
+                    'account_status_changed',
+                    $currentUser,
+                    true,
+                    'user',
+                    $id,
+                    'Compte ' . ($activeValue === '1' ? 'activé.' : 'désactivé.')
+                );
+            }
             $messages = [
                 'updated' => [
                     'message' => $activeValue === '1'
@@ -228,6 +251,51 @@ class AdminController {
 
         $query = $this->listQuery($data);
         $this->app->redirect('/admin/comptes/?' . http_build_query($query));
+    }
+
+    public function updateAccountRole(int $id): void {
+        $currentUser = AuthMiddleware::currentUser();
+        if ($currentUser === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $data = $this->app->request()->data;
+        if (!$this->validAdminCsrf((string) ($data->csrf_token ?? ''))) {
+            $_SESSION['admin_account_flash'] = [
+                'message' => 'La requête a expiré. Rechargez la page et réessayez.',
+                'type' => 'error',
+            ];
+            $this->app->redirect('/admin/comptes/');
+            return;
+        }
+
+        $result = (new User())->setRole($id, (int) ($data->role_id ?? 0));
+        if ($result['status'] === 'updated') {
+            (new AuditLog())->record(
+                'user_role_changed',
+                $currentUser,
+                true,
+                'user',
+                $id,
+                'Rôle modifié de ' . $result['old_role'] . ' vers ' . $result['new_role'] . '.'
+            );
+        }
+
+        $messages = [
+            'updated' => ['message' => 'Le rôle du compte a été modifié.', 'type' => 'success'],
+            'unchanged' => ['message' => 'Le compte possède déjà ce rôle.', 'type' => 'success'],
+            'not_found' => ['message' => 'Compte introuvable.', 'type' => 'error'],
+            'invalid_role' => ['message' => 'Le rôle sélectionné est invalide.', 'type' => 'error'],
+            'last_admin' => ['message' => 'Impossible de retirer le rôle au dernier administrateur actif.', 'type' => 'error'],
+        ];
+        $_SESSION['admin_account_flash'] = $messages[$result['status']];
+        $this->app->redirect('/admin/comptes/?' . http_build_query($this->listQuery($data)));
+    }
+
+    private function validAdminCsrf(string $token): bool {
+        $expected = $_SESSION['admin_csrf_token'] ?? '';
+        return is_string($expected) && $expected !== '' && hash_equals($expected, $token);
     }
 
     private function listQuery(object $data): array {

@@ -42,9 +42,12 @@ L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fich
 sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
 sqlite3 storage/shopify.db < database/migrations/20261211_add_commande_statut_user.sql
 sqlite3 storage/shopify.db < database/migrations/20261211_add_product_trash.sql
+sqlite3 storage/shopify.db < database/migrations/20261211_convert_otp_to_reset_tokens.sql
+sqlite3 storage/shopify.db < database/migrations/20261211_add_email_verification.sql
+sqlite3 storage/shopify.db < database/migrations/20261211_add_audit_log.sql
 ```
 
-Les comptes déjà présents sont considérés comme vérifiés par la seconde migration afin de préserver leur accès.
+Les comptes déjà présents sont considérés comme vérifiés par la deuxième migration afin de préserver leur accès. La troisième migration enrichit les tables `audit_action` et `audit_log` et conserve les entrées de journal déjà présentes.
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
 

@@ -83,7 +83,23 @@
                             <td>{{ account.nom }}</td>
                             <td>{{ account.prenom }}</td>
                             <td><a class="client-email" href="mailto:{{ account.email }}">{{ account.email }}</a></td>
-                            <td>{{ account.role_label|default('Sans rôle') }}</td>
+                            <td>
+                                <form action="/admin/comptes/{{ account.id }}/role" method="post" class="flex flex-wrap items-center gap-2">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="page" value="{{ page }}">
+                                    <input type="hidden" name="per_page" value="{{ per_page }}">
+                                    <input type="hidden" name="sort" value="{{ sort }}">
+                                    <input type="hidden" name="dir" value="{{ dir }}">
+                                    <input type="hidden" name="q" value="{{ q }}">
+                                    <input type="hidden" name="status" value="{{ status }}">
+                                    <select name="role_id" aria-label="Rôle de {{ account.prenom }} {{ account.nom }}">
+                                        {% for role in roles %}
+                                            <option value="{{ role.id }}" {{ account.role_id == role.id ? 'selected' : '' }}>{{ role.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="client-view-button" type="submit">Modifier le rôle</button>
+                                </form>
+                            </td>
                             <td>
                                 <span class="account-status {{ account.actif ? 'is-active' : 'is-inactive' }}">
                                     {{ account.actif ? 'Actif' : 'Inactif' }}
@@ -94,6 +110,7 @@
                                     <span class="account-current">Compte actuel</span>
                                 {% else %}
                                     <form action="/admin/comptes/{{ account.id }}/statut" method="post" onsubmit="{{ account.actif ? 'return confirm(\'Désactiver ce compte ?\');' : '' }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                         <input type="hidden" name="active" value="{{ account.actif ? '0' : '1' }}">
                                         <input type="hidden" name="page" value="{{ page }}">
                                         <input type="hidden" name="per_page" value="{{ per_page }}">
