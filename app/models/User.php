@@ -199,6 +199,51 @@ class User extends BaseModel {
         return $stmt->rowCount() > 0 ? 'updated' : 'unchanged';
     }
 
+    public function setRole(int $id, int $roleId): array {
+        $user = $this->find($id);
+        $role = (new UserRole($this->db))->find($roleId);
+        if ($user === null) {
+            return ['status' => 'not_found'];
+        }
+        if ($role === null) {
+            return ['status' => 'invalid_role'];
+        }
+        if ((int) $user['role_id'] === $roleId) {
+            return ['status' => 'unchanged'];
+        }
+
+        if (
+            (int) $user['actif'] === 1
+            && ($user['role_label'] ?? '') === 'Admin'
+            && $role['label'] !== 'Admin'
+        ) {
+            $activeAdmins = (int) $this->query(
+                "SELECT COUNT(*)
+                 FROM user u
+                 INNER JOIN user_role r ON r.id = u.role_id
+                 WHERE r.label = 'Admin' AND u.actif = 1 AND u.id != :id",
+                ['id' => $id]
+            )->fetchColumn();
+            if ($activeAdmins === 0) {
+                return ['status' => 'last_admin'];
+            }
+        }
+
+        $updated = $this->query(
+            'UPDATE user SET role_id = :role_id WHERE id = :id AND role_id != :role_id',
+            ['role_id' => $roleId, 'id' => $id]
+        )->rowCount();
+        if ($updated !== 1) {
+            return ['status' => 'unchanged'];
+        }
+
+        return [
+            'status' => 'updated',
+            'old_role' => (string) $user['role_label'],
+            'new_role' => (string) $role['label'],
+        ];
+    }
+
     protected function resolveOrderBy(array $payload): string {
         $sortKey = (string) ($payload['sort'] ?? 'id');
         $column = $this->allowedSorts[$sortKey] ?? 'u.id';

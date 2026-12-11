@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | En cours | … |
 | 2 | Vérification de l'adresse e-mail | Terminé | 2026-12-11 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé | 2026-12-11 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -92,19 +92,21 @@ Le jeton de verification est hache en SHA-256 et expire apres 24 heures ; il n'e
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Tables `audit_action` et `audit_log` structurées dans le schéma | [x] | 2026-12-11 | ETU004045 |
+| Connexions échouées enregistrées | [x] | 2026-12-11 | ETU004045 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 2026-12-11 | ETU004045 |
+| Changements de rôle enregistrés | [x] | 2026-12-11 | ETU004045 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | ETU004045 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | ETU004045 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | ETU004045 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Échec de connexion | Détecter les tentatives d'accès non autorisées sans enregistrer le mot de passe saisi. |
+| Suppression logique ou définitive d'un client, vidage et restauration de la corbeille | Tracer les opérations susceptibles de supprimer ou modifier des données métier. |
+| Changement de rôle ou de statut d'un compte | Suivre les modifications de privilèges et d'accès. |
 
 ---
 
@@ -159,6 +161,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1 | Copilot | Remplacer le code OTP par un lien à jeton et adapter la base | Vérifications PHP, Twig et SQLite (expiration, usage unique, migration) | Le code reste à relire et à expliquer par les deux membres |
 | Étape 2 | Copilot | Ajouter la vérification d'adresse e-mail à l'inscription et au changement d'adresse | Lint PHP, rendu Twig et tests SQLite des jetons/migrations | Le code reste à relire et à expliquer par les deux membres |
+| Étape 3 | Copilot | Structurer les tables d'audit, enregistrer les actions sensibles et ajouter le journal administrateur | Lint PHP, exécution SQLite du schéma, tests d'écriture, filtres, pagination et migration | Le code reste à relire et à expliquer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
