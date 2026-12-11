@@ -15,6 +15,7 @@ CREATE TABLE user (
     role_id INTEGER DEFAULT 1, -- Employe
     validated_at TEXT DEFAULT NULL,
     actif INTEGER DEFAULT 0,
+    avatar_path TEXT DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES user_role(id)
 );
 
@@ -144,3 +145,5 @@ JOIN commande_details cd ON p.id = cd.produit_id
 JOIN commande c ON c.id = cd.commande_id
 GROUP BY p.id  
 ORDER BY qte DESC;
+
+prqe ptdo mvnx eiic

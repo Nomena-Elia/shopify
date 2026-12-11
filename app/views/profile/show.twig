@@ -12,6 +12,21 @@
 
         <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="profile-summary-title">
             <h2 id="profile-summary-title" class="mb-4 text-lg font-semibold text-slate-900">Mes informations</h2>
+            {% if feedback.photo_success is defined %}<p class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800" role="status">{{ feedback.photo_success }}</p>{% endif %}
+            {% if feedback.photo_error is defined %}<p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ feedback.photo_error }}</p>{% endif %}
+            <div class="mb-5 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+                {% if profile.avatar_path %}
+                    <img src="{{ profile.avatar_path }}" alt="Photo de profil de {{ profile.prenom }} {{ profile.nom }}" class="h-24 w-24 rounded-full border border-slate-200 object-cover">
+                {% else %}
+                    <span class="grid h-24 w-24 place-items-center rounded-full bg-slate-200 text-3xl font-semibold text-slate-600" aria-label="Aucune photo de profil">{{ profile.prenom|slice(0, 1)|upper }}</span>
+                {% endif %}
+                <form action="/profil/photo" method="post" enctype="multipart/form-data" class="space-y-3">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div><label for="avatar" class="mb-1 block text-sm font-medium text-slate-700">Photo de profil</label><input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp" required class="block max-w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700"></div>
+                    <p class="text-xs text-slate-500">JPEG, PNG ou WebP, 5 Mo maximum.</p>
+                    <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Mettre à jour la photo</button>
+                </form>
+            </div>
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
                 <div><dt class="text-slate-500">Prénom</dt><dd class="mt-1 font-medium text-slate-900">{{ profile.prenom }}</dd></div>
                 <div><dt class="text-slate-500">Nom</dt><dd class="mt-1 font-medium text-slate-900">{{ profile.nom }}</dd></div>

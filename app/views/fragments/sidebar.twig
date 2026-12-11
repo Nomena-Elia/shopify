@@ -10,7 +10,11 @@
 	{% endif %}
 
 	<div class="sidebar-account">
-		<span class="sidebar-avatar" aria-hidden="true">{{ user.prenom|slice(0, 1)|upper }}</span>
+		{% if user.avatar_path %}
+			<img class="sidebar-avatar sidebar-avatar-image" src="{{ user.avatar_path }}" alt="Photo de {{ user.prenom }} {{ user.nom }}">
+		{% else %}
+			<span class="sidebar-avatar" aria-hidden="true">{{ user.prenom|slice(0, 1)|upper }}</span>
+		{% endif %}
 		<span class="sidebar-account-copy">
 			<strong>{{ user.prenom }} {{ user.nom }}</strong>
 			<span>{{ user.role_label|default('Employé') }}</span>

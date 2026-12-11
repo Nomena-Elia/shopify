@@ -8,6 +8,7 @@ use app\middlewares\AuthMiddleware;
 use app\models\Session;
 use app\models\User;
 use flight\Engine;
+use flight\util\Collection;
 
 class ProfileController {
     protected Engine $app;
@@ -26,6 +27,8 @@ class ProfileController {
         if (empty($_SESSION['profile_csrf_token'])) {
             $_SESSION['profile_csrf_token'] = bin2hex(random_bytes(32));
         }
+        $feedback = $_SESSION['profile_feedback'] ?? [];
+        unset($_SESSION['profile_feedback']);
         $profile = (new User())->findProfile((int) $user['id']);
         if ($profile === null) {
             $this->app->redirect('/login');
@@ -36,7 +39,87 @@ class ProfileController {
         $this->app->render('profile/show.twig', [
             'user' => $user,
             'profile' => $profile,
+            'csrf_token' => $_SESSION['profile_csrf_token'],
+            'feedback' => $feedback,
         ]);
+    }
+
+    public function updatePhoto(): void {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->redirect('/login');
+            return;
+        }
+        $data = $this->requestData();
+        if (!$this->validCsrfToken((string) ($data['csrf_token'] ?? ''))) {
+            $this->finish(['photo_error' => 'La requête a expiré. Rechargez la page et réessayez.']);
+            return;
+        }
+
+        $upload = $_FILES['avatar'] ?? null;
+        if (!is_array($upload) || ($upload['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            $this->finish(['photo_error' => 'Choisissez une photo avant de continuer.']);
+            return;
+        }
+        if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name'] ?? '')) {
+            $this->finish(['photo_error' => 'Le téléversement a échoué. Réessayez avec une image de 5 Mo maximum.']);
+            return;
+        }
+        if ((int) ($upload['size'] ?? 0) > 5 * 1024 * 1024) {
+            $this->finish(['photo_error' => 'La photo ne doit pas dépasser 5 Mo.']);
+            return;
+        }
+
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($upload['tmp_name']);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $imageInfo = @getimagesize($upload['tmp_name']);
+        if (!isset($extensions[$mime]) || $imageInfo === false || ($imageInfo['mime'] ?? '') !== $mime) {
+            $this->finish(['photo_error' => 'Format invalide. Utilisez une image JPEG, PNG ou WebP.']);
+            return;
+        }
+        if (($imageInfo[0] * $imageInfo[1]) > 25000000) {
+            $this->finish(['photo_error' => 'La résolution de la photo est trop élevée.']);
+            return;
+        }
+
+        $directory = dirname(__DIR__, 2) . '/public/uploads/profiles';
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            $this->finish(['photo_error' => 'Le dossier de stockage des photos est indisponible.']);
+            return;
+        }
+        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        $newPath = '/uploads/profiles/' . $filename;
+        if (!move_uploaded_file($upload['tmp_name'], $directory . '/' . $filename)) {
+            $this->finish(['photo_error' => 'Impossible d’enregistrer la photo sur le serveur.']);
+            return;
+        }
+
+        $userModel = new User();
+        $profile = $userModel->findProfile((int) $user['id']);
+        try {
+            $saved = $profile !== null && $userModel->updateAvatar((int) $user['id'], $newPath);
+        } catch (\Throwable $exception) {
+            $saved = false;
+        }
+        if (!$saved) {
+            @unlink($directory . '/' . $filename);
+            $this->finish(['photo_error' => 'Impossible de mettre à jour la photo du profil.']);
+            return;
+        }
+
+        $this->removeAvatar($profile['avatar_path'] ?? null);
+        $this->finish(['photo_success' => 'Votre photo de profil a été mise à jour.']);
+    }
+
+    private function removeAvatar(?string $path): void {
+        $prefix = '/uploads/profiles/';
+        if ($path === null || strpos($path, $prefix) !== 0 || basename($path) !== substr($path, strlen($prefix))) {
+            return;
+        }
+        $file = dirname(__DIR__, 2) . '/public' . $path;
+        if (is_file($file)) {
+            @unlink($file);
+        }
     }
 
     public function editIdentity(): void {
@@ -197,8 +280,30 @@ class ProfileController {
         $this->finish(['password_success' => 'Votre mot de passe a été modifié. Les autres sessions ont été déconnectées.'], 'mot-de-passe');
     }
 
+    public function verifyCurrentPassword(): void {
+        $user = AuthMiddleware::currentUser();
+        if ($user === null) {
+            $this->app->json(['valid' => false, 'error' => 'Session expirée.'], 401, true, 'utf-8');
+            return;
+        }
+
+        $data = $this->requestData();
+        if (!$this->validCsrfToken((string) ($data['csrf_token'] ?? ''))) {
+            $this->app->json(['valid' => false, 'error' => 'Requête invalide.'], 403, true, 'utf-8');
+            return;
+        }
+
+        $password = (string) ($data['password'] ?? '');
+        $account = (new User())->findProfile((int) $user['id']);
+        $valid = $account !== null && $password !== '' && password_verify($password, (string) $account['password_hash']);
+        $this->app->json(['valid' => $valid], 200, true, 'utf-8');
+    }
+
     private function requestData(): array {
         $data = $this->app->request()->data;
+        if ($data instanceof Collection) {
+            return $data->getData();
+        }
         return is_object($data) ? get_object_vars($data) : (array) $data;
     }
 

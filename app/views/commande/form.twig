@@ -56,7 +56,7 @@
                 <p class="mb-3 min-h-10 text-sm text-red-600 {{ errors.lignes is defined ? '' : 'invisible' }}" role="alert">{{ errors.lignes|default(' ') }}</p>
                 <div id="order-lines" class="space-y-3">
                     {% for ligne in input.lignes %}
-                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
+                        <div class="order-line grid grid-cols-1 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label>
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                                 <div class="relative">
@@ -79,11 +79,11 @@
                                 <span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span>
                                 <input type="text" readonly tabindex="-1" value="{{ ligne.prix is defined ? ligne.prix|number_format(2, ',', ' ') ~ ' MGA' : '' }}" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
                             </label>
-                            <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
-                            <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+                            <div class="text-sm text-slate-600"><span class="mb-1 block text-xs font-medium">Sous-total</span><strong class="line-total block text-slate-900">—</strong></div>
+                            <button type="button" class="remove-order-line self-start rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 sm:mt-5">Retirer</button>
                         </div>
                     {% else %}
-                        <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
+                        <div class="order-line grid grid-cols-1 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                                 <div class="relative">
                                     <input type="hidden" name="lignes[0][produit_id]" class="order-product-id" value="">
@@ -96,8 +96,8 @@
                             </label>
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[0][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
                             <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>
-                            <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
-                            <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+                            <div class="text-sm text-slate-600"><span class="mb-1 block text-xs font-medium">Sous-total</span><strong class="line-total block text-slate-900">—</strong></div>
+                            <button type="button" class="remove-order-line self-start rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 sm:mt-5">Retirer</button>
                         </div>
                     {% endfor %}
                 </div>
@@ -113,7 +113,7 @@
         </form>
 
         <template id="order-line-template">
-            <div class="order-line grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
+            <div class="order-line grid grid-cols-1 items-start gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-[minmax(0,1fr)_7rem_9rem_9rem_auto]">
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Produit</span>
                 <div class="relative">
                     <input type="hidden" name="lignes[__INDEX__][produit_id]" class="order-product-id" value="">
@@ -126,8 +126,8 @@
                 </label>
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Quantité</span><input type="number" name="lignes[__INDEX__][quantite]" min="1" max="999" value="1" required class="order-quantity w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></label>
                 <label><span class="mb-1 block text-xs font-medium text-slate-600">Prix unitaire</span><input type="text" readonly tabindex="-1" value="" placeholder="Auto" class="unit-price w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"></label>
-                <div class="pb-2 text-sm text-slate-600">Sous-total <strong class="line-total block text-slate-900">—</strong></div>
-                <button type="button" class="remove-order-line rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Retirer</button>
+                <div class="text-sm text-slate-600"><span class="mb-1 block text-xs font-medium">Sous-total</span><strong class="line-total block text-slate-900">—</strong></div>
+                <button type="button" class="remove-order-line self-start rounded-lg px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 sm:mt-5">Retirer</button>
             </div>
         </template>
     </div>
