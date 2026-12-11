@@ -6,8 +6,10 @@ use app\models\Session;
 use app\models\User;
 use app\models\UserRole;
 use app\middlewares\AuthMiddleware;
+use app\models\Jeton;
 use app\services\MailService;
 use app\utils\MailWrapper;
+use DateTimeImmutable;
 use Flight;
 use flight\Engine;
 
@@ -101,10 +103,73 @@ class AuthController {
     }
 
     public function forgotPasswordForm() {
+        $message = $_SESSION['forgot_message'] ?? null;
+        unset($_SESSION['forgot_message']);
         $this->app->render('auth/forgot.twig', [
             'input' => [],
-            'error' => null
+            'error' => $message
         ]);
+    }
+
+    public function afterCodeForm() {
+        $otp = $this->app->request()->data->otp;
+        $email = $_SESSION['reset_email'];
+        $userModel = new User();
+        $user = $userModel->findByEmail($email);
+        $userId = (int) $user['id'];
+        if ($user === null) {
+            $this->app->render('auth/otp.twig', [
+                'email' => $email,
+                'error' => "Une erreur s'est produite."
+            ]);
+            return;
+        }
+        $jetonModel = new Jeton();
+        $valid = $jetonModel->validCode($userId, $otp);
+        if ($valid === null) {
+            $this->app->render('auth/otp.twig', [
+                'email' => $user['email'],
+                'error' => "Jeton invalide."
+            ]);
+            return;
+        }
+        $jetonModel->use($valid);
+        // $_SESSION['reset_id'] = $userId;
+        $this->app->render('auth/newpassword.twig');
+    }
+
+    public function resetPassword() {
+        $payload = [];
+        $email = $_SESSION['reset_email'];
+        if (!isset($email)) {
+            $_SESSION['forgot_message'] = 'Une erreur est survenue, veuillez reessayer';
+            $this->app->redirect('/forgot');
+            return;
+        }
+
+        $payload['password'] = $this->app->request()->data->password;
+        $payload['confirm'] = $this->app->request()->data->confirm;
+        $userModel = new User();
+        $user = $userModel->findByEmail($email);
+        if ($user === null) {
+            $_SESSION['forgot_message'] = 'Une erreur est survenue, veuillez reessayer';
+            $this->app->redirect('/forgot');
+            return;
+        }
+        $errors = $userModel->validateInput($payload, true);
+        if ($errors !== null) {
+            $this->app->render('auth/newpassword.twig', [
+                'input' => $payload,
+                'errors' => $errors
+            ]);
+            return;
+        }
+        $data = [];
+        $data['id'] = $user['id'];
+        $data['password_hash'] = password_hash($payload['password'], PASSWORD_DEFAULT);
+        $userModel->updatePassword($data);
+        $_SESSION['auth_message'] = 'Votre mot de passe a ete reinitialise';
+        $this->app->redirect('/login');
     }
 
     public function forgotPasswordSendEmail() {
@@ -122,7 +187,7 @@ class AuthController {
         $mail->toEmail = $user['email'];
         $mail->toName = $user['nom'] . $user['prenom'];
         $otp = MailService::generateOTP();
-        $mail->buildBody($otp);
+        $mail->buildBody($otp, Jeton::$EXPIRATION_DURATION);
         $sent = Flight::mailer()->send($mail);
         if (!$sent) {
             $this->app->render('auth/forgot.twig', [
@@ -131,8 +196,18 @@ class AuthController {
             ]);
             return;
         }
+        $jeton = new Jeton();
+        $jeton->invalidateAll($user['id']);
+        $payload = [
+            'code_hash' => hash_hmac('sha256', $otp, Flight::get('secret')),
+            'expires_at' => new DateTimeImmutable()->modify("+" . Jeton::$EXPIRATION_DURATION . " minutes")->format('Y-m-d H:i:s'),
+            'user_id' => $user['id']
+        ];
+        $jeton->create($payload);
+        $_SESSION['reset_email'] = $email;
         $this->app->render('auth/otp.twig', [
-            'message' => 'Code a 6 chiffres envoye a ' . $user['email']
+            'message' => 'Code a 6 chiffres envoye a ' . $user['email'],
+            'email' => $user['email']
         ]);
     }
 

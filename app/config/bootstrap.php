@@ -60,6 +60,7 @@ $router = $app->router();
 require __DIR__. '/../../vendor/autoload.php';
 
 Flight::set('upload', $config['upload']);
+Flight::set('secret', $emailConf['hash.secret']);
 
 Flight::set('flight.views.path', __DIR__. '/../views');
 

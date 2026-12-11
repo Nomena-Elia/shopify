@@ -29,6 +29,8 @@ $router->group('', function(Router $router) use ($app) {
 		$router->get('/403', [ErrorController::class, 'show403']);
 		$router->get('/404', [ErrorController::class, 'show404']);
 	});
+	$router->post('/verify-otp', [AuthController::class, 'afterCodeForm']);
+	$router->post('/reset-password', [AuthController::class, 'resetPassword']);
 	$router->get('/forgot', [AuthController::class, 'forgotPasswordForm']);
 	$router->post('/forgot', [AuthController::class, 'forgotPasswordSendEmail']);
 	$router->get('/', [HomeController::class, 'homeNotAuth']);

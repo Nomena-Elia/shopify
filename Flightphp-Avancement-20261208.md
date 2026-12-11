@@ -265,7 +265,7 @@ Lors de la verification de la conception, l'IA a mis user_id dans la table comma
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+
 
 ---
 
