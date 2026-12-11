@@ -35,6 +35,29 @@ class User extends BaseModel {
         return $row ?: null;
     }
 
+    public function findProfile(int $id): ?array {
+        $row = $this->query(
+            'SELECT id, nom, prenom, email, password_hash FROM user WHERE id = :id',
+            ['id' => $id]
+        )->fetch(\PDO::FETCH_ASSOC);
+
+        return $row ?: null;
+    }
+
+    public function emailExistsForAnotherUser(string $email, int $userId): bool {
+        return (bool) $this->query(
+            'SELECT 1 FROM user WHERE email = :email AND id != :id LIMIT 1',
+            ['email' => $email, 'id' => $userId]
+        )->fetchColumn();
+    }
+
+    public function updatePersonalInfo(int $id, string $nom, string $prenom, string $email): bool {
+        return $this->query(
+            'UPDATE user SET nom = :nom, prenom = :prenom, email = :email WHERE id = :id',
+            ['nom' => $nom, 'prenom' => $prenom, 'email' => $email, 'id' => $id]
+        )->rowCount() > 0;
+    }
+
     public function all(): array {
         $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.role_id,
                    u.validated_at, u.actif, r.label AS role_label

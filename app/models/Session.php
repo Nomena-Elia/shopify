@@ -65,6 +65,13 @@ class Session extends BaseModel {
         return $this->query('DELETE FROM session WHERE id = :id', ['id' => $id])->rowCount() > 0;
     }
 
+    public function deleteOtherSessions(int $userId, int $currentSessionId): int {
+        return $this->query(
+            'DELETE FROM session WHERE user_id = :user_id AND id != :current_session_id',
+            ['user_id' => $userId, 'current_session_id' => $currentSessionId]
+        )->rowCount();
+    }
+
     public function deleteExpired(string $nowUtc): int {
         return $this->query(
             'DELETE FROM session WHERE duration IS NOT NULL AND duration <= :now',

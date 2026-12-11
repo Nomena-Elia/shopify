@@ -178,11 +178,28 @@ class ClientController {
             return;
         }
 
+        $params = ListHelper::parse($_GET, [], 'date_commande', 'desc', 15, 100);
+        $params['filters'] = ['client_id' => $id];
+        $result = $commande->listPaginated($params);
+        $total = (int) $result['total'];
+        $pageCount = max(1, (int) ceil($total / $params['per_page']));
+        if ($params['page'] > $pageCount) {
+            $params['page'] = $pageCount;
+            $params['offset'] = ($pageCount - 1) * $params['per_page'];
+            $result = $commande->listPaginated($params);
+        }
+
         $payload = [
             'user'      => $currentUser,
             // 'menus'     => $this->menuModel->menuTreeByRole((int) $currentUser['role_id']),
             'client'    => $client,
-            'commandes' => $commande->byClient($id),
+            'commandes' => $result['items'],
+            'total' => $total,
+            'page' => $params['page'],
+            'per_page' => $params['per_page'],
+            'page_count' => $pageCount,
+            'first_item' => $total === 0 ? 0 : $params['offset'] + 1,
+            'last_item' => min($params['offset'] + $params['per_page'], $total),
         ];
 
         $this->app->render('client/show.twig', $payload);

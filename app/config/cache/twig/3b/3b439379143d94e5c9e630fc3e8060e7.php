@@ -38,6 +38,7 @@ class __TwigTemplate_2036e4551113c1188936f90528f3d8f4 extends Template
 
         $this->blocks = [
             'content' => [$this, 'block_content'],
+            'scripts' => [$this, 'block_scripts'],
         ];
     }
 
@@ -89,7 +90,11 @@ class __TwigTemplate_2036e4551113c1188936f90528f3d8f4 extends Template
         // line 33
         yield "        </main>
     </div>
-</body>
+    ";
+        // line 35
+        yield from $this->unwrap()->yieldBlock('scripts', $context, $blocks);
+        // line 36
+        yield "</body>
 </html>";
         return; yield;
     }
@@ -112,6 +117,16 @@ class __TwigTemplate_2036e4551113c1188936f90528f3d8f4 extends Template
                     <div class=\"app-divider\" aria-hidden=\"true\"></div>
                 </section>
             ";
+        return; yield;
+    }
+
+    // line 35
+    /**
+     * @return iterable<null|scalar|\Stringable>
+     */
+    public function block_scripts(array $context, array $blocks = []): iterable
+    {
+        $macros = $this->macros;
         return; yield;
     }
 
@@ -144,7 +159,7 @@ class __TwigTemplate_2036e4551113c1188936f90528f3d8f4 extends Template
      */
     public function getDebugInfo(): array
     {
-        return array (  110 => 29,  105 => 26,  98 => 25,  90 => 33,  88 => 25,  81 => 21,  75 => 20,  68 => 15,  66 => 14,  56 => 7,  48 => 1,);
+        return array (  124 => 35,  115 => 29,  110 => 26,  103 => 25,  97 => 36,  95 => 35,  91 => 33,  89 => 25,  82 => 21,  76 => 20,  69 => 15,  67 => 14,  57 => 7,  49 => 1,);
     }
 
     public function getSourceContext(): Source

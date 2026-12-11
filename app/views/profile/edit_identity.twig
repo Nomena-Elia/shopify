@@ -1,0 +1,26 @@
+{% extends 'layout/main.twig' %}
+
+{% block title %}Modifier mon identité — SHOP IT{% endblock %}
+
+{% block content %}
+    <div class="app-content mx-auto max-w-3xl space-y-6">
+        <header>
+            <p class="app-eyebrow">SHOP IT / MON PROFIL</p>
+            <h1 id="page-title" class="text-2xl font-bold text-slate-900">Modifier mon nom et prénom</h1>
+            <p class="mt-1 text-sm text-slate-500">Confirmez votre mot de passe actuel pour enregistrer les changements.</p>
+        </header>
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            {% if feedback.info_success is defined %}<p class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800" role="status">{{ feedback.info_success }}</p>{% endif %}
+            {% if feedback.info_error is defined %}<p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ feedback.info_error }}</p>{% endif %}
+            <form action="/profil/informations" method="post" class="space-y-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div><label for="prenom" class="mb-1 block text-sm font-medium text-slate-700">Prénom</label><input type="text" id="prenom" name="prenom" value="{{ profile.prenom }}" maxlength="255" required autocomplete="given-name" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"></div>
+                    <div><label for="nom" class="mb-1 block text-sm font-medium text-slate-700">Nom</label><input type="text" id="nom" name="nom" value="{{ profile.nom }}" maxlength="255" required autocomplete="family-name" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"></div>
+                </div>
+                <div><label for="current_password" class="mb-1 block text-sm font-medium text-slate-700">Mot de passe actuel</label><input type="password" id="current_password" name="current_password" required autocomplete="current-password" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm"></div>
+                <div class="flex gap-3"><a href="/profil" class="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700">Retour au profil</a><button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">Enregistrer</button></div>
+            </form>
+        </section>
+    </div>
+{% endblock %}

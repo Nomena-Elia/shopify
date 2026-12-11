@@ -8,6 +8,7 @@ use app\controllers\ClientController;
 use app\controllers\ErrorController;
 use app\controllers\HomeController;
 use app\controllers\ProduitController;
+use app\controllers\ProfileController;
 use app\middlewares\AuthMiddleware;
 // use App\Middlewares\AuthMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -32,6 +33,15 @@ $router->group('', function(Router $router) use ($app) {
 	$router->group('/home', function(Router $router) use ($app) {
 		$router->get('/', [HomeController::class, 'home']);
 	}, [AuthMiddleware::handle()]);
+	$router->group('/profil', function(Router $router) {
+		$router->get('/', [ProfileController::class, 'show']);
+		$router->get('/modifier-identite', [ProfileController::class, 'editIdentity']);
+		$router->get('/modifier-email', [ProfileController::class, 'editEmail']);
+		$router->get('/modifier-mot-de-passe', [ProfileController::class, 'editPassword']);
+		$router->post('/informations', [ProfileController::class, 'updatePersonalInfo']);
+		$router->post('/email', [ProfileController::class, 'updateEmail']);
+		$router->post('/mot-de-passe', [ProfileController::class, 'updatePassword']);
+	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire', 'Employe'])]);
 	$router->group('/admin/comptes', function(Router $router) {
 		$router->get('/', [AdminController::class, 'comptes']);
 		$router->post('/@id:[0-9]+/statut', [AdminController::class, 'updateAccountState']);
