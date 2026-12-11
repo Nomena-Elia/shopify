@@ -48,9 +48,4 @@ class MailService {
             throw $th;
         }
     }
-
-    public static function generateOTP() {
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        return $code;
-    }
 }

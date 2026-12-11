@@ -50,22 +50,24 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 2026-12-10 | ETU004045 |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 2026-12-11 | ETU004045 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 2026-12-11 | ETU004045 |
+| Page de saisie du nouveau mot de passe | [x] | 2026-12-11 | ETU004045 |
+| Jeton à usage unique, invalidé après emploi | [x] | 2026-12-11 | ETU004045 |
+| Message identique que le compte existe ou non | [x] | 2026-12-11 | ETU004045 |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 10 minutes, pour limiter la durée d'utilisation d'un lien intercepté.
+- Jeton stocké en clair ou haché, avec la raison : haché en SHA-256 ; seule la valeur envoyée dans le lien permet de retrouver son empreinte en base.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi réel par SMTP via PHPMailer.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton expire apres 10 minutes afin de reduire le risque si le lien est expose.
+Il n'est accepte qu'une fois : sa consommation et le changement de mot de passe sont atomiques.
+Les anciens jetons sont invalides lors d'une nouvelle demande ou apres la reinitialisation.
 
 ---
 
@@ -155,7 +157,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1 | Copilot | Remplacer le code OTP par un lien à jeton et adapter la base | Vérifications PHP, Twig et SQLite (expiration, usage unique, migration) | Le code reste à relire et à expliquer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

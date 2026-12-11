@@ -61,6 +61,7 @@ require __DIR__. '/../../vendor/autoload.php';
 
 Flight::set('upload', $config['upload']);
 Flight::set('secret', $emailConf['hash.secret']);
+Flight::set('app_url', $config['app_url']);
 
 Flight::set('flight.views.path', __DIR__. '/../views');
 
