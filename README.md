@@ -28,7 +28,7 @@ Le projet utilise SQLite. La configuration par défaut se trouve dans `app/confi
 cp app/config/config_sample.php app/config/config.php
 ```
 
-La clé `app_url` de cette configuration doit contenir l'URL publique de l'application (par exemple `http://localhost:8000` en développement). Elle sert à construire les liens de réinitialisation de mot de passe.
+La clé `app_url` de cette configuration doit contenir l'URL publique de l'application (par exemple `http://localhost:8000` en développement). Elle sert à construire les liens de réinitialisation et de vérification d'adresse e-mail.
 
 Créez ensuite la base et chargez les données de démonstration :
 
@@ -36,7 +36,7 @@ Créez ensuite la base et chargez les données de démonstration :
 php database/install.php
 ```
 
-L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas. Pour une base déjà existante, appliquez les migrations nécessaires depuis `database/migrations/` ; par exemple :
+L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas. Pour une base existante avec l'ancien système OTP, sauvegardez-la puis appliquez les migrations ci-dessous dans l'ordre :
 
 ```bash
 sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
@@ -44,6 +44,8 @@ sqlite3 storage/shopify.db < database/migrations/20261211_add_commande_statut_us
 sqlite3 storage/shopify.db < database/migrations/20261211_add_product_trash.sql
 sqlite3 storage/shopify.db < database/migrations/20261211_add_stock_alerts.sql
 ```
+
+Les comptes déjà présents sont considérés comme vérifiés par la seconde migration afin de préserver leur accès.
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
 
