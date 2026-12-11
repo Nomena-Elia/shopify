@@ -40,6 +40,7 @@ L'installateur applique `database/schema.sql`, puis `database/seed.sql`. Le fich
 
 ```bash
 sqlite3 storage/shopify.db < database/migrations/20261211_add_client_deleted_by.sql
+sqlite3 storage/shopify.db < database/migrations/20261211_add_commande_statut_user.sql
 ```
 
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :

@@ -249,7 +249,8 @@ class CommandeController {
             'total' => $total,
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
             'can_edit' => $this->canEdit($user, $commande),
-            'can_cancel' => ($user['role_label'] ?? '') === 'Gestionnaire' && $commande['statut'] !== 'cancelled',
+            'can_cancel' => ($user['role_label'] ?? '') === 'Gestionnaire'
+                && !in_array($commande['statut'], ['cancelled', 'delivered'], true),
             'message' => $message,
         ]);
         unset($_SESSION['commande_message']);
@@ -310,6 +311,7 @@ class CommandeController {
             'unchanged' => 'La commande possède déjà ce statut.',
             'not_found' => 'Commande introuvable.',
             'invalid' => 'Le statut sélectionné est introuvable.',
+            'delivered_cannot_cancel' => 'Une commande livrée ne peut pas être annulée.',
         ];
         if ($result === 'not_found') {
             $this->app->response()->status(404);
@@ -359,6 +361,7 @@ class CommandeController {
         $data = $this->requestData();
         $input = [
             'id' => $id,
+            'user_id' => (int) $user['id'],
             'client_id' => trim((string) ($data['client_id'] ?? '')),
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
             'statut' => ($user['role_label'] ?? '') === 'Gestionnaire'
@@ -370,6 +373,10 @@ class CommandeController {
         $this->validateHeader($input, $errors);
         if (($user['role_label'] ?? '') === 'Gestionnaire' && !in_array($input['statut'], ['draft', 'validated', 'delivered', 'cancelled'], true)) {
             $errors['statut'] = 'Sélectionnez un statut valide.';
+        }
+        if ($commande['statut'] === 'delivered' && $input['statut'] === 'cancelled') {
+            $errors['statut'] = 'Une commande livrée ne peut pas être annulée.';
+            $input['statut'] = 'delivered';
         }
         $products = (new Produit())->all();
         $existingLines = (new CommandeDetails())->byCommande($id);
@@ -398,13 +405,21 @@ class CommandeController {
         $user = $this->currentUser();
         if (!$this->requireManager($user)) return;
         $commandeModel = new Commande();
-        if ($commandeModel->find($id) === null) {
+        $commande = $commandeModel->find($id);
+        if ($commande === null) {
             $this->app->response()->status(404);
             $this->app->render('errors/404.twig', ['user' => $user, 'message' => 'Commande introuvable.']);
             return;
         }
-        $commandeModel->cancel($id);
-        $_SESSION['commande_message'] = 'La commande a été annulée.';
+        if ($commande['statut'] === 'delivered') {
+            $_SESSION['commande_message'] = 'Une commande livrée ne peut pas être annulée.';
+            $this->app->redirect('/commandes/' . $id);
+            return;
+        }
+        $cancelled = $commandeModel->cancel($id, (int) $user['id']);
+        $_SESSION['commande_message'] = $cancelled
+            ? 'La commande a été annulée.'
+            : 'La commande n’a pas pu être annulée.';
         $this->app->redirect('/commandes/' . $id);
     }
 }

@@ -49,7 +49,7 @@
                         Changer le statut
                         <select name="statut_id" class="rounded-lg border border-slate-300 bg-white px-3 py-2">
                             {% for statut in statuts %}
-                                <option value="{{ statut.id }}" {{ commande.statut_id == statut.id ? 'selected' : '' }}>{{ statut.label }}</option>
+                                <option value="{{ statut.id }}" {{ commande.statut_id == statut.id ? 'selected' : '' }} {{ commande.statut == 'delivered' and statut.code == 'cancelled' ? 'disabled' : '' }}>{{ statut.label }}</option>
                             {% endfor %}
                         </select>
                     </label>
