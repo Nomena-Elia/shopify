@@ -149,7 +149,7 @@ Le jeton de verification est hache en SHA-256 et expire apres 24 heures ; il n'e
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Nomena-Elia/shopify/commit/de9f6aabc52d6e067a2349b744f4eb3b92997330**
 
 ---
 

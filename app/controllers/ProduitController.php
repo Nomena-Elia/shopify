@@ -231,11 +231,16 @@ class ProduitController {
             'user' => $user,
             'produit' => $produit,
             'categories' => $produitModel->getCategories($id),
+            'mouvements_stock' => $produitModel->getStockMovements($id),
             'suggestions' => $produitModel->suggestionsByCategory($id),
             'historique' => $produitModel->getPriceHistory($id),
             'can_manage' => ($user['role_label'] ?? '') === 'Gestionnaire',
+            'stock_threshold' => (new Parametre())->getInt('seuil_stock_bas', 5),
+            'message' => $_SESSION['produit_message'] ?? null,
+            'error' => $_SESSION['produit_error'] ?? null,
             'csrf_token' => $this->trashCsrfToken(),
         ]);
+        unset($_SESSION['produit_message'], $_SESSION['produit_error']);
     }
 
     public function createForm(): void {
@@ -261,6 +266,7 @@ class ProduitController {
             return;
         }
         $input['image_path'] = $imagePath;
+        $input['stock_user_id'] = (int) $user['id'];
         try {
             $id = $produitModel->create($input);
         } catch (\Throwable $exception) {
@@ -295,7 +301,7 @@ class ProduitController {
         $input = Produit::normalizeInput($this->app->request()->data);
         $input['id'] = $id;
         $input['image_path'] = $existing['image_path'];
-        $errors = $produitModel->validateInput($input);
+        $errors = $produitModel->validateInput($input, false);
         $uploadError = null;
         $newImagePath = $this->saveUploadedImage(false, $uploadError);
         if ($uploadError !== null) {
@@ -317,6 +323,43 @@ class ProduitController {
         }
         if ($newImagePath !== null && $existing['image_path'] !== $newImagePath) {
             $this->removeUploadedImage($existing['image_path']);
+        }
+        $this->app->redirect('/produits/' . $id);
+    }
+
+    public function stockMovement(int $id): void {
+        $user = $this->currentUser();
+        if (!$this->requireManager($user)) return;
+        $input = $this->app->request()->data;
+        if (!$this->validTrashCsrfToken((string) ($input->csrf_token ?? ''))) {
+            $_SESSION['produit_error'] = 'La requête a expiré. Rechargez la page et réessayez.';
+            $this->app->redirect('/produits/' . $id);
+            return;
+        }
+
+        $type = (string) ($input->type ?? '');
+        $quantite = filter_var($input->quantite ?? null, FILTER_VALIDATE_INT);
+        $motif = trim((string) ($input->motif ?? ''));
+        if (!in_array($type, ['entree', 'sortie'], true)
+            || $quantite === false
+            || $quantite <= 0
+            || $quantite > 1000000000
+            || $motif === ''
+            || mb_strlen($motif) > 255) {
+            $_SESSION['produit_error'] = 'Saisissez un type, une quantité entière positive et un motif de 255 caractères maximum.';
+            $this->app->redirect('/produits/' . $id);
+            return;
+        }
+
+        $result = (new Produit())->addStockMovement($id, (int) $user['id'], $type, $quantite, $motif);
+        if ($result === 'recorded') {
+            $_SESSION['produit_message'] = 'Le mouvement de stock a été enregistré.';
+        } elseif ($result === 'insufficient_stock') {
+            $_SESSION['produit_error'] = 'Stock insuffisant pour enregistrer cette sortie.';
+        } elseif ($result === 'not_found') {
+            $_SESSION['produit_error'] = 'Ce produit est introuvable.';
+        } else {
+            $_SESSION['produit_error'] = 'Le mouvement de stock n’a pas pu être enregistré.';
         }
         $this->app->redirect('/produits/' . $id);
     }

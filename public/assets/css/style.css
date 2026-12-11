@@ -294,12 +294,19 @@ body.app-page {
 }
 
 .app-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
     display: flex;
-    min-height: 100vh;
+    width: 256px;
+    height: 100vh;
+    height: 100dvh;
     flex-direction: column;
     padding: 28px 18px 18px;
     background: var(--app-ink);
     color: #f7faf9;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .sidebar-brand {
@@ -331,6 +338,8 @@ body.app-page {
 
 #menu {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .sidebar-status {
@@ -503,6 +512,7 @@ body.app-page {
 }
 
 .app-main {
+    grid-column: 2;
     min-width: 0;
 }
 
@@ -930,8 +940,11 @@ body.app-page {
     }
 
     .app-sidebar {
-        min-height: auto;
+        position: static;
+        width: auto;
+        height: auto;
         padding: 18px 16px 14px;
+        overflow: visible;
     }
 
     .sidebar-caption {
@@ -942,6 +955,10 @@ body.app-page {
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
+    }
+
+    #menu {
+        overflow: visible;
     }
 
     .sidebar-item + .sidebar-item {
@@ -970,6 +987,10 @@ body.app-page {
 
     .app-content {
         padding: 34px 20px;
+    }
+
+    .app-main {
+        grid-column: 1;
     }
 
     .client-toolbar {

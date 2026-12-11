@@ -50,13 +50,27 @@ CREATE TABLE produit (
     label VARCHAR(255) NOT NULL,
     prix REAL NOT NULL,
     image_path TEXT NOT NULL DEFAULT 'product-placeholder.jpg',
-    stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
     deleted_at TEXT DEFAULT NULL,
     deleted_by INTEGER DEFAULT NULL,
     FOREIGN KEY (deleted_by) REFERENCES user(id)
 );
 
 CREATE INDEX idx_produit_deleted_at ON produit(deleted_at);
+
+CREATE TABLE mouvement_stock (
+    id INTEGER PRIMARY KEY,
+    produit_id INTEGER NOT NULL,
+    user_id INTEGER,
+    type TEXT NOT NULL CHECK (type IN ('entree', 'sortie')),
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    motif TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (produit_id) REFERENCES produit(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
+
+CREATE INDEX idx_mouvement_stock_produit_date
+    ON mouvement_stock(produit_id, created_at DESC, id DESC);
 
 CREATE TABLE parametre (
     cle TEXT PRIMARY KEY,

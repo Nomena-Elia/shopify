@@ -155,7 +155,7 @@
 - [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [ ] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/Nomena-Elia/shopify/commit/6c647e70ac15d8490cf61492c7ab4b9459997049**
 
 ---
 

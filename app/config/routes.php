@@ -94,6 +94,7 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/', [ProduitController::class, 'store']);
 		$router->get('/@id:[0-9]+/modifier', [ProduitController::class, 'editForm']);
 		$router->post('/@id:[0-9]+/modifier', [ProduitController::class, 'update']);
+		$router->post('/@id:[0-9]+/stock', [ProduitController::class, 'stockMovement']);
 		$router->post('/@id:[0-9]+/supprimer', [ProduitController::class, 'delete']);
 		$router->get('/@id:[0-9]+', [ProduitController::class, 'show']);
 	}, [AuthMiddleware::handle()]);

@@ -38,8 +38,6 @@ php database/install.php
 
 `database/schema.sql` contient le schéma complet de la version actuelle et `database/seed.sql` ses données initiales. L'installateur exécute ces deux fichiers dans l'ordre : une nouvelle installation se fait donc en une seule commande. Le fichier cible par défaut est `storage/shopify.db`; le dossier est créé automatiquement s'il n'existe pas.
 
-Les fichiers de `database/migrations/` restent réservés aux bases déjà déployées : ils ne sont pas exécutés par l'installateur et ne doivent pas être appliqués à une base créée avec le schéma complet actuel. Sauvegardez une base existante et choisissez les migrations correspondant à sa version de départ ; certaines migrations historiques ont été remplacées par le schéma actuel.
-
 Par sécurité, l'installateur refuse de remplacer une base existante. Pour réinitialiser une base après l'avoir sauvegardée, utilisez :
 
 ```bash

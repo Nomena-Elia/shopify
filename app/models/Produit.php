@@ -12,40 +12,133 @@ class Produit extends BaseModel {
     ];
 
     public function all(): array {
-        return $this->query('SELECT id, label, prix, image_path, stock FROM produit WHERE deleted_at IS NULL ORDER BY id DESC')->fetchAll();
+        return $this->query(
+            "SELECT p.id, p.label, p.prix, p.image_path, {$this->stockBalanceSql()} AS stock
+             FROM produit p WHERE p.deleted_at IS NULL ORDER BY p.id DESC"
+        )->fetchAll();
     }
 
     public function find(int $id): ?array {
-        $row = $this->query('SELECT id, label, prix, image_path, stock FROM produit WHERE id = :id AND deleted_at IS NULL', ['id' => $id])->fetch();
+        $row = $this->query(
+            "SELECT p.id, p.label, p.prix, p.image_path, {$this->stockBalanceSql()} AS stock
+             FROM produit p WHERE p.id = :id AND p.deleted_at IS NULL",
+            ['id' => $id]
+        )->fetch();
 
         return $row ?: null;
     }
 
     public function create(array $payload): int {
-        $this->query(
-            'INSERT INTO produit (label, prix, image_path, stock) VALUES (:label, :prix, :image_path, :stock)',
-            [
-                'label' => $payload['label'],
-                'prix'  => (float) $payload['prix'],
-                'image_path' => $payload['image_path'],
-                'stock' => (int) $payload['stock'],
-            ]
-        );
-
-        return $this->lastInsertId();
+        $initialStock = filter_var($payload['initial_stock'] ?? 0, FILTER_VALIDATE_INT);
+        $stockUserId = (int) ($payload['stock_user_id'] ?? 0);
+        if ($initialStock === false || $initialStock < 0 || $initialStock > 1000000000
+            || ($initialStock > 0 && $stockUserId <= 0)) {
+            throw new \InvalidArgumentException('Stock initial ou utilisateur invalide.');
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->query(
+                'INSERT INTO produit (label, prix, image_path) VALUES (:label, :prix, :image_path)',
+                [
+                    'label' => $payload['label'],
+                    'prix'  => (float) $payload['prix'],
+                    'image_path' => $payload['image_path'],
+                ]
+            );
+            $id = $this->lastInsertId();
+            if ($initialStock > 0) {
+                $this->query(
+                    "INSERT INTO mouvement_stock (produit_id, user_id, type, quantite, motif)
+                     VALUES (:produit_id, :user_id, 'entree', :quantite, :motif)",
+                    [
+                        'produit_id' => $id,
+                        'user_id' => $stockUserId,
+                        'quantite' => $initialStock,
+                        'motif' => 'Stock initial',
+                    ]
+                );
+            }
+            $this->db->commit();
+            return $id;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $exception;
+        }
     }
 
     public function update(array $payload): bool {
         return $this->query(
-            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path, stock = :stock WHERE id = :id',
+            'UPDATE produit SET label = :label, prix = :prix, image_path = :image_path WHERE id = :id',
             [
                 'id'    => (int) $payload['id'],
                 'label' => $payload['label'],
                 'prix'  => (float) $payload['prix'],
                 'image_path' => $payload['image_path'],
-                'stock' => (int) $payload['stock'],
             ]
         )->rowCount() > 0;
+    }
+
+    private function stockBalanceSql(): string {
+        return "COALESCE((SELECT SUM(CASE WHEN ms.type = 'entree' THEN ms.quantite ELSE -ms.quantite END)
+                           FROM mouvement_stock ms WHERE ms.produit_id = p.id), 0)";
+    }
+
+    public function addStockMovement(int $produitId, int $userId, string $type, int $quantite, string $motif): string {
+        $motif = trim($motif);
+        if ($produitId <= 0 || $userId <= 0
+            || !in_array($type, ['entree', 'sortie'], true)
+            || $quantite <= 0 || $quantite > 1000000000
+            || $motif === '' || mb_strlen($motif) > 255) {
+            return 'invalid';
+        }
+        $this->db->beginTransaction();
+        try {
+            $productExists = $this->query(
+                'SELECT 1 FROM produit WHERE id = :id AND deleted_at IS NULL',
+                ['id' => $produitId]
+            )->fetchColumn();
+            if (!$productExists) {
+                $this->db->commit();
+                return 'not_found';
+            }
+
+            $sql = "INSERT INTO mouvement_stock (produit_id, user_id, type, quantite, motif)
+                    SELECT :insert_produit_id, :user_id, :insert_type, :insert_quantite, :motif
+                    FROM produit p
+                    WHERE p.id = :where_produit_id AND p.deleted_at IS NULL
+                      AND (:check_type = 'entree' OR {$this->stockBalanceSql()} >= :check_quantite)";
+            $insert = $this->db->prepare($sql);
+            $insert->bindValue(':insert_produit_id', $produitId, \PDO::PARAM_INT);
+            $insert->bindValue(':user_id', $userId, \PDO::PARAM_INT);
+            $insert->bindValue(':insert_type', $type, \PDO::PARAM_STR);
+            $insert->bindValue(':insert_quantite', $quantite, \PDO::PARAM_INT);
+            $insert->bindValue(':motif', $motif, \PDO::PARAM_STR);
+            $insert->bindValue(':where_produit_id', $produitId, \PDO::PARAM_INT);
+            $insert->bindValue(':check_type', $type, \PDO::PARAM_STR);
+            $insert->bindValue(':check_quantite', $quantite, \PDO::PARAM_INT);
+            $insert->execute();
+            if ($insert->rowCount() === 0) {
+                $this->db->commit();
+                return 'insufficient_stock';
+            }
+            $this->db->commit();
+            return 'recorded';
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $exception;
+        }
+    }
+
+    public function getStockMovements(int $produitId): array {
+        return $this->query(
+            "SELECT ms.id, ms.type, ms.quantite, ms.motif, ms.created_at,
+                    u.prenom, u.nom
+             FROM mouvement_stock ms
+             LEFT JOIN user u ON u.id = ms.user_id
+             WHERE ms.produit_id = :produit_id
+             ORDER BY ms.created_at DESC, ms.id DESC",
+            ['produit_id' => $produitId]
+        )->fetchAll();
     }
 
     private function getMostSoldQuery() {
@@ -68,10 +161,13 @@ class Produit extends BaseModel {
     }
 
     public function lowStockCount(int $threshold): int {
-        return (int) $this->query(
-            'SELECT COUNT(*) FROM produit WHERE deleted_at IS NULL AND stock <= :seuil',
-            ['seuil' => max(0, $threshold)]
-        )->fetchColumn();
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM produit p
+             WHERE p.deleted_at IS NULL AND {$this->stockBalanceSql()} <= :seuil"
+        );
+        $stmt->bindValue(':seuil', max(0, $threshold), \PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
     }
 
     public function softDelete(int $id, int $deletedBy): bool {
@@ -169,11 +265,15 @@ class Produit extends BaseModel {
     public static function normalizeInput($data): array {
         $label = is_array($data) ? ($data['label'] ?? '') : ($data->label ?? '');
         $prix = is_array($data) ? ($data['prix'] ?? '') : ($data->prix ?? '');
-        $stock = is_array($data) ? ($data['stock'] ?? 0) : ($data->stock ?? 0);
-        return ['label' => trim((string) $label), 'prix' => trim((string) $prix), 'stock' => trim((string) $stock)];
+        $initialStock = is_array($data) ? ($data['initial_stock'] ?? 0) : ($data->initial_stock ?? 0);
+        return [
+            'label' => trim((string) $label),
+            'prix' => trim((string) $prix),
+            'initial_stock' => trim((string) $initialStock),
+        ];
     }
 
-    public function validateInput(array $payload): array {
+    public function validateInput(array $payload, bool $validateInitialStock = true): array {
         $errors = [];
         $label = trim((string) ($payload['label'] ?? ''));
         $prix = $payload['prix'] ?? '';
@@ -185,9 +285,11 @@ class Produit extends BaseModel {
         if ($prix === '' || !is_numeric($prix) || !is_finite((float) $prix) || (float) $prix < 0) {
             $errors['prix'] = 'Saisissez un prix valide supérieur ou égal à 0.';
         }
-        $stock = filter_var($payload['stock'] ?? null, FILTER_VALIDATE_INT);
-        if ($stock === false || $stock === null || $stock < 0 || $stock > 1000000000) {
-            $errors['stock'] = 'Saisissez une quantité entière comprise entre 0 et 1 000 000 000.';
+        if ($validateInitialStock) {
+            $stock = filter_var($payload['initial_stock'] ?? null, FILTER_VALIDATE_INT);
+            if ($stock === false || $stock === null || $stock < 0 || $stock > 1000000000) {
+                $errors['initial_stock'] = 'Saisissez une quantité entière comprise entre 0 et 1 000 000 000.';
+            }
         }
         return $errors;
     }
@@ -209,7 +311,7 @@ class Produit extends BaseModel {
                 'options' => ['min_range' => 0, 'max_range' => 1000000000],
             ]);
             if ($threshold !== false && $threshold !== null) {
-                $whereParts[] = 'p.stock <= :seuil_stock';
+                $whereParts[] = $this->stockBalanceSql() . ' <= :seuil_stock';
                 $params[':seuil_stock'] = $threshold;
             }
         }
@@ -255,7 +357,7 @@ class Produit extends BaseModel {
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
         $sqlMostSold = $this->getMostSoldQuery();
-        $sql = "SELECT p.id, p.label, p.prix, p.image_path, p.stock,
+        $sql = "SELECT p.id, p.label, p.prix, p.image_path, {$this->stockBalanceSql()} AS stock,
                        (SELECT GROUP_CONCAT(c.label, ', ')
                         FROM categorie_produit cp
                         INNER JOIN categorie c ON c.id = cp.categorie_id

@@ -9,6 +9,9 @@
             <a href="/produits" class="px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">← Retour à la liste</a>
         </div>
 
+        {% if message %}<p class="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700" role="status">{{ message }}</p>{% endif %}
+        {% if error %}<p class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{{ error }}</p>{% endif %}
+
         <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-6">
             {% set imagePath = produit.image_path|default('') %}
             {% if imagePath is empty or imagePath == 'product-placeholder.svg' %}
@@ -20,7 +23,7 @@
             <dl class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div><dt class="text-sm text-slate-500">Référence</dt><dd class="mt-1 font-medium text-slate-900">#{{ produit.id }}</dd></div>
                 <div><dt class="text-sm text-slate-500">Prix</dt><dd class="mt-1 font-medium text-slate-900">{{ produit.prix|number_format(2, ',', ' ') }} MGA</dd></div>
-                <div><dt class="text-sm text-slate-500">Stock disponible</dt><dd class="mt-1 font-medium text-slate-900">{{ produit.stock }} unité{{ produit.stock == 1 ? '' : 's' }}</dd></div>
+                <div><dt class="text-sm text-slate-500">Stock disponible</dt><dd class="mt-1 font-medium {{ produit.stock <= stock_threshold ? 'text-amber-800' : 'text-slate-900' }}">{{ produit.stock }} unité{{ produit.stock == 1 ? '' : 's' }}{% if produit.stock <= stock_threshold %} · Stock bas (seuil : {{ stock_threshold }}){% endif %}</dd></div>
                 <div class="sm:col-span-2"><dt class="text-sm text-slate-500">Catégories</dt><dd class="mt-1 text-slate-900">{% for categorie in categories %}{{ not loop.first ? ', ' : '' }}{{ categorie.label }}{% else %}Aucune catégorie{% endfor %}</dd></div>
             </dl>
             {% if can_manage %}
@@ -34,6 +37,49 @@
 
              {% endif %}
         </section>
+
+        {% if can_manage %}
+            <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <form action="/produits/{{ produit.id }}/stock" method="POST" class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 font-semibold text-slate-900">Enregistrer un mouvement de stock</h2>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <div class="space-y-4">
+                        <label class="block text-sm font-medium text-slate-700">Type de mouvement
+                            <select name="type" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2">
+                                <option value="entree">Entrée</option>
+                                <option value="sortie">Sortie</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Quantité
+                            <input type="number" name="quantite" min="1" max="1000000000" step="1" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <label class="block text-sm font-medium text-slate-700">Motif
+                            <input type="text" name="motif" maxlength="255" required placeholder="Réception, inventaire, casse…" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2">
+                        </label>
+                        <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Enregistrer le mouvement</button>
+                    </div>
+                </form>
+
+                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h2 class="mb-4 font-semibold text-slate-900">Historique des mouvements</h2>
+                    {% if mouvements_stock %}
+                        <ul class="max-h-80 space-y-3 overflow-y-auto text-sm">
+                            {% for mouvement in mouvements_stock %}
+                                <li class="border-b border-slate-100 pb-3 last:border-0">
+                                    <div class="flex justify-between gap-3">
+                                        <strong class="{{ mouvement.type == 'entree' ? 'text-green-700' : 'text-amber-800' }}">{{ mouvement.type == 'entree' ? 'Entrée' : 'Sortie' }} · {{ mouvement.quantite }} unité{{ mouvement.quantite == 1 ? '' : 's' }}</strong>
+                                        <time class="text-xs text-slate-500">{{ mouvement.created_at }}</time>
+                                    </div>
+                                    <p class="mt-1 text-slate-600">{{ mouvement.motif }} — {{ mouvement.prenom|default('') }} {{ mouvement.nom|default('') }}</p>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-sm text-slate-500">Aucun mouvement enregistré.</p>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
 
         <section class="mt-10" aria-labelledby="suggestions-title">
             <div class="mb-5">
