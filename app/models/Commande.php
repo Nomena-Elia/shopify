@@ -27,7 +27,7 @@ class Commande extends BaseModel {
         return $this->query($sql)->fetchAll();
     }
 
-    public function validateHeader(array $input) {
+    public function valider(array $input) {
         $errors = null;
         $clientId = filter_var($input['client_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($clientId === false || (new Client())->find((int) $clientId) === null) {
@@ -38,6 +38,14 @@ class Commande extends BaseModel {
         $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
         if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
             $errors['date_commande'] = 'Saisissez une date valide.';
+        }
+
+        if(isset($input['statut_id'])) {
+            $statutModel = new Statut();
+            $statut = $statutModel->find($input['statut_id']);
+            if($statut === null) {
+                $errors['statut_id'] = 'Selectionnez un statut valide';
+            }
         }
         return $errors;
     }
@@ -317,6 +325,17 @@ class Commande extends BaseModel {
              ORDER BY date_commande ASC',
             ['date1' => $date1, 'date2' => $date2]
         )->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    public function update(array $payload): bool {
+        return $this->query(
+            'UPDATE commande SET client_id = :client_id, date_commande = :date_commande WHERE id = :id',
+            [
+                'id' => (int) $payload['id'],
+                'client_id' => (int) $payload['client_id'],
+                'date_commande' => $payload['date_commande'],
+            ]
+        )->rowCount() > 0;
     }
 
     public function updateWithDetails(array $payload, array $lines): bool {

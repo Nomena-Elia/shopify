@@ -295,9 +295,9 @@ curl -i -X POST http://localhost:8000/api/v1/commandes \
   -d '{"date_commande":"2026-12-15"}'
 
 # Modification
-curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \
+curl -i -X PUT http://localhost:8000/api/v1/commandes/105 \
   -H "Content-Type: application/json" \
-  -d '{"client":"Rakoto","montant":18000,"statut":"payee","date_cmd":"2026-12-15"}'
+  -d '{"client_id":2,"date_commande":"2026-12-16", "statut_id":2}'
 
 # Suppression
 curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
