@@ -173,10 +173,16 @@ class Commande extends BaseModel {
             ]
         );
 
-        return $this->lastInsertId();
+        $commandeId = $this->lastInsertId();
+        (new CommandeStatut($this->db))->create(
+            $commandeId,
+            (int) $draftStatus['id'],
+            isset($payload['user_id']) ? (int) $payload['user_id'] : null
+        );
+        return $commandeId;
     }
 
-    public function createWithDetails(array $payload, array $lines): int {
+    public function createWithDetails(array $payload, array $lines, ?string $submissionToken = null): int {
         $draftStatus = (new Statut($this->db))->findByCode('draft');
         if ($draftStatus === null) {
             throw new \RuntimeException('Le statut initial « draft » est introuvable.');
@@ -200,6 +206,9 @@ class Commande extends BaseModel {
                 (int) $draftStatus['id'],
                 isset($payload['user_id']) ? (int) $payload['user_id'] : null
             );
+            if ($submissionToken !== null) {
+                (new FormSubmission($this->db))->record($submissionToken, (int) $payload['user_id'], '/commandes/' . $commandeId);
+            }
             $this->db->commit();
             return $commandeId;
         } catch (\Throwable $exception) {
@@ -240,7 +249,7 @@ class Commande extends BaseModel {
                 'UPDATE commande SET statut_id = :statut_id WHERE id = :id',
                 ['statut_id' => $statutId, 'id' => $commandeId]
             );
-            (new CommandeStatut($this->db))->create($commandeId, $statutId, $userId);
+            (new CommandeStatut($this->db))->create($commandeId, $statutId, $userId, (int) $commande['statut_id']);
             $this->db->commit();
 
             return 'updated';
@@ -333,7 +342,8 @@ class Commande extends BaseModel {
                 (new CommandeStatut($this->db))->create(
                     (int) $payload['id'],
                     (int) $statut['id'],
-                    isset($payload['user_id']) ? (int) $payload['user_id'] : null
+                    isset($payload['user_id']) ? (int) $payload['user_id'] : null,
+                    (int) $current['statut_id']
                 );
             }
             $this->db->commit();

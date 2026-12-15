@@ -34,17 +34,23 @@ class Client extends BaseModel {
         return $row ?: null;
     }
 
-    public function create(array $payload): int {
-        $this->query(
-            'INSERT INTO client (nom, prenom, email) VALUES (:nom, :prenom, :email)',
-            [
-                'nom'    => $payload['nom'],
-                'prenom' => $payload['prenom'],
-                'email'  => $payload['email'],
-            ]
-        );
-
-        return $this->lastInsertId();
+    public function create(array $payload, ?string $submissionToken = null, ?int $userId = null): int {
+        $this->db->beginTransaction();
+        try {
+            $this->query(
+                'INSERT INTO client (nom, prenom, email) VALUES (:nom, :prenom, :email)',
+                ['nom' => $payload['nom'], 'prenom' => $payload['prenom'], 'email' => $payload['email']]
+            );
+            $id = $this->lastInsertId();
+            if ($submissionToken !== null) {
+                (new FormSubmission($this->db))->record($submissionToken, $userId, '/clients');
+            }
+            $this->db->commit();
+            return $id;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) $this->db->rollBack();
+            throw $exception;
+        }
     }
 
     public function update(array $payload): bool {

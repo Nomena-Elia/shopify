@@ -92,15 +92,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-15 | … |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-15 | … |
+| Activation et désactivation des notifications | [x] | 2026-12-15 | … |
+| Préférences enregistrées côté serveur | [x] | 2026-12-15 | … |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-15 | … |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les textes traduits sont regroupés dans un tableau PHP associatif français/anglais, défini dans `app/config/bootstrap.php`. Cette organisation centralise les libellés communs et permet de les sélectionner selon la langue enregistrée dans les préférences de l’utilisateur.
 
 ---
 
@@ -108,11 +108,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-15 | … |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-15 | … |
+| Bouton pour réessayer | [x] | 2026-12-15 | … |
+| Détection de l'état en ligne ou hors ligne | [x] | 2026-12-15 | … |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-15 | … |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 

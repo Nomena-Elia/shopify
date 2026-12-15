@@ -95,7 +95,7 @@
                             <td>{{ log.action_description }}</td>
                         </tr>
                     {% else %}
-                        <tr><td class="client-empty" colspan="7">Aucune action ne correspond à ces filtres.</td></tr>
+                        <tr><td class="client-empty" colspan="7"><strong>ℹ️ Aucune action ne correspond à ces filtres.</strong><span>Modifiez les filtres ou réinitialisez la recherche pour consulter le journal.</span><a href="/admin/journal/">Effacer les filtres</a></td></tr>
                     {% endfor %}
                 </tbody>
             </table>

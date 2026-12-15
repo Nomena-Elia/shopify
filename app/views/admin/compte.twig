@@ -129,7 +129,9 @@
                     {% else %}
                         <tr>
                             <td class="client-empty" colspan="7">
-                                {{ q or status or role_id ? 'Aucun compte ne correspond à ces filtres.' : 'Aucun compte à afficher.' }}
+                                <strong>ℹ️ {{ q or status or role_id ? 'Aucun compte ne correspond à ces filtres.' : 'Aucun compte à afficher.' }}</strong>
+                                <span>{{ q or status or role_id ? 'Modifiez les filtres ou réinitialisez la recherche.' : 'Les comptes utilisateurs apparaîtront ici.' }}</span>
+                                {% if q or status or role_id %}<a href="/admin/comptes/">Effacer les filtres</a>{% endif %}
                             </td>
                         </tr>
                     {% endfor %}

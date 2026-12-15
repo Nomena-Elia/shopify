@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Client;
+use app\models\FormSubmission;
 use app\models\Commande;
 use app\models\AuditLog;
 use DateTimeImmutable;
@@ -152,6 +153,12 @@ class ClientController {
         $clientModel = new Client();
         $currentUser = AuthMiddleware::currentUser();
         $data = $this->app->request()->data;
+        $submissionToken = trim((string) ($data->submission_token ?? ''));
+        $previousResult = (new FormSubmission())->findResult($submissionToken, $currentUser ? (int) $currentUser['id'] : null);
+        if ($previousResult !== null) {
+            $this->app->redirect($previousResult);
+            return;
+        }
 
         $input = [
             'nom'    => trim((string) ($data->nom ?? '')),
@@ -173,7 +180,7 @@ class ClientController {
             return;
         }
 
-        $clientModel->create($input);
+        $clientModel->create($input, $submissionToken, $currentUser ? (int) $currentUser['id'] : null);
         $this->app->redirect('/clients');
     }
 

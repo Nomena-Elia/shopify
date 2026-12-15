@@ -74,7 +74,7 @@
                             </td>
                         </tr>
                     {% else %}
-                        <tr><td class="client-empty" colspan="5">{{ q ? 'Aucun client ne correspond à cette recherche dans la corbeille.' : 'La corbeille est vide.' }}</td></tr>
+                        <tr><td class="client-empty" colspan="5"><strong>ℹ️ {{ q ? 'Aucun client ne correspond à cette recherche dans la corbeille.' : 'La corbeille est vide.' }}</strong><span>{{ q ? 'Effacez la recherche pour revoir les éléments supprimés.' : 'Les clients supprimés apparaîtront ici et pourront être restaurés.' }}</span>{% if q %}<a href="/clients/corbeille">Effacer la recherche</a>{% else %}<a href="/clients/">Retour aux clients</a>{% endif %}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>

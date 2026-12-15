@@ -15,7 +15,7 @@
                 </div>
 
                 {% if message %}
-                    <p class="client-notice" role="status">{{ message }}</p>
+                    <p class="client-notice" role="status">✓ {{ message }}</p>
                 {% endif %}
 
                 <form class="client-toolbar" method="get" action="/clients/" role="search">
@@ -79,7 +79,10 @@
                             {% else %}
                                 <tr>
                                     <td class="client-empty" colspan="5">
-                                        {{ q ? 'Aucun client ne correspond à cette recherche.' : 'Aucun client à afficher.' }}
+                                        <span aria-hidden="true">ℹ️</span>
+                                        <strong>{{ q ? 'Aucun client ne correspond à cette recherche.' : 'Aucun client à afficher.' }}</strong>
+                                        <span>{{ q ? 'Essayez un autre nom ou effacez la recherche.' : 'Commencez par ajouter un client.' }}</span>
+                                        {% if q %}<a href="/clients/">Effacer la recherche</a>{% else %}<a href="/clients/nouveau">Ajouter un client</a>{% endif %}
                                     </td>
                                 </tr>
                             {% endfor %}

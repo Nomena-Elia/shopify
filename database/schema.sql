@@ -21,6 +21,14 @@ CREATE TABLE user (
     FOREIGN KEY (role_id) REFERENCES user_role(id)
 );
 
+CREATE TABLE form_submission (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER,
+    result_path TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE SET NULL
+);
+
 CREATE TABLE client (
     id INTEGER PRIMARY KEY,
     nom VARCHAR(255) NOT NULL,
@@ -104,10 +112,12 @@ CREATE TABLE commande (
 CREATE TABLE commande_statut (
     id INTEGER PRIMARY KEY,
     commande_id INTEGER NOT NULL,
+    ancien_statut_id INTEGER,
     statut_id INTEGER NOT NULL,
     user_id INTEGER,
     date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
+    FOREIGN KEY (ancien_statut_id) REFERENCES statut(id),
     FOREIGN KEY (statut_id) REFERENCES statut(id),
     FOREIGN KEY (user_id) REFERENCES user(id)
 );

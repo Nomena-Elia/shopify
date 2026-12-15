@@ -28,7 +28,7 @@ class Produit extends BaseModel {
         return $row ?: null;
     }
 
-    public function create(array $payload): int {
+    public function create(array $payload, ?string $submissionToken = null): int {
         $initialStock = filter_var($payload['initial_stock'] ?? 0, FILTER_VALIDATE_INT);
         $stockUserId = (int) ($payload['stock_user_id'] ?? 0);
         if ($initialStock === false || $initialStock < 0 || $initialStock > 1000000000
@@ -57,6 +57,9 @@ class Produit extends BaseModel {
                         'motif' => 'Stock initial',
                     ]
                 );
+            }
+            if ($submissionToken !== null) {
+                (new FormSubmission($this->db))->record($submissionToken, $stockUserId, '/produits/' . $id);
             }
             $this->db->commit();
             return $id;

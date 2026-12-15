@@ -7,6 +7,7 @@ namespace app\controllers;
 use app\helpers\ListHelper;
 use app\middlewares\AuthMiddleware;
 use app\models\Categorie;
+use app\models\FormSubmission;
 use app\models\Parametre;
 use app\models\Produit;
 use DateTimeImmutable;
@@ -266,7 +267,14 @@ class ProduitController {
     public function store(): void {
         $user = $this->currentUser();
         if (!$this->requireManager($user)) return;
-        $input = Produit::normalizeInput($this->app->request()->data);
+        $requestData = $this->app->request()->data;
+        $submissionToken = trim((string) ($requestData->submission_token ?? ''));
+        $previousResult = (new FormSubmission())->findResult($submissionToken, (int) $user['id']);
+        if ($previousResult !== null) {
+            $this->app->redirect($previousResult);
+            return;
+        }
+        $input = Produit::normalizeInput($requestData);
         $produitModel = new Produit();
         $errors = $produitModel->validateInput($input);
         $uploadError = null;
@@ -282,7 +290,7 @@ class ProduitController {
         $input['image_path'] = $imagePath;
         $input['stock_user_id'] = (int) $user['id'];
         try {
-            $id = $produitModel->create($input);
+            $id = $produitModel->create($input, $submissionToken);
         } catch (\Throwable $exception) {
             $this->removeUploadedImage($imagePath);
             throw $exception;

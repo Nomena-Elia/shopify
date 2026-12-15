@@ -939,6 +939,76 @@ body.app-page {
     text-align: center;
 }
 
+.client-table .client-empty > * {
+    display: block;
+    margin: 6px auto;
+}
+
+.client-table .client-empty strong {
+    color: #334a50;
+}
+
+.client-table .client-empty a {
+    width: fit-content;
+    color: #182d35;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.form-submit-feedback {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    color: #405b58;
+    font-size: 13px;
+}
+
+.form-submit-feedback:not(.is-error)::before {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: "";
+    animation: form-submit-spin 0.7s linear infinite;
+}
+
+.network-retry-button {
+    margin-top: 8px;
+    border: 1px solid #405b58;
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: #182d35;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.network-retry-button:hover {
+    background: #f1f5f4;
+}
+
+.network-status-banner {
+    margin: 0 0 16px;
+    border: 1px solid #a7d8ce;
+    border-radius: 8px;
+    background: #effaf7;
+    padding: 10px 14px;
+    color: #214f47;
+    font-size: 14px;
+}
+
+.network-status-banner.is-offline {
+    border-color: #f0c27a;
+    background: #fff8e8;
+    color: #754a12;
+}
+
+@keyframes form-submit-spin {
+    to { transform: rotate(360deg); }
+}
+
 .client-pagination {
     display: flex;
     align-items: center;

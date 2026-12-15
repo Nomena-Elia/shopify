@@ -10,6 +10,7 @@ use app\models\Client;
 use app\models\Commande;
 use app\models\CommandeDetails;
 use app\models\CommandeStatut;
+use app\models\FormSubmission;
 use app\models\Produit;
 use app\models\Statut;
 use DateTimeImmutable;
@@ -276,6 +277,12 @@ class CommandeController {
         $user = $this->currentUser();
         if ($user === null) return;
         $data = $this->requestData();
+        $submissionToken = trim((string) ($data['submission_token'] ?? ''));
+        $previousResult = (new FormSubmission())->findResult($submissionToken, (int) $user['id']);
+        if ($previousResult !== null) {
+            $this->app->redirect($previousResult);
+            return;
+        }
         $input = [
             'client_id' => trim((string) ($data['client_id'] ?? '')),
             'user_id' => (int) $user['id'],
@@ -292,7 +299,7 @@ class CommandeController {
             $this->renderForm($user, $input, $errors);
             return;
         }
-        $id = (new Commande())->createWithDetails($input, $lines);
+        $id = (new Commande())->createWithDetails($input, $lines, $submissionToken);
         $this->app->redirect('/commandes/' . $id);
     }
 

@@ -139,11 +139,11 @@ Le contrôleur les valide et les transmet au modèle.
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-Les clients sont supprimes logiquement afin de conserver leurs commandes. Un produit lie a une commande ne peut pas etre supprime, pour preserver l'historique des prix et des articles. La suppression d'une commande supprime ses lignes dans une transaction afin d'eviter les donnees orphelines.
+Les clients et les produits sont d’abord supprimés logiquement afin de conserver les références et l’historique. La suppression définitive d’un client lié à une commande est bloquée. Celle d’un produit lié à une ligne de commande est également bloquée, afin de préserver les articles et les prix enregistrés dans les commandes. Pour un produit sans commande, ses associations de catégories et son historique de prix sont supprimés dans une transaction ; ses mouvements de stock suivent la règle de cascade de la clé étrangère. Lorsqu’une commande est supprimée, ses lignes sont supprimées explicitement dans la même transaction et son historique de statuts est supprimé par cascade.
 
 ---
 
@@ -201,14 +201,16 @@ ORDER BY date_commande ASC;
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [x] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Retour arrière et rafraîchissement sans perte de contexte
 - [x] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Mise en œuvre :** les URLs de liste et leurs filtres sont conservés dans l'onglet pour les liens de retour ; les formulaires affichent un indicateur accessible pendant l'envoi ; les listes vides proposent une consigne et une action. Tracy est forcé en mode production : les détails techniques restent dans les journaux et ne sont pas rendus dans le navigateur.
+
+**Vérification :** revue du code et des vues. Le parcours navigateur n'a pas été exécuté manuellement.
 
 ---
 

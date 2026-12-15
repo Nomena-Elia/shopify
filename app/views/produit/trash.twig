@@ -72,7 +72,7 @@
                             </td>
                         </tr>
                     {% else %}
-                        <tr><td class="client-empty" colspan="5">{{ q ? 'Aucun produit ne correspond à cette recherche dans la corbeille.' : 'La corbeille est vide.' }}</td></tr>
+                        <tr><td class="client-empty" colspan="5"><strong>ℹ️ {{ q ? 'Aucun produit ne correspond à cette recherche dans la corbeille.' : 'La corbeille est vide.' }}</strong><span>{{ q ? 'Effacez la recherche pour revoir les éléments supprimés.' : 'Les produits supprimés apparaîtront ici et pourront être restaurés.' }}</span>{% if q %}<a href="/produits/corbeille">Effacer la recherche</a>{% else %}<a href="/produits/">Retour aux produits</a>{% endif %}</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
