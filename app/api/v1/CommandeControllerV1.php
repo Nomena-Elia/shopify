@@ -30,12 +30,9 @@ class CommandeControllerV1 {
             return;
         }
         $commandeModel = new Commande();
-        $errors = $commandeModel->validateHeader($data);
+        $errors = $commandeModel->valider($data);
         if($errors !== null) {
-            Reponse::repondre([
-                'message' => 'Donnees invalides',
-                'details' => $errors
-            ], 400);
+            Reponse::erreur(CommandeControllerV1::errorString($errors), 400);
             return;
         }
         $id = $commandeModel->create($data);
@@ -69,12 +66,9 @@ class CommandeControllerV1 {
             Reponse::erreur('Commande avec id '. $id . ' introuvable', 404);
             return;
         }
-        $errors = $commandeModel->validateHeader($data);
+        $errors = $commandeModel->valider($data);
         if($errors !== null) {
-            Reponse::repondre([
-                'erreur' => 'Donnees invalides',
-                'details' => $errors
-            ], 400);
+            Reponse::erreur(CommandeControllerV1::errorString($errors), 400);
             return;
         }
         $ok = $commandeModel->update($data);
@@ -83,5 +77,13 @@ class CommandeControllerV1 {
             return;
         }
         Reponse::ok([]);
+    }
+
+    private static function errorString($array) {
+        $ret = "";
+        foreach($array as $k => $v) {
+            $ret .= $k . " : " . $v . "; ";
+        }
+        return $ret;
     }
 }
