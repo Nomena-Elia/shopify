@@ -23,6 +23,13 @@ $app = Flight::app();
  */
 $config = require('config.php');
 
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
+
+Flight::set('flight.handle_errors', true);
+Flight::set('flight.log_errors', true);
+
 /*
  * Load the services file.
  * A "service" is basically something special that you want to use in your app.
@@ -86,6 +93,7 @@ Flight::map('render', function (string $template, array $data = []): void {
  * that will handle the request.
  */
 require('routes.php');
+require('app/api/routes.php');
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
