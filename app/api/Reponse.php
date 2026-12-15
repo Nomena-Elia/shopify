@@ -12,6 +12,10 @@ use Flight;
         public static function erreur(string $message, int $code): void {
             Flight::json(['erreur' => $message], $code);
         }
+
+        public static function repondre(array $data, int $code): void {
+            Flight::json($data, $code);
+        }
     }
 
 ?>
