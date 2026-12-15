@@ -47,6 +47,8 @@ Flight::set('flight.log_errors', true);
  */ 
 
 require 'app/services/MailService.php';
+
+use app\api\Reponse;
 use app\services\MailService;
 use app\utils\MailConfig;
 $emailConf = parse_ini_file(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'shopit.properties');
@@ -82,6 +84,14 @@ Flight::map('render', function (string $template, array $data = []): void {
     ]);
 
     echo $twig->render($template, $data);
+});
+
+Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        Flight::render('errors/404.twig');
+    }
 });
 
 
