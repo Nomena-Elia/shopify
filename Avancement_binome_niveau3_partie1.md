@@ -98,7 +98,7 @@ Le jeton de verification est hache en SHA-256 et expire apres 24 heures ; il n'e
 | Changements de rôle enregistrés | [x] | 2026-12-11 | ETU004045 |
 | Écran `/admin/journal` réservé à l'administrateur | [x] | 2026-12-11 | ETU004045 |
 | Liste paginée avec filtre par action, utilisateur et date | [x] | 2026-12-11 | ETU004045 |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | ETU004045 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 2026-12-11 | les deux |
 
 **Liste des actions journalisées et justification de chacune :**
 
@@ -161,7 +161,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1 | Copilot | Remplacer le code OTP par un lien à jeton et adapter la base | Vérifications PHP, Twig et SQLite (expiration, usage unique, migration) | Le code reste à relire et à expliquer par les deux membres |
 | Étape 2 | Copilot | Ajouter la vérification d'adresse e-mail à l'inscription et au changement d'adresse | Lint PHP, rendu Twig et tests SQLite des jetons/migrations | Le code reste à relire et à expliquer par les deux membres |
-| Étape 3 | Copilot | Structurer les tables d'audit, enregistrer les actions sensibles et ajouter le journal administrateur | Lint PHP, exécution SQLite du schéma, tests d'écriture, filtres, pagination et migration | Le code reste à relire et à expliquer par les deux membres |
+| Étape 3 | Copilot | Structurer les tables d'audit, enregistrer les actions sensibles et ajouter le journal administrateur | exécution SQLite du schéma, tests d'écriture, filtres, pagination et migration | Le code reste à relire et à expliquer par les deux membres |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -175,7 +175,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 2026-12-11 | 4h | 3h30 | 30min | … |
+| 2026-12-11 | 4h | 3h30 | 30min | Historique de statut de commande |
 
 ---
 

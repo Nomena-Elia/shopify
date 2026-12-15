@@ -24,15 +24,15 @@
 
 - [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
 - [x] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
 - [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [x] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** 
-- Deconnexion
-- Les clients
-- Recreation de la base sqlite
-- README
+- Deconnexion [corrige]
+- Les clients [corrige]
+- Recreation de la base sqlite [corrige]
+- README [corrige]
 
 ---
 
@@ -40,14 +40,14 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | 2026-12-08 |
-| 2 | Commandes et lignes de commande | À faire | 2026-12-08 |
-| 3 | Tri, recherche et filtres | À faire | 2026-12-08 |
-| 4 | Formulaires complets | À faire | 2026-12-08 |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
+| 1 | Produits et catégories | Termine | 2026-12-08 |
+| 2 | Commandes et lignes de commande | Termine | 2026-12-08 |
+| 3 | Tri, recherche et filtres | Termine | 2026-12-08 |
+| 4 | Formulaires complets | Termine | 2026-12-08 |
+| 5 | Suppression logique et suppression définitive | Termine | 2026-12-11 |
+| 6 | Tableau de bord | Termine | 2026-12-11 |
+| 7 | Profil et paramètres | Termine | 2026-12-11 |
+| 8 | Navigation et retours à l'utilisateur | Termine | 2026-12-11 |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |
 
@@ -75,7 +75,7 @@ Les cles etrangeres relient chaque commande a son client et ses lignes aux produ
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 2026-12-08 | ETU004086 |
 | Création d'une commande avec plusieurs lignes | [x] | 2026-12-08 | ETU004086 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-08 | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 2026-12-08 | ETU004045 |
 | Total de la commande recalculé à chaque modification des lignes | [x] | 2026-12-08 | ETU004086 |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 2026-12-08 | ETU004086 |
 | Liste et détail d'une commande avec le client et les lignes | [x] | 2026-12-08 | ETU004086 |
@@ -122,7 +122,7 @@ Le contrôleur les valide et les transmet au modèle.
 - [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [x] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Validation principale | Erreur affichée |
 |---|---|---|
@@ -260,6 +260,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1 | Github copilot | Design des pages, generation des modeles, generation de quelques requetes SQL, generation de quelques methodes du controller | Test des requetes dans le terminal d'abord puis test des fonctions | Le nom des colonnes dans les requetes |
 | 6 | Google gemini | Expliquer ce que fait cette fonction... | | |
 | 1 | Google gemini | Demande d'evaluation de notre conception de base de donnees initiale, demande d'idee d'amelioration | Google gemini | | |
+| 1 | Github copilot | Generation du code js pour le sidebar, commande-form, showPassword | | |
+
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -267,7 +269,7 @@ Lors de la verification de la conception, l'IA a mis user_id dans la table comma
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-
+- 
 
 ---
 
@@ -296,6 +298,9 @@ Une ligne par séance de travail.
 
 **Difficultés principales du projet :** …
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+- routes: Protection des routes cote serveur
+- donnees envoyees
+- acces a la base
 
 **Points à reprendre avec l'enseignant :** …
