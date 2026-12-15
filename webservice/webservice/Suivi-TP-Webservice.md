@@ -1,7 +1,7 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
+**Binôme** : ETU4045 && ETU004086
+**Classe / promotion** : B/P18
 **Dépôt Git** : ………………………………………………
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
@@ -73,12 +73,12 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` | compatible | Parce qu'on aoute un champ email|
+| 2 | Renommer `date_cmd` en `date_commande` | Cassant | parce que le champ qu'on a renommer peut causer des probleme dans les comptes |
+| 3 | Passer `montant` à un objet `{valeur, devise}` | cassant | c'est comme renommer un champ |
+| 4 | Ajouter le paramètre facultatif `?statut=` | compatible | parce qu'on ajoute juste une parametre facultatif |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` | cassant | parce que le chemin change lors de l'appel de ce dernier |
+| 6 | Renvoyer 404 au lieu d'une liste vide | compatible | ce sera juste une redirection |
 
 ---
 
