@@ -34,25 +34,76 @@ Collez, pour chaque partie terminée, la commande `curl` utilisée et les premi�
 ### Partie 2 — `GET /api/v1/commandes`
 
 ```
-(commande + réponse)
+curl -i http://localhost:8000/api/v1/commandes
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:31:28 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Set-Cookie: PHPSESSID=72dcac2179c5513e1da15481a3ad62a8; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
 ```
 
 ### Partie 3 — 404 JSON
 
 ```
-(commande + réponse)
+curl -i http://localhost:8000/api/v1/commandes/99999
+
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:32:48 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Set-Cookie: PHPSESSID=52738b4e21003d589bc754a9b62b261d; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Commande avec id 99999 introuvable."}
+
+curl -i http://localhost:8000/api/v1/inconnu
+
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:33:29 GMT
+Connection: close
+X-Powered-By: PHP/8.4.28
+Set-Cookie: PHPSESSID=5d23abf17fab61b3ebabb60ce740b2ce; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"Route introuvable"}
 ```
 
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"date_commande":"2026-12-15"}' (201)
+
+curl -i -X PUT http://localhost:8000/api/v1/commandes/105 \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":2,"date_commande":"2026-12-16", "statut_id":2}' (200)
+
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/105 (204)
 ```
 
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" -d '{"client":"","date_commande":"aa"}'
+
+{"erreur":"client_id : S\u00e9lectionnez un client valide.; date_commande : Saisissez une date valide.; "}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre

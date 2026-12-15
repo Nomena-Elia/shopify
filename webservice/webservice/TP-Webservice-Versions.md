@@ -292,7 +292,7 @@ Flight::response()->header('Location', "/api/v1/commandes/$id");
 # Création
 curl -i -X POST http://localhost:8000/api/v1/commandes \
   -H "Content-Type: application/json" \
-  -d '{"date_commande":"2026-12-15"}'
+  -d '{"client_id":1,"date_commande":"2026-12-15"}'
 
 # Modification
 curl -i -X PUT http://localhost:8000/api/v1/commandes/105 \
@@ -300,7 +300,7 @@ curl -i -X PUT http://localhost:8000/api/v1/commandes/105 \
   -d '{"client_id":2,"date_commande":"2026-12-16", "statut_id":2}'
 
 # Suppression
-curl -i -X DELETE http://localhost:8000/api/v1/commandes/1
+curl -i -X DELETE http://localhost:8000/api/v1/commandes/105
 ```
 
 Après chaque appel, rechargez la page web `/commandes` : les changements doivent apparaître. C'est la preuve que web et API partagent le même modèle.
@@ -347,7 +347,7 @@ public static function valider(array $data): array
 
 ```bash
 curl -i -X POST http://localhost:8000/api/v1/commandes \
-  -H "Content-Type: application/json" -d '{"client":"","montant":-5}'
+  -H "Content-Type: application/json" -d '{"client":"","date_commande":"aa"}'
 ```
 
 Réponse attendue : `400` et un message d'erreur JSON.
