@@ -23,6 +23,13 @@ $app = Flight::app();
  */
 $config = require('config.php');
 
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
+
+Flight::set('flight.handle_errors', true);
+Flight::set('flight.log_errors', true);
+
 /*
  * Load the services file.
  * A "service" is basically something special that you want to use in your app.
@@ -40,6 +47,8 @@ $config = require('config.php');
  */ 
 
 require 'app/services/MailService.php';
+
+use app\api\Reponse;
 use app\services\MailService;
 use app\utils\MailConfig;
 $emailConf = parse_ini_file(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'shopit.properties');
@@ -77,6 +86,14 @@ Flight::map('render', function (string $template, array $data = []): void {
     echo $twig->render($template, $data);
 });
 
+Flight::map('notFound', function () {
+    if (str_starts_with(Flight::request()->url, '/api')) {
+        Reponse::erreur('Route introuvable', 404);
+    } else {
+        Flight::render('errors/404.twig');
+    }
+});
+
 
 /*
  * Load the routes file. the $router variable above is passed into the routes.php
@@ -86,6 +103,7 @@ Flight::map('render', function (string $template, array $data = []): void {
  * that will handle the request.
  */
 require('routes.php');
+require('app/api/routes.php');
 
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.

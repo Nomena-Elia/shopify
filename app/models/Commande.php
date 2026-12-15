@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\models;
 
+use DateTimeImmutable;
+
 class Commande extends BaseModel {
     protected $allowedSorts = [
         'id' => 'c.id',
@@ -23,6 +25,21 @@ class Commande extends BaseModel {
                 ORDER BY c.date_commande DESC, c.id DESC';
 
         return $this->query($sql)->fetchAll();
+    }
+
+    public function validateHeader(array $input) {
+        $errors = null;
+        $clientId = filter_var($input['client_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($clientId === false || (new Client())->find((int) $clientId) === null) {
+            $errors['client_id'] = 'Sélectionnez un client valide.';
+        }
+
+        $date = (string) ($input['date_commande'] ?? '');
+        $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $date) {
+            $errors['date_commande'] = 'Saisissez une date valide.';
+        }
+        return $errors;
     }
 
     protected function buildCriteria(array $payload): array {

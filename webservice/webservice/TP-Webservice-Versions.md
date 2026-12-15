@@ -292,7 +292,7 @@ Flight::response()->header('Location', "/api/v1/commandes/$id");
 # Création
 curl -i -X POST http://localhost:8000/api/v1/commandes \
   -H "Content-Type: application/json" \
-  -d '{"client":"Rakoto","montant":15000,"statut":"en_attente","date_cmd":"2026-12-15"}'
+  -d '{"client_id":1,"date_commande":"2026-12-15"}'
 
 # Modification
 curl -i -X PUT http://localhost:8000/api/v1/commandes/1 \

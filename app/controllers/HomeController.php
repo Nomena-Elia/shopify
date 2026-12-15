@@ -40,7 +40,6 @@ class HomeController {
     }
 
     public function homeNotAuth() {
-
         $categories = (new Categorie())->all();
         $params = ListHelper::parse($_GET, ['categorie_id', 'prix_min', 'prix_max'], 'id', 'desc', 9, 45);
         $filters = $params['filters'];

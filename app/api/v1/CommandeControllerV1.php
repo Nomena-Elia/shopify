@@ -1,0 +1,45 @@
+<?php
+
+namespace app\api\v1;
+
+use app\api\Reponse;
+use app\models\Commande;
+use Flight;
+
+class CommandeControllerV1 {
+    public static function lister(): void {
+        $commandeModel = new Commande();
+        $liste = $commandeModel->all();
+        Reponse::ok($liste);
+    }
+
+    public static function lire(int $id): void {
+        $commandeModel = new Commande();
+        $found = $commandeModel->find($id);
+        if ($found === null) {
+            Reponse::erreur('Commande avec id '.$id.' introuvable.', 404);
+            return;
+        }
+        Reponse::ok($found);
+    }
+
+    public static function creer(): void {
+        $data = json_decode(Flight::request()->getBody(), true);
+        if(!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+        $commandeModel = new Commande();
+        $errors = $commandeModel->validateHeader($data);
+        if($errors !== null) {
+            Reponse::repondre([
+                'message' => 'Donnees invalides',
+                'details' => $errors
+            ], 400);
+            return;
+        }
+        $id = $commandeModel->create($data);
+        Flight::response()->header('Location', "/api/v1/commandes/$id");
+        Reponse::repondre([], 201);
+    }
+}
