@@ -76,6 +76,27 @@ Ouvrez ensuite [http://localhost:8000](http://localhost:8000). Le serveur PHP de
 
 Le processus PHP doit pouvoir écrire dans `storage/`, notamment pour créer la base SQLite.
 
+### Tests automatisés
+
+Les parcours critiques utilisant une base SQLite en mémoire se lancent avec :
+
+```bash
+composer test
+```
+
+## Fonctions non terminées et état
+
+État relevé le 15 décembre 2026 à partir du code présent et des suivis des parties 1 et 2 :
+
+- **Préférences utilisateur — absentes du code actuel.** Le suivi les indique comme terminées, mais le dépôt ne contient pas les routes `/profil/preferences`, leur contrôleur et leur vue, ni la table de préférences. Il faut rétablir cette fonction et corriger le suivi avant la démonstration.
+- **Limitation des demandes de réinitialisation du mot de passe — à faire.** Les demandes ne sont pas limitées par adresse ni par période.
+- **Corbeille — à terminer.** La règle de restauration des données liées est documentée; la journalisation de toutes les restaurations et suppressions définitives reste à compléter.
+- **Perte de connexion — implémentée, test navigateur à faire.** Le formulaire conserve la saisie et propose un nouvel essai; les créations de clients, produits et commandes utilisent une clé de soumission pour éviter les doublons. Le scénario hors ligne n’a pas encore été vérifié dans un navigateur.
+- **Relecture des parcours sur téléphone et ordinateur — à faire par le binôme.**
+- **Vérifications de sécurité et démonstration finale — à terminer.** Les suivis signalent encore des tests de sécurité et des scénarios de démonstration à exécuter; le changement de statut non autorisé doit notamment être testé.
+
+Consulter [le suivi de la partie 1](Avancement_binome_niveau3_partie1.md) et [le suivi de la partie 2](Avancement_binome_niveau3_partie2.md) pour les détails et les résultats des vérifications.
+
 ## Comptes de démonstration
 
 Les comptes sont actifs après l'installation et réservés au développement local :

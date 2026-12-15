@@ -101,11 +101,12 @@ class HomeController {
     }
 
     public function sidebar() {
-        $userId = (int) AuthMiddleware::currentUser()['id'];
-        if ($userId < 1) {
+        $authenticatedUser = AuthMiddleware::currentUser();
+        if ($authenticatedUser === null) {
             $this->app->json(['error' => 'Authentification requise'], 401, true, 'utf-8');
             return;
         }
+        $userId = (int) $authenticatedUser['id'];
 
         $userModel = new User();
         $currentUser = $userModel->find($userId);
