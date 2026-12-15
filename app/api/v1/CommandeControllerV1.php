@@ -56,4 +56,32 @@ class CommandeControllerV1 {
 
         Reponse::repondre([], 204);
     } 
+    public static function modifier(int $id): void {
+        $data = json_decode(Flight::request()->getBody(), true);
+        $data['id'] = $id;
+        if(!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+        $commandeModel = new Commande();
+        $commande = $commandeModel->find($id);
+        if($commande === null) {
+            Reponse::erreur('Commande avec id '. $id . ' introuvable', 404);
+            return;
+        }
+        $errors = $commandeModel->validateHeader($data);
+        if($errors !== null) {
+            Reponse::repondre([
+                'erreur' => 'Donnees invalides',
+                'details' => $errors
+            ], 400);
+            return;
+        }
+        $ok = $commandeModel->update($data);
+        if($ok === false) {
+            Reponse::erreur('Une erreur est survenue', 500);
+            return;
+        }
+        Reponse::ok([]);
+    }
 }

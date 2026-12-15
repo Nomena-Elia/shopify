@@ -319,6 +319,17 @@ class Commande extends BaseModel {
         )->fetchAll(\PDO::FETCH_ASSOC);
     }
 
+    public function update(array $payload): bool {
+        return $this->query(
+            'UPDATE commande SET client_id = :client_id, date_commande = :date_commande WHERE id = :id',
+            [
+                'id' => (int) $payload['id'],
+                'client_id' => (int) $payload['client_id'],
+                'date_commande' => $payload['date_commande'],
+            ]
+        )->rowCount() > 0;
+    }
+
     public function updateWithDetails(array $payload, array $lines): bool {
         $statut = (new Statut($this->db))->findByCode((string) ($payload['statut'] ?? ''));
         if ($statut === null) {
