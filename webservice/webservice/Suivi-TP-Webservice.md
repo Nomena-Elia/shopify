@@ -1,7 +1,7 @@
 # Suivi — TP Webservices REST avec versions
 
 **Binôme** : ETU004086 et ETU004045
-**Classe / promotion** : 
+**Classe / promotion** : P18 B
 **Dépôt Git** : https://github.com/Nomena-Elia/shopify
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
