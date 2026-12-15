@@ -157,8 +157,8 @@ Les préférences de langue et de notifications sont cochées dans le tableau, m
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
 - [ ] Changer le statut d'une commande et consulter son historique
 - [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
 - [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée

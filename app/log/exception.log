@@ -1,0 +1,1 @@
+[2026-12-15 05-57-45] PDOException: SQLSTATE[HY000]: General error: 1 no such column: cs.ancien_statut_id #HY000 in /home/nomena/Documents/S5/Web Av/shopify/app/models/BaseModel.php:24  @  http://localhost:8000/commandes/95  @@  exception--2026-12-15--05-57--b5caa9b823.html
