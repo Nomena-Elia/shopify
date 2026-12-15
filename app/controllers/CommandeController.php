@@ -42,9 +42,8 @@ class CommandeController {
 
     private function canEdit(?array $user, array $commande): bool {
         if ($user === null) return false;
-        if (($user['role_label'] ?? '') === 'Gestionnaire') return true;
-        return $commande['statut'] !== 'cancelled'
-            && (int) ($commande['user_id'] ?? 0) === (int) $user['id'];
+        return in_array(($user['role_label'] ?? ''), ['Admin', 'Gestionnaire'], true)
+            && $commande['statut'] !== 'cancelled';
     }
 
     private function forbidEdit(array $user): void {
@@ -285,11 +284,9 @@ class CommandeController {
         }
         $input = [
             'client_id' => trim((string) ($data['client_id'] ?? '')),
-            'user_id' => (int) $user['id'],
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
             'statut' => 'draft',
             'lignes' => $data['lignes'] ?? [],
-            'user_id' => (int) $user['id'],
         ];
         $errors = [];
         $this->validateHeader($input, $errors);
@@ -299,7 +296,7 @@ class CommandeController {
             $this->renderForm($user, $input, $errors);
             return;
         }
-        $id = (new Commande())->createWithDetails($input, $lines, $submissionToken);
+        $id = (new Commande())->createWithDetails($input, $lines, $submissionToken, (int) $user['id']);
         $this->app->redirect('/commandes/' . $id);
     }
 
@@ -317,7 +314,7 @@ class CommandeController {
             return;
         }
 
-        $result = (new Commande())->changeStatus($id, (int) $statusId, (int) $user['id']);
+        $result = (new Commande())->changeStatus($id, (int) $statusId);
         $messages = [
             'updated' => 'Le statut de la commande a été mis à jour.',
             'unchanged' => 'La commande possède déjà ce statut.',
@@ -373,7 +370,6 @@ class CommandeController {
         $data = $this->requestData();
         $input = [
             'id' => $id,
-            'user_id' => (int) $user['id'],
             'client_id' => trim((string) ($data['client_id'] ?? '')),
             'date_commande' => trim((string) ($data['date_commande'] ?? '')),
             'statut' => ($user['role_label'] ?? '') === 'Gestionnaire'
@@ -428,7 +424,7 @@ class CommandeController {
             $this->app->redirect('/commandes/' . $id);
             return;
         }
-        $cancelled = $commandeModel->cancel($id, (int) $user['id']);
+        $cancelled = $commandeModel->cancel($id);
         $_SESSION['commande_message'] = $cancelled
             ? 'La commande a été annulée.'
             : 'La commande n’a pas pu être annulée.';

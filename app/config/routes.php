@@ -109,7 +109,9 @@ $router->group('', function(Router $router) use ($app) {
 		$router->post('/@id:[0-9]+/supprimer', [CommandeController::class, 'delete']);
 		$router->get('/@id:[0-9]+', [CommandeController::class, 'show']);
 	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire', 'Employe'])]);
-	$router->get('/sidebar', [HomeController::class, 'sidebar']);
+	$router->group('/sidebar', function(Router $router) {
+		$router->get('/', [HomeController::class, 'sidebar']);
+	}, [AuthMiddleware::handle(['Admin', 'Gestionnaire', 'Employe'])]);
 
 	$router->get('/login', [AuthController::class, 'showLogin']);
 	$router->post('/login', [AuthController::class, 'login']);

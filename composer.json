@@ -34,6 +34,7 @@
     },
     "scripts": {
         "start": "php -S localhost:8000 -t public public/router.php",
+		"test": "php tests/run.php",
 		"post-create-project-cmd": [ 
 			"@php -r \"copy('app/config/config_sample.php', 'app/config/config.php');\"",
 			"@php -r \"mkdir('app/models/');\"",

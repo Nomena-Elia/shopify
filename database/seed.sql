@@ -73,14 +73,14 @@ INSERT INTO categorie_produit (id, categorie_id, produit_id) VALUES
     (9, 3, 6);
 
 -- 7. Commandes
-INSERT INTO commande (id, client_id, user_id, date_commande, statut_id) VALUES
-    (1, 1, 1, '2026-12-03', 2),
-    (2, 2, 2, '2026-12-05', 1),
-    (3, 1, 3, '2026-12-06', 3),
-    (4, 3, 1, '2026-12-07', 4);
+INSERT INTO commande (id, client_id, date_commande, statut_id) VALUES
+    (1, 1, '2026-12-03', 2),
+    (2, 2, '2026-12-05', 1),
+    (3, 1, '2026-12-06', 3),
+    (4, 3, '2026-12-07', 4);
 
-INSERT INTO commande_statut (commande_id, statut_id, user_id)
-SELECT id, statut_id, user_id FROM commande;
+INSERT INTO commande_statut (commande_id, statut_id)
+SELECT id, statut_id FROM commande WHERE id BETWEEN 1 AND 4;
 
 -- 8. Détails des commandes
 INSERT INTO commande_details (id, commande_id, produit_id, quantite, prix) VALUES
@@ -98,19 +98,17 @@ WITH RECURSIVE sequence(n) AS (
     UNION ALL
     SELECT n + 1 FROM sequence WHERE n < 100
 )
-INSERT INTO commande (id, client_id, user_id, date_commande, statut_id)
+INSERT INTO commande (id, client_id, date_commande, statut_id)
 SELECT
     n + 4,
     ((n - 1) % 4) + 1,
-    ((n - 1) % 3) + 1,
     date('now', printf('-%d days', (n - 1) % 90)),
     ((n - 1) % 4) + 1
 FROM sequence;
 
-INSERT INTO commande_statut (commande_id, statut_id, user_id, date_changement)
-SELECT id, statut_id, user_id, datetime(date_commande)
-FROM commande
-WHERE id BETWEEN 5 AND 104;
+INSERT INTO commande_statut (commande_id, statut_id, date_changement)
+SELECT id, statut_id, datetime(date_commande)
+FROM commande WHERE id BETWEEN 5 AND 104;
 
 WITH line_numbers(line_no) AS (
     VALUES (0), (1)

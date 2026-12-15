@@ -57,11 +57,11 @@
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+La restauration porte uniquement sur l’élément placé dans la corbeille. Restaurer un client ne restaure pas ses commandes : la suppression du client est logique et ne supprime pas les commandes, qui conservent leur lien avec lui. De même, restaurer un produit ne modifie pas les lignes de commande. Les données liées restent intactes pendant la mise en corbeille.
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Oui, après 30 jours, pour supprimer les éléments oubliés et limiter l’accumulation de données. La purge ne supprime que les clients et produits qui ne sont liés à aucune commande, afin de préserver l’historique et les données nécessaires aux commandes existantes.
 
 ---
 
@@ -83,7 +83,15 @@
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*)
+FROM produit p
+WHERE p.deleted_at IS NULL
+  AND COALESCE(
+      (SELECT SUM(CASE WHEN ms.type = 'entree' THEN ms.quantite ELSE -ms.quantite END)
+       FROM mouvement_stock ms
+       WHERE ms.produit_id = p.id),
+      0
+  ) <= :seuil;
 ```
 
 ---
@@ -92,11 +100,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-15 | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-15 | … |
-| Activation et désactivation des notifications | [x] | 2026-12-15 | … |
-| Préférences enregistrées côté serveur | [x] | 2026-12-15 | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-15 | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 2026-12-15 | LES DEUX |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 2026-12-15 | LES DEUX |
+| Activation et désactivation des notifications | [x] | 2026-12-15 | ETU004045 |
+| Préférences enregistrées côté serveur | [x] | 2026-12-15 | ETU004086 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 2026-12-15 | ETU004045 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -108,39 +116,42 @@ Les textes traduits sont regroupés dans un tableau PHP associatif français/ang
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-15 | … |
-| Saisie du formulaire conservée après l'échec | [x] | 2026-12-15 | … |
-| Bouton pour réessayer | [x] | 2026-12-15 | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 2026-12-15 | ETU004086 |
+| Saisie du formulaire conservée après l'échec | [x] | 2026-12-15 | ETU004045 |
+| Bouton pour réessayer | [x] | 2026-12-15 | ETU004086 |
 | Détection de l'état en ligne ou hors ligne | [x] | 2026-12-15 | … |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 2026-12-15 | … |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test navigateur à effectuer : ouvrir les outils de développement, activer le mode hors ligne, envoyer un formulaire, vérifier que la saisie reste affichée et que le message d’erreur apparaît, puis rétablir le réseau et cliquer sur « Réessayer ». Résultat à ce jour : ce scénario n’a pas encore été exécuté dans un navigateur. Les syntaxes JavaScript et PHP ont été vérifiées, mais cela ne remplace pas ce test manuel.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+La première requête peut être enregistrée par le serveur alors que sa réponse se perd à cause du réseau.<br>
+Si l’utilisateur renvoie le formulaire sans contrôle, le serveur peut créer une deuxième fois le même élément.<br>
+Une clé unique est enregistrée avec la création; le serveur reconnaît cette clé au nouvel essai et réutilise le résultat existant.
 
 ---
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
 - [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
 - [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
 - [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+**Faiblesses connues du projet, expliquées honnêtement :** 
+Les préférences de langue et de notifications sont cochées dans le tableau, mais leurs routes, leur contrôleur, leur vue et leur table ne sont pas présents dans le code actuel; cette fonction doit être rétablie ou les cases corrigées. Les demandes de réinitialisation du mot de passe ne sont pas limitées. La perte de connexion, les parcours sur téléphone et ordinateur et plusieurs contrôles de sécurité n'ont pas encore été testés manuellement; la journalisation de toutes les opérations de corbeille reste également à compléter.
 
 ---
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [x] Dépôt Git propre, avec un historique de commits lisible
-- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [ ] `README` à jour (installation, lancement, comptes de démonstration)
 - [x] `schema.sql` et `seed.sql` à jour
 - [ ] Note de recherche complète, sources incluses
 
@@ -165,7 +176,6 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
