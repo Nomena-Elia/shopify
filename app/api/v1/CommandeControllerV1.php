@@ -17,7 +17,7 @@ class CommandeControllerV1 {
         $commandeModel = new Commande();
         $found = $commandeModel->find($id);
         if ($found === null) {
-            Reponse::erreur('Commande avec id '.$id.' introuvable.', 404);
+            Reponse::erreur('Commande avec id ' . $id . ' introuvable.', 404);
             return;
         }
         Reponse::ok($found);
@@ -25,13 +25,13 @@ class CommandeControllerV1 {
 
     public static function creer(): void {
         $data = json_decode(Flight::request()->getBody(), true);
-        if(!is_array($data)) {
+        if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
         $commandeModel = new Commande();
         $errors = $commandeModel->valider($data);
-        if($errors !== null) {
+        if ($errors !== null) {
             Reponse::erreur(CommandeControllerV1::errorString($errors), 400);
             return;
         }
@@ -41,9 +41,9 @@ class CommandeControllerV1 {
     }
 
     public static function supprimer(int $id): void {
-        $commandeModel= new Commande();
+        $commandeModel = new Commande();
         $found = $commandeModel->find($id);
-        if(!$found){
+        if (!$found) {
             Reponse::repondre([
                 'message' => 'Commande non trouve'
             ], 404);
@@ -52,27 +52,28 @@ class CommandeControllerV1 {
         $commandeModel->delete($id);
 
         Reponse::repondre([], 204);
-    } 
+    }
+    
     public static function modifier(int $id): void {
         $data = json_decode(Flight::request()->getBody(), true);
         $data['id'] = $id;
-        if(!is_array($data)) {
+        if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
         $commandeModel = new Commande();
         $commande = $commandeModel->find($id);
-        if($commande === null) {
-            Reponse::erreur('Commande avec id '. $id . ' introuvable', 404);
+        if ($commande === null) {
+            Reponse::erreur('Commande avec id ' . $id . ' introuvable', 404);
             return;
         }
         $errors = $commandeModel->valider($data);
-        if($errors !== null) {
+        if ($errors !== null) {
             Reponse::erreur(CommandeControllerV1::errorString($errors), 400);
             return;
         }
         $ok = $commandeModel->update($data);
-        if($ok === false) {
+        if ($ok === false) {
             Reponse::erreur('Une erreur est survenue', 500);
             return;
         }
@@ -81,7 +82,7 @@ class CommandeControllerV1 {
 
     private static function errorString($array) {
         $ret = "";
-        foreach($array as $k => $v) {
+        foreach ($array as $k => $v) {
             $ret .= $k . " : " . $v . "; ";
         }
         return $ret;

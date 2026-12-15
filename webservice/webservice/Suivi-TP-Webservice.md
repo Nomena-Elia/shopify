@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
-**Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Binôme** : ETU004086 et ETU004045
+**Classe / promotion** : 
+**Dépôt Git** : https://github.com/Nomena-Elia/shopify
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`
@@ -13,12 +13,12 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | | |
-| 1 | Isoler le modèle | À faire | | |
-| 2 | Première route API v1 | À faire | | |
-| 3 | Codes HTTP et erreurs JSON | À faire | | |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
+| 0 | Préparation | Termine | 5 | |
+| 1 | Isoler le modèle | Termine | 0 | |
+| 2 | Première route API v1 | Termine | 10 | 6a0e128 |
+| 3 | Codes HTTP et erreurs JSON | Termine | 10 | 4eefd93 |
+| 4 | POST, PUT, DELETE | Termine | 10 | 2ae6be5 |
+| 5 | Validation et format d'erreur v1 | Termine | 10 | 81c5e9c |
 | 6 | Pourquoi versionner (exercice) | À faire | | |
 | 7 | Version 2 | À faire | | |
 | 8 | Dépréciation de la v1 | À faire | | |
