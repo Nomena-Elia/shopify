@@ -114,7 +114,7 @@ Le jeton de verification est hache en SHA-256 et expire apres 24 heures ; il n'e
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 2026-12-15 | … |
+| Table d'historique (commande, ancien statut, nouveau statut, date) | [x] | 2026-12-15 | … |
 | Enregistrement automatique à chaque changement de statut | [ ] | … | … |
 | Affichage chronologique dans le détail d'une commande | [ ] | … | … |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
