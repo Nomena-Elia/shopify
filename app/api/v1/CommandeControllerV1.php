@@ -42,4 +42,18 @@ class CommandeControllerV1 {
         Flight::response()->header('Location', "/api/v1/commandes/$id");
         Reponse::repondre([], 201);
     }
+
+    public static function supprimer(int $id): void {
+        $commandeModel= new Commande();
+        $found = $commandeModel->find($id);
+        if(!$found){
+            Reponse::repondre([
+                'message' => 'Commande non trouve'
+            ], 404);
+            return;
+        }
+        $commandeModel->delete($id);
+
+        Reponse::repondre([], 204);
+    } 
 }
