@@ -13,7 +13,7 @@ class Commande extends BaseModel {
     ];
 
     public function all(): array {
-        $sql = 'SELECT c.id, c.client_id, c.user_id, c.date_commande, s.code AS statut, s.label AS statut_label, cl.nom, cl.prenom, cl.email,
+        $sql = 'SELECT c.id, c.client_id, c.date_commande, s.code AS statut, s.label AS statut_label, cl.nom, cl.prenom, cl.email,
                        COUNT(cd.id) AS nombre_lignes, COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
                 INNER JOIN client cl ON cl.id = c.client_id
@@ -108,7 +108,7 @@ class Commande extends BaseModel {
         $limit = max(1, min(100, (int) ($payload['per_page'] ?? 15)));
         $offset = max(0, (int) ($payload['offset'] ?? 0));
         $orderBy = $this->resolveOrderBy($payload);
-        $sql = "SELECT c.id, c.client_id, c.user_id, c.date_commande, c.statut_id, cl.nom, cl.prenom, cl.email, s.code AS statut, s.label AS statut_label,
+        $sql = "SELECT c.id, c.client_id, c.date_commande, c.statut_id, cl.nom, cl.prenom, cl.email, s.code AS statut, s.label AS statut_label,
                        COUNT(cd.id) AS nombre_lignes,
                        COALESCE(SUM(cd.quantite * cd.prix), 0) AS total
                 FROM commande c
@@ -152,7 +152,7 @@ class Commande extends BaseModel {
 
     public function byClient(int $clientId): array {
         return $this->query(
-            'SELECT c.id, c.client_id, c.user_id, c.statut_id, c.date_commande, s.code AS statut, s.label AS statut_label FROM commande c JOIN statut s ON s.id = c.statut_id WHERE client_id = :client_id ORDER BY date_commande DESC, c.id DESC',
+            'SELECT c.id, c.client_id, c.statut_id, c.date_commande, s.code AS statut, s.label AS statut_label FROM commande c JOIN statut s ON s.id = c.statut_id WHERE client_id = :client_id ORDER BY date_commande DESC, c.id DESC',
             ['client_id' => $clientId]
         )->fetchAll();
     }
@@ -163,11 +163,10 @@ class Commande extends BaseModel {
             throw new \RuntimeException('Le statut initial « draft » est introuvable.');
         }
         $this->query(
-            'INSERT INTO commande (client_id, user_id, date_commande, statut_id)
-             VALUES (:client_id, :user_id, :date_commande, :statut_id)',
+            'INSERT INTO commande (client_id, date_commande, statut_id)
+             VALUES (:client_id, :date_commande, :statut_id)',
             [
                 'client_id' => (int) $payload['client_id'],
-                'user_id' => (int) $payload['user_id'],
                 'date_commande' => $payload['date_commande'] ?? date('Y-m-d'),
                 'statut_id' => (int) $draftStatus['id'],
             ]
@@ -176,13 +175,12 @@ class Commande extends BaseModel {
         $commandeId = $this->lastInsertId();
         (new CommandeStatut($this->db))->create(
             $commandeId,
-            (int) $draftStatus['id'],
-            isset($payload['user_id']) ? (int) $payload['user_id'] : null
+            (int) $draftStatus['id']
         );
         return $commandeId;
     }
 
-    public function createWithDetails(array $payload, array $lines, ?string $submissionToken = null): int {
+    public function createWithDetails(array $payload, array $lines, ?string $submissionToken = null, ?int $submissionUserId = null): int {
         $draftStatus = (new Statut($this->db))->findByCode('draft');
         if ($draftStatus === null) {
             throw new \RuntimeException('Le statut initial « draft » est introuvable.');
@@ -191,10 +189,9 @@ class Commande extends BaseModel {
         $this->db->beginTransaction();
         try {
             $this->query(
-                'INSERT INTO commande (client_id, user_id, date_commande, statut_id) VALUES (:client_id, :user_id, :date_commande, :statut_id)',
+                'INSERT INTO commande (client_id, date_commande, statut_id) VALUES (:client_id, :date_commande, :statut_id)',
                 [
                     'client_id' => (int) $payload['client_id'],
-                    'user_id' => (int) $payload['user_id'],
                     'date_commande' => $payload['date_commande'],
                     'statut_id' => (int) $draftStatus['id'],
                 ]
@@ -203,11 +200,10 @@ class Commande extends BaseModel {
             $this->insertLines($commandeId, $lines);
             (new CommandeStatut($this->db))->create(
                 $commandeId,
-                (int) $draftStatus['id'],
-                isset($payload['user_id']) ? (int) $payload['user_id'] : null
+                (int) $draftStatus['id']
             );
-            if ($submissionToken !== null) {
-                (new FormSubmission($this->db))->record($submissionToken, (int) $payload['user_id'], '/commandes/' . $commandeId);
+            if ($submissionToken !== null && $submissionUserId !== null) {
+                (new FormSubmission($this->db))->record($submissionToken, $submissionUserId, '/commandes/' . $commandeId);
             }
             $this->db->commit();
             return $commandeId;
@@ -217,7 +213,7 @@ class Commande extends BaseModel {
         }
     }
 
-    public function changeStatus(int $commandeId, int $statutId, ?int $userId = null): string {
+    public function changeStatus(int $commandeId, int $statutId): string {
         $statutModel = new Statut($this->db);
         $targetStatus = $statutModel->find($statutId);
         if ($commandeId <= 0 || $targetStatus === null) {
@@ -249,7 +245,7 @@ class Commande extends BaseModel {
                 'UPDATE commande SET statut_id = :statut_id WHERE id = :id',
                 ['statut_id' => $statutId, 'id' => $commandeId]
             );
-            (new CommandeStatut($this->db))->create($commandeId, $statutId, $userId, (int) $commande['statut_id']);
+            (new CommandeStatut($this->db))->create($commandeId, $statutId, (int) $commande['statut_id']);
             $this->db->commit();
 
             return 'updated';
@@ -342,7 +338,6 @@ class Commande extends BaseModel {
                 (new CommandeStatut($this->db))->create(
                     (int) $payload['id'],
                     (int) $statut['id'],
-                    isset($payload['user_id']) ? (int) $payload['user_id'] : null,
                     (int) $current['statut_id']
                 );
             }
@@ -382,11 +377,11 @@ class Commande extends BaseModel {
         }
     }
 
-    public function cancel(int $id, ?int $userId = null): bool {
+    public function cancel(int $id): bool {
         $status = (new Statut($this->db))->findByCode('cancelled');
         if ($status === null) {
             return false;
         }
-        return $this->changeStatus($id, (int) $status['id'], $userId) === 'updated';
+        return $this->changeStatus($id, (int) $status['id']) === 'updated';
     }
 }

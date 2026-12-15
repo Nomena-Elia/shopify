@@ -102,7 +102,6 @@ CREATE TABLE categorie_produit (
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY,
     client_id INTEGER NOT NULL,
-    user_id INTEGER NOT NULL,
     date_commande TEXT DEFAULT (date('now')),
     statut_id INTEGER NOT NULL DEFAULT 1,
     FOREIGN KEY (client_id) REFERENCES client(id),
@@ -114,19 +113,16 @@ CREATE TABLE commande_statut (
     commande_id INTEGER NOT NULL,
     ancien_statut_id INTEGER,
     statut_id INTEGER NOT NULL,
-    user_id INTEGER,
     date_changement TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     FOREIGN KEY (commande_id) REFERENCES commande(id) ON DELETE CASCADE,
     FOREIGN KEY (ancien_statut_id) REFERENCES statut(id),
-    FOREIGN KEY (statut_id) REFERENCES statut(id),
-    FOREIGN KEY (user_id) REFERENCES user(id)
+    FOREIGN KEY (statut_id) REFERENCES statut(id)
 );
 
 CREATE INDEX idx_commande_date_statut ON commande(date_commande, statut_id);
 CREATE INDEX idx_commande_statut_history ON commande_statut(commande_id, date_changement);
 
 CREATE INDEX idx_user_commande ON commande (client_id);
-CREATE INDEX idx_commande_user ON commande (user_id);
 
 CREATE TABLE commande_details (
     id INTEGER PRIMARY KEY,

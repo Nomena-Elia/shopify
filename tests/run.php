@@ -36,6 +36,10 @@ $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $db->exec('PRAGMA foreign_keys = ON');
 $db->exec((string) file_get_contents(__DIR__ . '/../database/schema.sql'));
 $db->exec((string) file_get_contents(__DIR__ . '/../database/seed.sql'));
+$commandeColumns = array_column($db->query('PRAGMA table_info(commande)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+expect(!in_array('user_id', $commandeColumns, true), 'la table commande ne contient plus user_id');
+$statusHistoryColumns = array_column($db->query('PRAGMA table_info(commande_statut)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+expect(!in_array('user_id', $statusHistoryColumns, true), 'la table commande_statut ne contient plus user_id');
 
 $userId = 2;
 $submissions = new FormSubmission($db);
@@ -44,19 +48,22 @@ $submissions = new FormSubmission($db);
 $orderToken = bin2hex(random_bytes(16));
 $ordersBefore = countRows($db, 'commande');
 $orderId = (new Commande($db))->createWithDetails(
-    ['client_id' => 1, 'user_id' => $userId, 'date_commande' => '2026-12-15'],
+    ['client_id' => 1, 'date_commande' => '2026-12-15'],
     [['produit_id' => 1, 'quantite' => 1, 'prix' => 89.90]],
-    $orderToken
+    $orderToken,
+    $userId
 );
 expect(countRows($db, 'commande') === $ordersBefore + 1, 'la première soumission crée une commande');
 expect($submissions->findResult($orderToken, $userId) === '/commandes/' . $orderId, 'la clé de commande retrouve le résultat enregistré');
+expect(!array_key_exists('createur_id', (new Commande($db))->find($orderId)), 'le détail ne dépend plus d’un créateur stocké sur la commande');
 
 $ordersAfterFirstSubmit = countRows($db, 'commande');
 try {
     (new Commande($db))->createWithDetails(
-        ['client_id' => 1, 'user_id' => $userId, 'date_commande' => '2026-12-15'],
+        ['client_id' => 1, 'date_commande' => '2026-12-15'],
         [['produit_id' => 1, 'quantite' => 1, 'prix' => 89.90]],
-        $orderToken
+        $orderToken,
+        $userId
     );
     throw new RuntimeException('ÉCHEC : la clé de commande dupliquée a été acceptée.');
 } catch (PDOException $exception) {
@@ -65,12 +72,12 @@ try {
 
 // L'historique conserve l'ancien et le nouveau statut ainsi que l'utilisateur.
 $validatedStatusId = (int) $db->query("SELECT id FROM statut WHERE code = 'validated'")->fetchColumn();
-expect((new Commande($db))->changeStatus($orderId, $validatedStatusId, $userId) === 'updated', 'un changement de statut valide est enregistré');
+expect((new Commande($db))->changeStatus($orderId, $validatedStatusId) === 'updated', 'un changement de statut valide est enregistré');
 $history = (new CommandeStatut($db))->byCommande($orderId);
 expect(count($history) === 2, 'l’historique contient la création et le changement de statut');
 expect((int) $history[0]['ancien_statut_id'] === 1 && (int) $history[0]['statut_id'] === $validatedStatusId, 'la transition conserve les deux statuts');
-expect((int) $history[0]['user_id'] === $userId, 'l’historique conserve l’utilisateur responsable');
-expect((new Commande($db))->changeStatus(3, 4, $userId) === 'delivered_cannot_cancel', 'une commande livrée ne peut pas être annulée');
+expect(!array_key_exists('user_id', $history[0]), 'l’historique ne stocke pas user_id');
+expect((new Commande($db))->changeStatus(3, 4) === 'delivered_cannot_cancel', 'une commande livrée ne peut pas être annulée');
 
 // Le rollback protège aussi les créations de clients et de produits.
 $clientToken = bin2hex(random_bytes(16));

@@ -61,7 +61,7 @@
                 {% for changement in historique_statuts %}
                     <li class="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3 text-sm last:border-0 last:pb-0">
                         <span class="font-medium text-slate-800">{% if changement.ancien_statut_label %}{{ changement.ancien_statut_label }} → {% else %}Création → {% endif %}{{ changement.statut_label }}</span>
-                        <span class="text-slate-500">{{ changement.date_changement }}{% if changement.user_id %} — {{ changement.user_prenom }} {{ changement.user_nom }}{% endif %}</span>
+                        <span class="text-slate-500">{{ changement.date_changement }}</span>
                     </li>
                 {% else %}
                     <li class="text-sm text-slate-500">Aucun historique de statut disponible.</li>
