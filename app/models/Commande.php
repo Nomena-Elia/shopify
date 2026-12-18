@@ -103,6 +103,21 @@ class Commande extends BaseModel {
         return $column . ' ' . $direction . $tieBreaker;
     }
 
+    public function compter(array $payload) {
+        $criteria = $this->buildCriteria($payload);
+        $whereSql = $criteria['where_sql'];
+        $params = $criteria['params'];
+        $countStmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM commande c INNER JOIN client cl ON cl.id = c.client_id {$whereSql}"
+        );
+        foreach ($params as $key => $value) {
+            $countStmt->bindValue($key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $countStmt->execute();
+        $total = (int) $countStmt->fetchColumn();
+        return $total;
+    }
+
     protected function paginateQuery(array $payload): array {
         $criteria = $this->buildCriteria($payload);
         $whereSql = $criteria['where_sql'];

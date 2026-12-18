@@ -3,14 +3,34 @@
 namespace app\api\v2;
 
 use app\api\Reponse;
+use app\helpers\ListHelper;
 use app\models\Commande;
 use Flight;
 
 class CommandeControllerV2 {
     public static function lister(): void {
         $commandeModel = new Commande();
-        $liste = $commandeModel->all();
-        Reponse::ok($liste);
+        $perPage = Flight::request()->data->per_page ?? 15;
+        $maxPage = Flight::request()->data->max_page ?? 100;
+        $params = ListHelper::parse(Flight::request()->query->getData(), ['statut'], 'date_commande', 'desc', $perPage, $maxPage);
+        $result = $commandeModel->listPaginated($params);
+        $total = (int) $commandeModel->compter($params);
+        // $liste = $commandeModel->all();
+        $pageCount = max(1, (int) ceil($total / $params['per_page']));
+        if($params['page'] > $pageCount) {
+            $params['page'] = $pageCount;
+            $params['offset'] = ($pageCount - 1) * $params['per_page'];
+            $result = $commandeModel->listPaginated($params);
+        }
+        $ret = [
+            "data" => $result,
+            "meta" => [
+                'page' => $params['page'],
+                'limite' => $params['per_page'],
+                'total' => $total
+            ]
+        ];
+        Reponse::ok($result);
     }
 
     public static function lire(int $id): void {
